@@ -21,7 +21,7 @@ concurrency:
 
 env:
   # 📺 AdMob 앱 ID — 지금은 구글 시험용이에요. AdMob에서 앱을 만들면 그 'ca-app-pub-…~…' 로 바꿔요.
-  ADMOB_APP_ID: ca-app-pub-3940256099942544~3347511713
+  ADMOB_APP_ID: ca-app-pub-7653552254203129~5370490487
 
 jobs:
   build:
