@@ -93,6 +93,15 @@ open(mf, 'w', encoding='utf-8').write(s)
 assert 'gms.ads.APPLICATION_ID' in s and 'screenOrientation' in s
 print('AdMob 앱 ID:', ADMOB)
 
+# 📺 11/22 진짜 AdMob 앱 ID로 만든 앱만 웹(js/ads.js)이 진짜 광고 단위를 써요 → 브라우저 이름표에 BPAdsReal/1 붙이기
+#    (옛 앱·시험 앱은 이름표가 없어서 계속 시험 광고 — 진짜 단위 + 시험 앱 ID가 섞이지 않게)
+if not ADMOB.startswith('ca-app-pub-3940256099942544'):
+    cj = os.path.join(AND, 'app/src/main/assets/capacitor.config.json')
+    cfg = json.load(open(cj, encoding='utf-8'))
+    cfg['appendUserAgent'] = 'BPAdsReal/1'
+    json.dump(cfg, open(cj, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    print('진짜 광고 앱: appendUserAgent = BPAdsReal/1')
+
 # 버전: 이름은 package.json, 번호는 빌드할 때마다 1씩 (GitHub 실행 번호)
 ver = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'package.json')))['version']
 code = int(os.environ.get('GITHUB_RUN_NUMBER') or 1)
