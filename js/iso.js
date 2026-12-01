@@ -48,7 +48,7 @@ const FUR=[
  {k:'r_coach',n:'왕실 마차 의자',e:'🎠',p:3000000,g:5,rot:1,seat:1,set:'royal',c:'sit'},{k:'r_castle',n:'성 분수',e:'🏰',p:8000000,g:6,set:'royal',c:'deco'},
  /* 🧣 11/14 따뜻한 겨울 세트 (12월에만 살 수 있어요) */
  {k:'v_log',n:'눈 그루터기 스툴',e:'🪵',p:3000,g:0,rot:1,seat:1,set:'xmas2',xm:1,c:'sit'},{k:'v_pine',n:'눈 소나무 화분',e:'🌲',p:5000,g:0,set:'xmas2',xm:1,c:'plant'},{k:'v_knit',n:'니트 의자',e:'🧶',p:10000,g:1,rot:1,seat:1,set:'xmas2',xm:1,c:'sit'},
- {k:'v_cane',n:'캔디케인 조명',e:'🍬',p:35000,g:2,glow:1,set:'xmas2',xm:1,c:'lit'},{k:'v_cocoa',n:'핫초코 탁자',e:'☕',p:120000,g:3,set:'xmas2',xm:1,c:'sit'},{k:'v_snowsofa',n:'눈사람 소파',e:'⛄',p:900000,g:5,rot:1,seat:1,set:'xmas2',xm:1,c:'sit'},
+ {k:'v_cane',n:'캔디케인 조명',e:'🍬',p:35000,g:2,glow:1,set:'xmas2',xm:1,c:'lit'},{k:'v_cocoa',n:'핫초코 탁자',e:'☕',p:120000,g:3,rot:1,set:'xmas2',xm:1,c:'sit'},{k:'v_snowsofa',n:'눈사람 소파',e:'⛄',p:900000,g:5,rot:1,seat:1,set:'xmas2',xm:1,c:'sit'},
  {k:'v_globe',n:'대형 스노우볼',e:'🔮',p:7000000,g:6,set:'xmas2',xm:1,c:'deco'},
  /* 🎨 11/14 인기 가구 색깔 버전 */
  {k:'bean_p',n:'딸기 빈백',e:'🛋️',p:18000,g:2,rot:1,seat:1,c:'sit'},{k:'bean_m',n:'민트 빈백',e:'🛋️',p:18000,g:2,rot:1,seat:1,c:'sit'},{k:'bean_l',n:'라벤더 빈백',e:'🛋️',p:18000,g:2,rot:1,seat:1,c:'sit'},
@@ -62,10 +62,10 @@ const FUR=[
  {k:'p_chand',n:'크리스탈 샹들리에',e:'💎',p:12000000,g:6,emo:1,b:'#d4a020',z:.7,tall:.5,glow:1,f2:1,c:'prem'},{k:'p_swan',n:'백조 벨벳 의자',e:'🦢',p:18000000,g:6,rot:1,seat:1,f2:1,c:'prem'},
  {k:'p_fount',n:'황금 붕어 분수',e:'⛲',p:30000000,g:6,emo:1,b:'#d8e0e8',z:.85,f2:1,c:'prem'},{k:'p_aqua',n:'산호초 수족관',e:'🐠',p:45000000,g:6,emo:1,b:'#3a6a9a',z:.6,tall:.4,glass:1,f2:1,c:'prem'},
  {k:'p_scope',n:'천체 망원경',e:'🔭',p:60000000,g:6,emo:1,b:'#6a4a2a',z:.8,f2:1,c:'prem'},{k:'p_diamond',n:'다이아 붕어 조각',e:'💎',p:100000000,g:6,emo:1,b:'#c8283c',z:.72,glow:1,f2:1,c:'prem'},
- {k:'x_candle',n:'촛대 원탁',e:'🕯️',p:120000,g:2,emo:1,b:'#8a2a2a',z:.68,glow:1,set:'xmas',xm:1,c:'sit'},
+ {k:'x_candle',n:'촛대 원탁',e:'🕯️',p:120000,g:2,rot:1,emo:1,b:'#8a2a2a',z:.68,glow:1,set:'xmas',xm:1,c:'sit'},
  {k:'x_giftmt',n:'선물 산',e:'🎁',p:400000,g:3,emo:1,b:'#c8283c',z:.75,set:'xmas',xm:1,c:'deco'},
  {k:'x_rudolph',n:'루돌프 장식',e:'🦌',p:1500000,g:4,emo:1,b:'#a85a34',z:.78,set:'xmas',xm:1,c:'deco'},
- {k:'x_cookie',n:'쿠키 하우스 테이블',e:'🍪',p:3000000,g:4,emo:1,b:'#c88a50',z:.6,set:'xmas',xm:1,c:'sit'},
+ {k:'x_cookie',n:'쿠키 하우스 테이블',e:'🍪',p:3000000,g:4,rot:1,emo:1,b:'#c88a50',z:.6,set:'xmas',xm:1,c:'sit'},
  {k:'x_snowlit',n:'눈꽃 조명',e:'❄️',p:6000000,g:5,emo:1,b:'#6a9ccc',z:.85,glow:1,set:'xmas',xm:1,c:'lit'},
  {k:'x_sleigh',n:'산타 썰매',e:'🛷',p:10000000,g:5,emo:1,b:'#c8283c',z:.8,set:'xmas',xm:1,c:'sp'},
  {k:'x_tree',n:'황금 대형 트리',e:'🎄',p:20000000,g:6,emo:1,b:'#d4a020',z:1.15,tree:1,glow:1,set:'xmas',xm:1,c:'plant'},
@@ -175,7 +175,7 @@ function okPlace(items,gx,gy,k,mv,n=N,d){d=d==null?(mv?mv.d|0:0):d;if(!fitAt(ite
 /* 돌리기 순서는 시계 방향: 0 왼쪽 아래 → 1 오른쪽 아래 → 3 오른쪽 위 → 2 왼쪽 위 (두 번 돌리면 정확히 반대 = 180°) */
 const RING=[0,1,3,2];
 /* 뒷모습 그림이 없는 그림 가구는 앞모습 두 방향(왼쪽 아래 ↔ 오른쪽 아래)만 → 누를 때마다 확실히 바뀌어요 */
-function nextRot(items,it,n=N){const fi=FIMG[it.k],Rg=fi&&!fi.b?[0,1]:RING,cur=it.d|0;let p=Rg.indexOf(cur);if(p<0)p=cur===2?1:0;
+function nextRot(items,it,n=N){const fi=FIMG[it.k],Rg=(fi?!fi.b:!!(FK[it.k]&&FK[it.k].emo))?[0,1]:RING,cur=it.d|0;let p=Rg.indexOf(cur);if(p<0)p=cur===2?1:0;
  for(let i=1;i<=Rg.length;i++){const d=Rg[(p+i)%Rg.length];if(d!==cur&&okPlace(items,it.x,it.y,it.k,it,n,d))return d}return Rg.includes(cur)?null:Rg[(p+1)%Rg.length]}
 /* 불러올 때 정리: 2칸 가구가 겹치거나 방 밖이면 돌려 보고, 안 되면 빼요 → 뺀 목록 */
 function fixWide(items,n=N){const out=[];for(const it of items.slice()){if(!isWide(it.k)||!FK[it.k])continue;if(fitAt(items,it.k,it.x,it.y,it.d,it,n))continue;let ok=false;for(let d=0;d<4;d++)if(fitAt(items,it.k,it.x,it.y,d,it,n)){it.d=d;ok=true;break}if(!ok){items.splice(items.indexOf(it),1);out.push(it)}}return out}
@@ -299,7 +299,7 @@ function drawItem(it,t,sel){if(drawImgF(it,t)){if(sel)selBox(it,t);return}const 
   /* AI 그림 소품 (img/fu/키.webp): 불러왔으면 그림, 아니면 예전 받침+이모지 */
   {const im=fuImg(it.k);if(im){const hh=TW*Math.max(.62,f.z*1.2+(f.tall||0)*1.0),ww=hh*im.naturalWidth/im.naturalHeight,sway=f.tree||f.pole?Math.sin(t*1.5+gx)*.02:0;shadow(c.x,c.y+2,Math.min(ww*.42,TW*.36));
    if(f.glow){const g=cx.createRadialGradient(c.x,c.y-hh*.75,2,c.x,c.y-hh*.75,TW*.5);g.addColorStop(0,'rgba(255,230,150,'+(.35+.1*Math.sin(t*3))+')');g.addColorStop(1,'rgba(255,230,150,0)');cx.fillStyle=g;cx.beginPath();cx.arc(c.x,c.y-hh*.75,TW*.5,0,7);cx.fill()}
-   cx.save();cx.translate(c.x,c.y+TH*.22);if(sway)cx.rotate(sway);cx.drawImage(im,-ww/2,-hh,ww,hh);cx.restore();break}}shadow(c.x,c.y+2,TW*.3);const h=TW*(f.tall||.1);const p=box(gx,gy,f.tall?.14:.3,h,f.b,f.glass?{top:'rgba(220,240,255,.85)'}:{});
+   cx.save();cx.translate(c.x,c.y+TH*.22);if(sway)cx.rotate(sway);if((it.d|0)%2)cx.scale(-1,1);cx.drawImage(im,-ww/2,-hh,ww,hh);cx.restore();break}}shadow(c.x,c.y+2,TW*.3);const h=TW*(f.tall||.1);const p=box(gx,gy,f.tall?.14:.3,h,f.b,f.glass?{top:'rgba(220,240,255,.85)'}:{});
   if(f.pole){cx.fillStyle=OL;cx.fillRect(c.x-2,c.y-TW*.9,4,TW*.9)}
   if(f.glow){const g=cx.createRadialGradient(p.c.x,p.c.y-TW*.3,2,p.c.x,p.c.y-TW*.3,TW*.55);g.addColorStop(0,'rgba(255,230,150,'+(.4+.1*Math.sin(t*3))+')');g.addColorStop(1,'rgba(255,230,150,0)');cx.fillStyle=g;cx.beginPath();cx.arc(p.c.x,p.c.y-TW*.3,TW*.55,0,7);cx.fill()}
   const sway=f.tree||f.pole?Math.sin(t*1.5+gx)*1.2:0;emS(f.e,p.c.x+sway,p.c.y-TW*f.z*.5-(f.pole?TW*.5:0)+(f.glass?TW*.12:0),TW*f.z)}
