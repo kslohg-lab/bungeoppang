@@ -569,7 +569,8 @@ const DG=[{k:'fur',n:'🪑 가구'},{k:'wf',n:'🧱 벽·바닥',sl:['wall','flo
 let dsub=0,fcat=2;
 /* 🆕 11/14 새로 나온 가구: 나온 날부터 2주 동안 'NEW' + 🆕 칸 (키 앞부분 → 나온 날) */
 const NEWP=[['r_',Date.UTC(2026,10,16)],['w_crown',Date.UTC(2026,10,16)],['c_',Date.UTC(2026,10,12)],['d_',Date.UTC(2026,10,13)],['w_mac',Date.UTC(2026,10,13)],['s_',Date.UTC(2026,10,14)],['v_',Date.UTC(2026,10,14)],['w_wheel',Date.UTC(2026,10,14)],['w_stock',Date.UTC(2026,10,14)],['bean_',Date.UTC(2026,10,14)],['mar_',Date.UTC(2026,10,14)],['lea_',Date.UTC(2026,10,14)],['cld_',Date.UTC(2026,10,14)]];
-const isNewF=k=>{const p=NEWP.find(([q])=>k.indexOf(q)===0);return!!p&&Date.now()<p[1]+15*864e5};
+/* 12/1 VOC: 12월 한정(xm) 가구는 12/1 0시(KST)에 사기가 열리니 그날부터 2주 동안 🆕 새로 나온 칸에 */const XMN=Date.UTC(2026,10,30,15);
+const isNewF=k=>{const it=IS.FK[k]||IS.WK[k],n=Date.now();if(it&&it.xm&&n>=XMN&&n<XMN+15*864e5)return true;const p=NEWP.find(([q])=>k.indexOf(q)===0);return!!p&&n<p[1]+15*864e5};
 /* 11/19 VOC '가구엔 가구만': 🪑 가구(앉는 것·탁자·수납/진열) / 🎀 소품(식물·조명·장식·특별·프리미엄) 두 묶음, 그 안에 작은 칸 */
 const FX=new Set(['shelf','books','cake','coffee','bcart','bbag','cboard','piano']);
 const FSUB={fur:[{k:'seat',n:'의자·소파',f:f=>!!f.seat},{k:'tbl',n:'탁자',f:f=>f.c==='sit'&&!f.seat},{k:'disp',n:'수납·진열',f:f=>FX.has(f.k)}],
