@@ -70,7 +70,11 @@ cbox(WAIT);
  const payload=()=>{const k=snap(),s=JSON.stringify(k);return{k,s,h:hash(s)}};
  const dirty=()=>payload().h!==st().h;
  async function upload(force){if(!isG()||busy)return false;const p=payload();if(!force&&p.h===st().h)return true;busy=true;
-  try{const r=Math.random().toString(36).slice(2,12);await B.put({v:1,r,c:coinsOf(p.k),m:medalsOf(p.k),g:st().g?1:0,d:p.s});setSt({r,h:p.h,at:Date.now()});lastUp=Date.now();render();return true}
+  try{const r=Math.random().toString(36).slice(2,12);
+   /* 12/2 VOC '내 폰 하나로만 하는데 매번 다른 기기 기록을 불러왔어요': 앱을 내릴 때 올리면, 서버엔 새 번호가 들어갔는데 폰이 먼저 잠들어 r을 못 적었음
+      → 올리기 전에 '올리는 중인 번호(pr)'를 먼저 적어 두고, 다음에 열 때 서버 번호가 pr이면 내가 올린 걸로 봐요 */
+   setSt({pr:r,ph:p.h});
+   await B.put({v:1,r,c:coinsOf(p.k),m:medalsOf(p.k),g:st().g?1:0,d:p.s});setSt({r,h:p.h,at:Date.now(),pr:null,ph:null});lastUp=Date.now();render();return true}
   catch(e){setSt({err:Date.now()});if(force)toast('☁️ 서버에 저장하지 못했어요. 잠시 뒤 다시 해 볼게요');return false}finally{busy=false}}
  function apply(doc){window.__noStore=true;/* 게임이 닫히면서 옛 기록으로 덮어쓰지 않게 */const k=J(doc.d)||{};for(const n in k)ls(n,k[n]);
   /* 규칙을 통과한 코인·메달보다 많이는 못 가져와요 */
@@ -87,6 +91,7 @@ cbox(WAIT);
  /* 서버와 맞추기 (페이지 열 때 · 로그인한 뒤) */
  async function sync(first){if(!isG())return;let doc=null;try{doc=await B.get()}catch(e){return}
   if(!doc){await upload(true);return}
+  {const p0=st();if(p0.pr&&doc.r===p0.pr)setSt({r:p0.pr,h:p0.ph||p0.h,at:Date.now(),pr:null,ph:null})}
   const s=st();
   if(doc.r===s.r){if(dirty())await upload(false);return}
   /* 서버가 다른 기기에서 바뀜 */
