@@ -1,6 +1,7 @@
 /* ===== 📲 앱으로 설치 (홈 화면에 추가) — 챌린지·가게 공용 =====
    안드로이드 크롬: 바로 설치 창 / 아이폰 사파리: '(iOS 26: ⋯ →) 공유 → 홈 화면에 추가' 안내 / 카톡 안: 다른 브라우저로 열기 */
 const INSTALL=(()=>{
+ /* 💌 12/2: 친구 가게 구경 중인지 (shop.js가 ?visit을 이 탭에 10분 기억) */const vq=()=>{try{const q=JSON.parse(sessionStorage.getItem('bpVisitQ')||'null');return q&&Date.now()-q.t<6e5?q:null}catch(e){return null}},visiting=()=>!!vq(),visitHref=()=>{const q=vq();return q&&q.h||''};
 const ua=navigator.userAgent||'',kakao=/KAKAOTALK/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),
  iosOther=ios&&/CriOS|FxiOS|EdgiOS|NAVER|Whale|DaumApps/i.test(ua),android=/Android/i.test(ua);
 const standalone=()=>{try{if(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform())return true;return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
@@ -28,7 +29,7 @@ const ANDNOTE=NOTE('📦 크롬에서 하던 기록은 그대로 이어져요. <
 function open(){
  if(standalone()){card('이미 앱으로 쓰고 있어요! 🎉','<p style="margin:0;text-align:center">홈 화면의 🐟 붕어빵 가게 아이콘으로 열면 돼요.</p>');return}
  if(deferred){const d=deferred;deferred=null;d.prompt();(d.userChoice||Promise.resolve()).then(()=>sync()).catch(()=>{});return}
- if(kakao){card('카톡 안에서는 설치가 안 돼요','<p style="margin:0 0 6px">크롬이나 사파리로 열면 홈 화면에 앱으로 설치할 수 있어요.</p>'+step(1,'아래 버튼을 눌러 다른 브라우저로 열어요')+step(2,'열린 화면에서 ⚙️ 설정 → 📲 앱으로 설치')+NOTE('📦 지금 카톡에서 하던 기록은 먼저 ⚙️ 설정 → <b>📦 기록 옮기기</b>에서 번호를 받아 두세요. 앱에서 넣으면 그대로 이어져요.')+SAFE,['🌐 크롬/사파리로 열기',()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}]);return}
+ if(kakao){card('카톡 안에서는 설치가 안 돼요','<p style="margin:0 0 6px">크롬이나 사파리로 열면 홈 화면에 앱으로 설치할 수 있어요.</p>'+step(1,'아래 버튼을 눌러 다른 브라우저로 열어요')+step(2,'열린 화면에서 ⚙️ 설정 → 📲 앱으로 설치')+NOTE('📦 지금 카톡에서 하던 기록은 먼저 ⚙️ 설정 → <b>📦 기록 옮기기</b>에서 번호를 받아 두세요. 앱에서 넣으면 그대로 이어져요.')+SAFE,['🌐 크롬/사파리로 열기',()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(visitHref()||location.href)}]);return}
  if(ios&&iosOther){card('홈 화면에 추가해요','<p style="margin:0 0 6px">아이폰 크롬이면 이렇게 해요.</p>'+step(1,'주소창 오른쪽 <b>공유 버튼</b> ⬆️')+step(2,'<b>홈 화면에 추가</b> → <b>추가</b>')+'<p style="margin:6px 0 0;font-size:15px">메뉴가 안 보이면 주소를 복사해서 <b>사파리</b>에서 열어 주세요.</p>'+IOSNOTE+SAFE,['🔗 주소 복사',()=>{try{navigator.clipboard.writeText(location.origin+'/')}catch(e){}close()}]);return}
  if(ios){const nw=sv>=26,old=sv&&sv<26;card('홈 화면에 추가해요','<p style="margin:0 0 6px">사파리에서 몇 번만 누르면 앱처럼 쓸 수 있어요.</p>'+
    (old?step(1,'화면 아래 가운데 <b>공유 버튼</b> (네모에 위 화살표 ⬆️)')+step(2,'목록을 내려서 <b>홈 화면에 추가</b>')+step(3,'오른쪽 위 <b>추가</b>')
@@ -57,6 +58,8 @@ function nudge(hasSave){
  /* 방문한 날 수 */const dk=String(Math.floor((Date.now()+9*3600e3)/864e5));let vd=[];try{vd=JSON.parse(ls('bpVisitDays')||'[]')}catch(e){}if(!vd.includes(dk)){vd.push(dk);vd=vd.slice(-30);ls('bpVisitDays',JSON.stringify(vd))}
  setTimeout(()=>{if(document.querySelector('#box > div[style*="z-index: 4"]'))return;/* 다른 안내(새 소식 등)가 떠 있으면 다음에 */
   if(standalone()){if(!hasSave&&!ls('bpXferAsk')){ls('bpXferAsk','1');card('앱에 오신 걸 환영해요! 🎉','<p style="margin:0">카톡·사파리 등에서 하던 기록이 있나요?<br>거기서 ⚙️ 설정 → 📦 기록 옮기기 → <b>📤 번호 받기</b>를 하고, 여기에 번호를 넣으면 그대로 이어져요.</p>',['📥 번호 넣어서 받아오기',xrecv])}return}
+  /* 💌 12/2: 친구 자랑 링크로 와서 친구 가게를 보는 중이면 '앱으로 열어요'·'설치해 보세요' 안내를 띄우지 않아요 (그 말대로 앱을 열면 내 가게만 보였음) */
+  if(visiting())return;
   if(kakao&&hasSave&&!sessionStorage.getItem('bpKakaoNote')){try{sessionStorage.setItem('bpKakaoNote','1')}catch(e){}
    if(ls('bpAppAsk')){card('카톡 안에서 열렸어요','<p style="margin:0">앱을 설치하셨다면 <b>홈 화면의 🐟 붕어빵 가게</b>로 열어 주세요. 카톡 안의 기록은 앱과 따로예요.</p>');return}}
   if(hasSave&&vd.length>=2&&!ls('bpAppAsk')){ls('bpAppAsk','1');card('📲 앱으로 설치해 보세요!','<p style="margin:0">홈 화면에서 바로 열고, 전체 화면으로 즐길 수 있어요. 지금 기록도 <b>📦 기록 옮기기</b>로 그대로 가져갈 수 있어요.</p>',['📲 설치 방법 보기',open])}},1600)}
