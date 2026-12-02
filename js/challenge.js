@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.27.2';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.28.0';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -35,6 +35,7 @@ function renderMenu(){
  if(sr&&sr.run&&!sr.run.over&&sr.run.mode==='week'&&sr.run.wid===wid()){$('m1').textContent='▶ 이어서 하기 · '+sr.run.day+'일차';$('m5').style.display='block';$('m5').textContent='🆕 처음부터 다시 시작'}
  else if(cpOK()){$('m1').textContent='▶ 이번 주 판 1단계부터';$('m5').style.display='block';$('m5').textContent='🔁 '+(save.cp.stage+1)+'단계부터 다시 (체크포인트)'}
  else{$('m1').textContent='▶ 이번 주 판 시작';$('m5').style.display='none'}}
+/* 🧭 12/2 첫날 길(퍼널) 재기: 처음 온 기기가 어느 단계까지 갔는지 단계마다 한 번만 (stat.js가 서버에 보냄, 12/2 이후 처음 온 기기만) */const fun=k=>{try{(window.FUNQ=window.FUNQ||[]).push(k);if(window.FUNGO)window.FUNGO()}catch(e){}};fun('c1');
 function toMenu(){scr='menu';s=null;paused=false;renderMenu();show('menu')}
 
 /* ---------- 판 · 하루 흐름 ---------- */
@@ -67,7 +68,7 @@ function openAssist(then){if(!B.canAssist(run)){then&&then();return}scr='cards';
  cdo.appendChild(c)}
 const asPill=()=>run&&run.as?'<span class="pill" style="background:#d8ecff">'+B.ASSIST.find(a=>a.k===run.as).e+' '+B.ASSIST.find(a=>a.k===run.as).n+'</span>':'';
 const cardPill=()=>run&&run.cards&&run.cards.length?'<span class="pill" style="background:#efe2ff">🃏 '+run.cards.map(c=>B.CK[c.split(':')[0]].e).join('')+'</span>':'';
-function startDay(){if(run&&B.cardStage(run)&&scr!=='cards'){openCards(()=>startDay());return}if(run&&B.canAssist&&B.canAssist(run)&&!run.as&&scr!=='cards'){openAssist(()=>startDay());return}s=B.newDay(run);ui=A.newUi();A.use(s,run,ui);prevBest=run.mode==='week'?ghostGet(run.day):null;ui.gh=prevBest;scr='game';paused=false;acc=0;last=0;show('none');mus('chal')}
+function startDay(){if(run&&B.cardStage(run)&&scr!=='cards'){openCards(()=>startDay());return}if(run&&B.canAssist&&B.canAssist(run)&&!run.as&&scr!=='cards'){openAssist(()=>startDay());return}fun('c4');s=B.newDay(run);ui=A.newUi();A.use(s,run,ui);prevBest=run.mode==='week'?ghostGet(run.day):null;ui.gh=prevBest;scr='game';paused=false;acc=0;last=0;show('none');mus('chal')}
 /* ---------- 순위표 보내기 ---------- */
 const LB=()=>window.LB&&!window.LB.off?window.LB:null;
 /* 매 단계 통과 때 진행 중(live)으로 올리고, 판이 끝나면(fin) 무조건 한 번 더 보내 확정해요. 더 나쁜 기록으로는 덮지 않아요 */
@@ -83,7 +84,7 @@ function record(){const st=run.stage,net=run.tot,m=run.mode,gt=(a,b)=>st>a.stage
  if(m==='week'){if(save.week.id!==run.wid)save.week={id:run.wid,stage:0,net:0};if(gt(save.week,0))save.week={id:run.wid,stage:st,net}}
  else if(gt(save.free,0))save.free={stage:st,net};
  if(run.clear)save.clears++;return submit(true,true)}
-function finishDay(){const res=B.dayResult(s,run),dd=run.day,kind=B.endDay(run,res);if((kind==='pass'||kind==='clear')&&run.mode==='week'&&run.wid===wid())medalGet(run.stage);ghostSet(dd,res.net);if(kind==='pass'&&save.pf&&save.pf.wid===run.wid&&dd>=save.pf.d){save.pf=null}
+function finishDay(){fun('c5');const res=B.dayResult(s,run),dd=run.day,kind=B.endDay(run,res);if((kind==='pass'||kind==='clear')&&run.mode==='week'&&run.wid===wid())medalGet(run.stage);ghostSet(dd,res.net);if(kind==='pass'&&save.pf&&save.pf.wid===run.wid&&dd>=save.pf.d){save.pf=null}
  if(kind==='pass'||kind==='revive'){
   if(kind==='pass'&&run.mode==='week'&&run.stage%10===0&&run.stage<B.maxSt(run)&&(!cpOK()||run.stage>=save.cp.stage))save.cp={wid:run.wid,stage:run.stage,run:clone(run)};
   save.run={run};store();let pr=null;if(kind==='pass')pr=submit(run.stage%5===0,false);goShop(res,kind);rankInto('srk',pr,'shop');if(kind==='pass'&&B.cardStage(run))setTimeout(()=>openCards(()=>{scr='shop';renderShop();$('s1').textContent='▶ '+run.day+'일차 시작 (컷트라인 '+fmt(B.cutRun(run,run.day))+')'}),350)}
@@ -282,13 +283,13 @@ const TS=[
  {c:'④ 막대가 초록 구간에 오면… 지금 톡! 뒤집어요',p:()=>MP(),ok:()=>s.mold[0].s>=4,hold:3},
  {c:'⑤ 또 초록 구간! 톡 해서 꺼내요',p:()=>MP(),ok:()=>s.rack.length>0||s.served>0,hold:4},
  {c:'⑥ 손님을 톡! 붕어빵을 건네요',p:()=>CP(),ok:()=>s.served>0}];
-function startTut(fromInv){au();run=B.newRun(777,'free');run.lg=null;s=B.newDay(run);s.ban=0;s.spawnT=999;s.noHint=1;ui=A.newUi();A.use(s,run,ui);
+function startTut(fromInv){au();fun('c2');run=B.newRun(777,'free');run.lg=null;s=B.newDay(run);s.ban=0;s.spawnT=999;s.noHint=1;ui=A.newUi();A.use(s,run,ui);
  s.cust=[null,{an:'🐰',ty:'n',ord:[1,0,0,0,0,0],got:[0,0,0,0,0,0],pat:999,max:999,in:1,leave:0,sh:0,ag:9},null];
  tut={i:0,done:0,inv:!!fromInv,t:0};scr='tut';paused=false;show('none');$('dm').style.display='block';$('dmx').textContent='건너뛰기 ▶';$('home').style.display='none'}
 function tutTick(dt){if(!tut)return;s.spawnT=999;tut.t+=dt;s.t=Math.min(s.t,20);const m=s.mold[0];
  if(tut.done){if(tut.done>0)tut.done+=dt;return}
  const st=TS[tut.i];if(st.hold&&m.s===st.hold){const M=R.menu[m.f];if(m.p>1)m.p=1;tut.ready=m.p>=1-M.w*.5}else tut.ready=!st.hold;
- if(st.ok()){tut.i++;tut.t=0;if(tut.i>=TS.length){tut.done=.01;snd('fanfare');if(AU)AU.vib([30,40,60]);if(window.JUICE)JUICE.confetti(120);save.tut=1;store();try{localStorage.setItem('bpGift1','1')}catch(e){}}}}
+ if(st.ok()){tut.i++;tut.t=0;if(tut.i>=TS.length){tut.done=.01;fun('c3');snd('fanfare');if(AU)AU.vib([30,40,60]);if(window.JUICE)JUICE.confetti(120);save.tut=1;store();try{localStorage.setItem('bpGift1','1')}catch(e){}}}}
 function tutDraw(){if(!tut)return;
  if(tut.done){const u=Math.min(1,tut.done/.35),k=1+.12*Math.sin(Math.min(1,tut.done/.5)*Math.PI);cx.save();cx.globalAlpha=u;cx.translate(225,370);cx.scale(k*(.85+.15*u),k*(.85+.15*u));cx.translate(-225,-370);
   A.rr(30,215,390,300,26,'rgba(255,248,236,.97)');A.em('🎉',225,262,56);A.tx('첫 붕어빵 성공!',225,318,30,'#2a9a4a','center','#fff');

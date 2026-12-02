@@ -35,6 +35,10 @@ button{font:inherit;border:0;border-radius:12px;padding:8px 14px;background:var(
 <h2>🔁 다시 온 비율 (리텐션)</h2>
 <div class="chart" style="overflow-x:auto"><table id="ret" style="width:100%;border-collapse:collapse;font-size:15px;text-align:center"></table>
 <div class="sub" style="margin-top:6px">처음 온 날 기준 · 다음 날(1일) · 3일 뒤 · 7일 뒤에도 들어온 사람 비율 · 10/31부터 정확해요<br>참고: 캐주얼 게임은 보통 1일 30~40%, 7일 10~15%면 괜찮은 편</div></div>
+<h2>🧭 처음 온 사람이 어디까지 갔나 (첫날 길)</h2>
+<div class="chart" style="overflow-x:auto"><table id="fun" style="width:100%;border-collapse:collapse;font-size:14px;text-align:center"></table>
+<div class="sub" style="margin-top:6px">12/2부터 처음 온 기기만 · 칸 숫자 = 그 단계까지 간 기기 수 (괄호 = 처음 온 기기 중 %)<br>
+<b>챌린지</b> 도착 → 따라하기 시작 → 따라하기 끝 → 첫 판 시작 → 첫 하루 끝 · <b>가게</b> 도착 → 이름 짓기 → 도와주기 시작 → 도와주기 끝 → 꾸미기 열기 → 첫 구입 · <b>💌</b> 자랑 링크로 친구 가게 봄</div></div>
 <h2>🔥 챌린지</h2>
 <div class="grid">
  <div class="k"><small>이번 주 참가</small><b id="cw">–</b></div>
@@ -72,5 +76,11 @@ async function loadRet(){const D=day(),C=[...Array(8)].map((_,i)=>D-8+i);
  const rows=await Promise.all(C.map(async d=>{const n=await cnt(collection(db,'stats_new',String(d),'u'));const k=await Promise.all([1,3,7].map(o=>d+o<=D?cnt(query(collection(db,'stats_days',String(d+o),'u'),where('f','==',d))):Promise.resolve(null)));return{d,n,k}}));
  const pc=(v,n)=>v==null||!n?'<td style="opacity:.35">–</td>':'<td><b>'+Math.round(v/n*100)+'%</b><br><small style="opacity:.6">'+v+'</small></td>';
  $('ret').innerHTML='<tr style="opacity:.7"><td>처음 온 날</td><td>신규</td><td>1일</td><td>3일</td><td>7일</td></tr>'+rows.reverse().map(r=>'<tr style="border-top:1px solid rgba(0,0,0,.08)"><td>'+lab(r.d)+'</td><td>'+(r.n??'?')+'</td>'+r.k.map(v=>pc(v,r.n)).join('')+'</tr>').join('')}
-$('re').onclick=()=>{load();loadRet()};loadRet().catch(e=>console.warn(e));load().catch(e=>{$('when').innerHTML='<span class="err">불러오지 못했어요: '+(e&&e.message||e)+'</span>'});
+/* 🧭 첫날 길: stats_fun/{처음 온 날}/{단계}/u 개수 (단계 12개 × 날짜 → 개수 세기만) */
+const FS=[['c1','챌린지<br>도착'],['c2','따라하기<br>시작'],['c3','따라하기<br>끝'],['c4','첫 판<br>시작'],['c5','첫 하루<br>끝'],['s1','가게<br>도착'],['s2','이름<br>짓기'],['s3','도와주기<br>시작'],['s4','도와주기<br>끝'],['s5','꾸미기<br>열기'],['s6','첫<br>구입'],['v1','💌 친구<br>가게']];
+async function loadFun(){const D=day(),C=[];for(let d=Math.max(20789,D-6);d<=D;d++)C.push(d);
+ const rows=await Promise.all(C.map(async d=>{const n=await cnt(collection(db,'stats_new',String(d),'u'));const k=await Promise.all(FS.map(([s])=>cnt(collection(db,'stats_fun',String(d),s))));return{d,n,k}}));
+ const cell=(v,n,i)=>'<td'+(i===5||i===11?' style="border-left:2px solid rgba(0,0,0,.12)"':'')+'>'+(v==null?'?':'<b>'+v+'</b>'+(n?'<br><small style="opacity:.6">'+Math.round(v/n*100)+'%</small>':''))+'</td>';
+ $('fun').innerHTML='<tr style="opacity:.7;font-size:12px"><td>처음 온 날</td><td>신규</td>'+FS.map(([,t],i)=>'<td'+(i===5||i===11?' style="border-left:2px solid rgba(0,0,0,.12)"':'')+'>'+t+'</td>').join('')+'</tr>'+rows.reverse().map(r=>'<tr style="border-top:1px solid rgba(0,0,0,.08)"><td>'+lab(r.d)+'</td><td>'+(r.n??'?')+'</td>'+r.k.map((v,i)=>cell(v,r.n,i)).join('')+'</tr>').join('')}
+$('re').onclick=()=>{load();loadRet();loadFun()};loadRet().catch(e=>console.warn(e));loadFun().catch(e=>console.warn(e));load().catch(e=>{$('when').innerHTML='<span class="err">불러오지 못했어요: '+(e&&e.message||e)+'</span>'});
 </script></body></html>

@@ -301,6 +301,13 @@ service cloud.firestore {
       allow create, update: if mine(uid) && okSeen(request.resource.data);
       allow delete: if false;
     }
+    // 🧭 12/2 첫날 길(퍼널): stats_fun/{처음 온 날}/{단계}/{uid} = {t}. 단계는 c1~c9·s1~s9·v1~v9, 한 번만 (수정·삭제 없음)
+    match /stats_fun/{d}/{s}/{uid} {
+      allow read: if true;
+      allow create: if mine(uid) && d.matches('[0-9]{5}') && s.matches('[csv][0-9]')
+        && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time;
+      allow update, delete: if false;
+    }
 
     // ☁️ 기록 지키기: 구글로 로그인한 본인만. 코인·메달이 시간에 비해 말도 안 되게 늘면 거부 (불러올 땐 c·m보다 많이 못 가져와요)
     function gl() {
