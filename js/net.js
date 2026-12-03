@@ -2,7 +2,7 @@
    shops/{uid}: 가게 모습 요약 + 꾸미기 점수(sc) + 좋아요 수(lk). 좋아요는 shops/{uid}/likes/{방문자} = {t, d 날짜}, 날짜가 바뀌면 덮어써서 하루 한 번.
    💌 방명록 스티커: shops/{uid}/notes/{방문자} = {s 스티커 번호, n·nk 남긴 사람 가게 이름·닉네임, d 날짜, t} (하루 한 번 덮어쓰기, 주인만 목록 보기) */
 import {CFG} from './firebase-config.js';
-import {presence} from './stat.js?v=3';
+import {presence} from './stat.js?v=4';
 window.NET={off:true};
 if(CFG&&CFG.apiKey&&CFG.projectId){window.NET={off:true,pending:true};
  (async()=>{
