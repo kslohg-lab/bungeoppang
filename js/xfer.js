@@ -11,7 +11,7 @@ if(CFG&&CFG.apiKey&&CFG.projectId){window.XFER={off:true,pending:true};
  (async()=>{
   const V='10.8.0',base='https://www.gstatic.com/firebasejs/'+V+'/';
   try{
-   const [{initializeApp,getApps},{getAuth,signInAnonymously},{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp}]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+   const [{initializeApp,getApps},{getAuth,signInAnonymously},{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp}]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(window.BPTEST?'./fs-test.js':base+'firebase-firestore.js')]);
    const app=(getApps().find(a=>a.name==='xfer'))||initializeApp(CFG,'xfer'),auth=getAuth(app),db=getFirestore(app);
    let authP=null;const login=()=>authP||(authP=signInAnonymously(auth).then(c=>c.user.uid).catch(e=>{authP=null;throw e}));
    const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};

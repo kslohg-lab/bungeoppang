@@ -63,10 +63,12 @@ const nMold=run=>Math.min(8,2+run.up.mold+cn(run,'mold')),MOLDS=8;
 const fuLv=(run,f)=>(run.fu&&run.fu[f])|0;
 const fuXf=(run,f)=>(V5(run)?R.fuX5:R.fuX)[f];
 /* 11/12 VOC: 강화 미리보기 '→ 다음 값'에 카드(⭐ 오늘의 추천·🎲 큰손)·팥 주간이 빠져서 값이 떨어져 보였음 → 같은 계산(priceL)으로 */
+/* 🧪 12/3 레시피: 가게 도와주기에서 맛 칸에 내 메뉴를 넣으면 run.rx[f]가 그 칸의 값·굽기를 바꿔요 (챌린지 run엔 rx가 없어서 그대로) */
+const MN=(run,f)=>(run&&run.rx&&run.rx[f])||R.menu[f];
 const price=(run,f)=>priceL(run,f,fuLv(run,f));
-const priceL=(run,f,lv)=>{let v=R.menu[f].p*(1+(fuXf(run,f)-1)*lv/R.fuC.length);if(f===0&&wkr(run)==='pat')v*=2;if(run.cards){for(const c of run.cards)if(c==='flav:'+f)v*=1.25;if(cn(run,'big'))v*=1.12}return Math.round(v)};
+const priceL=(run,f,lv)=>{let v=MN(run,f).p*(1+(fuXf(run,f)-1)*lv/R.fuC.length);if(f===0&&wkr(run)==='pat')v*=2;if(run.cards){for(const c of run.cards)if(c==='flav:'+f)v*=1.25;if(cn(run,'big'))v*=1.12}return Math.round(v)};
 const speedF=run=>Math.max(.6,(1-.06*run.up.speed)*(1-.08*cn(run,'fast')));
-const tSide=(run,f)=>R.menu[f].t*speedF(run);
+const tSide=(run,f)=>MN(run,f).t*speedF(run);
 const L=run=>R.loc[run.up.loc];
 /* ---- 🃏 카드: 5단계를 넘길 때마다 3장 중 1장 (주 시드로 모두 같은 3장). 같은 카드는 겹쳐요. 2966주(11/2)부터 ---- */
 const CARD_WK=2966;
@@ -138,14 +140,14 @@ function newDay(run){
  return{d,ev,wea:R.wea[wi],loc:run.up.loc,rng,t:0,net:0,cut:cutRun(run,d),cust:[null,null,null],mold:Array.from({length:MOLDS},()=>({s:0,f:0,p:0,qa:'g',sh:0})),rack:[],sel:0,combo:0,bc:0,spawnT:1.0,emp:0,served:0,lost:0,burnt:0,perf:0,good:0,made:0,
   tk:0,ph:'play',endT:0,done:false,rushed:false,idleT:0,busyT:0,fx:[],ban:2.6}}
 const wideOn=run=>!!run&&run.as==='wide'&&asNew(run)&&V5(run);
-const wOf=(run,f)=>R.menu[f].w*(run&&run.cards&&cn(run,'hot')?.75:1)*(wideOn(run)?WIDE:1)*(f===5&&wkr(run)==='gold'?.8:1);
-const qOf=(f,p,run)=>{const m=R.menu[f],w=wOf(run,f);return p>1+w+1e-9?(p>m.bad?'b':'g'):p>=1-w-1e-9?'p':'g'};
+const wOf=(run,f)=>MN(run,f).w*(run&&run.cards&&cn(run,'hot')?.75:1)*(wideOn(run)?WIDE:1)*(f===5&&wkr(run)==='gold'?.8:1);
+const qOf=(f,p,run)=>{const m=MN(run,f),w=wOf(run,f);return p>1+w+1e-9?(p>m.bad?'b':'g'):p>=1-w-1e-9?'p':'g'};
 const perfMark=(f,run)=>{const w=wOf(run,f);return[1-w,1+w]};
 const fx=(s,o)=>s.fx.push(o);
-function takeCost(s,run,f){s.net-=R.menu[f].c*Math.max(.25,1-.25*cn(run,'cheap'))}
+function takeCost(s,run,f){s.net-=MN(run,f).c*Math.max(.25,1-.25*cn(run,'cheap'))}
 /* 탄 붕어빵 톡 = 바로 버리고 빈 틀 (가게·연습은 바로, 챌린지는 2966주(11/2 월)부터: 이번 주 기록 다시 재생이 그대로 맞도록) */
 const BURN_WK=2966,canToss=run=>run.mode!=='week'||(run.wid|0)>=BURN_WK;
-const tossable=(run,m)=>canToss(run)&&((m.s===3&&m.p>R.menu[m.f].bad)||(m.s===4&&(m.qa==='b'||m.p>R.menu[m.f].bad)));
+const tossable=(run,m)=>canToss(run)&&((m.s===3&&m.p>MN(run,m.f).bad)||(m.s===4&&(m.qa==='b'||m.p>MN(run,m.f).bad)));
 /* 🔮 눈치 반죽: 기다리는 손님 주문 − 접시 − 굽는 중 이 가장 많이 모자란 맛 (없으면 고른 맛) */
 function nunF(s,run){if(run.as!=='nun'||!V5(run))return s.sel;const dem=[0,0,0,0,0,0];for(const c of s.cust)if(c&&c.leave<=0)c.ord.forEach((o,f)=>dem[f]+=o-c.got[f]);for(const r of s.rack)dem[r.f]--;
  for(let i=0;i<nMold(run);i++){const m=s.mold[i];if(m.s>=2&&m.s<=4)dem[m.f]--}let b=-1,bv=0;for(let f=0;f<run.nf;f++)if(dem[f]>bv||(dem[f]===bv&&bv>0&&f>b)){b=f;bv=dem[f]}return b>=0?b:s.sel}
@@ -156,7 +158,7 @@ function moldTap(s,run,i){if(run.lg)run.lg.push([s.tk,0,i]);if(s.ph!=='play'||i>
  else if(tossable(run,m)){m.s=0;m.p=0;s.burnt++;s.combo=0;fx(s,{k:'ft',t:'🗑️ 버렸어요',a:'m',i,c:'#ffb0a0'});fx(s,{k:'snd',n:'burn'})}
  else if(m.s===3){if(m.p<.85){m.sh=.25;fx(s,{k:'ft',t:'아직!',a:'m',i,c:'#fff'});fx(s,{k:'snd',n:'no'});return}m.qa=qOf(m.f,m.p,run);m.s=4;m.p=0;fx(s,{k:'snd',n:'flip'});fx(s,{k:'pf',e:'✨',a:'m',i,n:2})}
  else if(m.s===4){if(m.p<.85){m.sh=.25;fx(s,{k:'ft',t:'아직!',a:'m',i,c:'#fff'});fx(s,{k:'snd',n:'no'});return}
-  if(rackFull(s,run,m.f)){s.full=(s.full|0)+1;fx(s,{k:'toast',t:rackLv(run)>=2?R.menu[m.f].e+' '+R.menu[m.f].n+' 접시가 꽉 찼어요! 먼저 손님에게 주세요':'접시가 꽉 찼어요! 먼저 손님에게 주세요'});fx(s,{k:'snd',n:'no'});return}
+  if(rackFull(s,run,m.f)){s.full=(s.full|0)+1;fx(s,{k:'toast',t:rackLv(run)>=2?MN(run,m.f).e+' '+MN(run,m.f).n+' 접시가 꽉 찼어요! 먼저 손님에게 주세요':'접시가 꽉 찼어요! 먼저 손님에게 주세요'});fx(s,{k:'snd',n:'no'});return}
   const q=qOf(m.f,m.p,run),fq=(m.qa==='b'||q==='b')?'b':(m.qa==='p'&&q==='p')?'p':(m.qa==='p'||q==='p')?'o':'g';m.s=0;
   if(fq==='b'){s.burnt++;s.combo=0;fx(s,{k:'ft',t:'BURNT 😵',a:'m',i,c:'#ffb0a0'});fx(s,{k:'snd',n:'burn'})}
   else{s.rack.push(V6(run)?{f:m.f,q:fq,t:s.t}:{f:m.f,q:fq});s.made++;if(fq==='p'){s.perf++;fx(s,{k:'ft',t:'PERFECT! ✨',a:'m',i,c:'#ffe066'});fx(s,{k:'snd',n:'perf'});fx(s,{k:'pf',e:'✨',a:'m',i,n:4})}else if(fq==='o'){s.good++;fx(s,{k:'ft',t:'GREAT! 👍',a:'m',i,c:'#bff0b0'});fx(s,{k:'snd',n:'ready'})}else{fx(s,{k:'ft',t:'GOOD',a:'m',i,c:'#fff'});fx(s,{k:'snd',n:'ready'})}}}
@@ -198,7 +200,7 @@ function step(s,run,dt){
   c.pat-=dt;if(c.pat<=0){c.leave=.8;c.angry=1;s.lost++;s.combo=0;fx(s,{k:'rx',i,ang:1});fx(s,{k:'ft',t:'😡',a:'c',i,c:'#ff8080'});fx(s,{k:'snd',n:'angry'})}});
  if(run.as==='srv'&&V5(run)){s.asT=(s.asT==null?R.asT:s.asT)-dt;if(s.asT<=0){let bi=-1,bp=1e9;s.cust.forEach((c,i)=>{if(canServe(s,c,run)&&c.pat<bp){bp=c.pat;bi=i}});if(bi>=0){serve(s,run,bi,true);fx(s,{k:'asrv',i:bi});s.asT=R.asT}else s.asT=.2}}
  for(let i=0;i<nMold(run);i++){const m=s.mold[i];if(m.sh>0)m.sh-=dt;if(m.s===3||m.s===4){const b=m.p,ks=m.p>1?cn(run,'slow'):0;m.p+=dt/tSide(run,m.f)/(ks?1+.25*ks:1);if(b<.85&&m.p>=.85)fx(s,{k:'snd',n:'ready'});
-  if(m.p>=R.menu[m.f].burn){m.s=5;s.combo=0;s.burnt++;fx(s,{k:'snd',n:'burn'});fx(s,{k:'pf',e:'💨',a:'m',i,n:3})}}}
+  if(m.p>=MN(run,m.f).burn){m.s=5;s.combo=0;s.burnt++;fx(s,{k:'snd',n:'burn'});fx(s,{k:'pf',e:'💨',a:'m',i,n:3})}}}
  if(remain<=0){s.ph='end';s.endT=2.2;fx(s,{k:'snd',n:'win'})}}
 function dayResult(s,run){const net=Math.round(s.net);return{net,cut:s.cut,pass:net>=s.cut,full:s.full|0,served:s.served,lost:s.lost,perf:s.perf,good:s.good,burnt:s.burnt,bc:s.bc,made:s.made,idle:s.idleT/Math.max(1,s.idleT+s.busyT)}}
 /* 하루가 끝났을 때 판 상태를 갱신하고 결과 종류를 돌려 준다: 'pass' | 'revive' | 'over' | 'clear' */
@@ -235,5 +237,5 @@ function recUp(run,keys,r){const can=k=>keys.includes(k)&&upCost(run,k)!=null,pi
  for(const [k,why] of ord)if(can(k))return{k,why:why+' (돈을 모아 봐요)'};return null}
 const weekId=(ms)=>Math.floor((Math.floor((ms+9*3600e3)/864e5)+3)/7);
 const weekSeed=(w)=>hs(20260601,w),SIMV=4; /* SIMV: 규칙 숫자를 바꾸면 올린다 (옛 기록 검증 구분용) */
-return{giftAuto,WKR,WKR_WK,wkRule,wkr,evRun,NEW_WK,V5,V6,V6_WK,maxSt,rq,ASSIST,ASSIST_ALL,asList,AS_WK,WIDE,wideOn,canAssist,setAssist,setPity,nunF,wOf,CARD_WK,CARDS,CK,cn,canCard,cardStage,cardOffer,pickCard,cutRun,BURN_WK,canToss,tossable,SIMV,weekSeed,R,DT,MOLDS,canLateRevive,lateRevive,upInfo,fuLv,price,rackLv,rackCap,rackFull,recUp,mul,hs,evOf,cutline,cutOf,fmt,newRun,nMold,speedF,tSide,upCost,buy,ticketCost,buyTicket,newDay,replay,qOf,perfMark,moldTap,selFl,serve,canServe,pickR,step,dayResult,endDay,weekId,L}})();
+return{MN,giftAuto,WKR,WKR_WK,wkRule,wkr,evRun,NEW_WK,V5,V6,V6_WK,maxSt,rq,ASSIST,ASSIST_ALL,asList,AS_WK,WIDE,wideOn,canAssist,setAssist,setPity,nunF,wOf,CARD_WK,CARDS,CK,cn,canCard,cardStage,cardOffer,pickCard,cutRun,BURN_WK,canToss,tossable,SIMV,weekSeed,R,DT,MOLDS,canLateRevive,lateRevive,upInfo,fuLv,price,rackLv,rackCap,rackFull,recUp,mul,hs,evOf,cutline,cutOf,fmt,newRun,nMold,speedF,tSide,upCost,buy,ticketCost,buyTicket,newDay,replay,qOf,perfMark,moldTap,selFl,serve,canServe,pickR,step,dayResult,endDay,weekId,L}})();
 if(typeof module!=='undefined')module.exports=BP2;

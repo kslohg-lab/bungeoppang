@@ -1,7 +1,13 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><script src="js/move.js?v=3"></script><script>/* 📱 11/11 앱·홈 화면 앱으로 열면 가게부터 (도전장·공유 링크, 가게에서 🔥 챌린지로 온 건 그대로)
+<html lang="ko"><head>
+<script>/* 🧪 12/3 테스트 서버: test.bungeoppang-shop.pages.dev 같은 미리보기 주소면 서버 쓰기를 끄고(js/fs-test.js) 위에 보라색 띠
+   12/3 사용자 '테스트 서버는 들어올 때마다 맨 처음부터': 새로 열 때(탭 세션이 새로 시작될 때) 이 주소의 폰 저장을 모두 지워요 · 띠의 🔄 처음부터 로 언제든 다시 */
+window.BPTEST=/\.bungeoppang-shop\.pages\.dev$/i.test(location.hostname);
+if(window.BPTEST){try{if(!sessionStorage.getItem('bpTestS')){localStorage.clear();sessionStorage.setItem('bpTestS','1')}}catch(e){}
+ addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.innerHTML='🧪 테스트 서버 · 실제 서버에 안 남아요 <button style="margin-left:6px;height:20px;padding:0 8px;font:700 11px sans-serif;border:0;border-radius:10px;background:#fff;color:#7b3fe4;box-shadow:none;vertical-align:middle">🔄 처음부터</button>';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#7b3fe4;color:#fff;font:600 12px sans-serif;text-align:center;padding:2px 0;opacity:.92';d.querySelector('button').onclick=function(e){e.stopPropagation();try{localStorage.clear();sessionStorage.removeItem('bpToShop');sessionStorage.setItem('bpTestGo','1')}catch(x){}location.href='/'};document.body.appendChild(d)})}</script>
+<meta charset="utf-8"><script src="js/move.js?v=3"></script><script>/* 📱 11/11 앱·홈 화면 앱으로 열면 가게부터 (도전장·공유 링크, 가게에서 🔥 챌린지로 온 건 그대로)
    🆕 12/2 웹으로 와도 챌린지를 한 판도 안 한 사람은 가게부터 (세션에 한 번): 기기 132대 기록에서 첫 화면이 가게면 62%, 챌린지면 34%가 다음 날 다시 옴 · 가게를 만든 사람 74% vs 아무것도 안 한 사람 9% */
-(function(){try{var q=location.search,app=(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform())||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(q);var fresh=false;try{var ch=JSON.parse(localStorage.getItem('bungeoppang2Pub1')||'null');fresh=!(ch&&(ch.runs|0)>0)}catch(e){}if(!app&&!fresh)return;if(/[?&](c|s|w|r|i|stay|tut)=/.test(q)||location.hash)return;if(/shop\.html/.test(document.referrer))return;if(sessionStorage.getItem('bpToShop'))return;sessionStorage.setItem('bpToShop','1');location.replace('shop.html')}catch(e){}})();</script>
+(function(){try{var q=location.search,app=(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform())||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(q);var fresh=false;try{var ch=JSON.parse(localStorage.getItem('bungeoppang2Pub1')||'null');fresh=!(ch&&(ch.runs|0)>0)}catch(e){}if(!app&&!fresh)return;if(/[?&](c|s|w|r|i|stay|tut)=/.test(q)||location.hash)return;var tf=false;try{tf=window.BPTEST&&sessionStorage.getItem('bpTestGo');sessionStorage.removeItem('bpTestGo')}catch(e){}if(!tf){if(/shop\.html/.test(document.referrer))return;if(sessionStorage.getItem('bpToShop'))return}sessionStorage.setItem('bpToShop','1');location.replace('shop.html')}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>🔥 붕어빵 챌린지</title>
 <meta name="description" content="컷트라인을 못 넘으면 탈락! 친구들과 이번 주 순위를 겨뤄 보세요 🐟">
@@ -103,15 +109,15 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
  <div id="nwk" class="ov sh" style="z-index:25"><div class="card" style="top:140px"><div style="font-size:64px;line-height:1.1">🗓️</div><h2 style="font-size:26px;margin:6px 0">새 주 판이 열렸어요!</h2><div id="nwb" class="sum" style="text-align:center;font-size:18px;line-height:1.6"></div><button id="nw1" class="big">⚔️ 이번 주 판 시작</button><button id="nw2" class="big sm">나중에</button></div></div>
  <div id="toast"></div>
 </div>
-<script src="js/sim.js?v=18"></script>
-<script src="js/art.js?v=28"></script>
+<script src="js/sim.js?v=19"></script>
+<script src="js/art.js?v=29"></script>
 <script src="js/filter.js?v=1"></script>
 <script src="js/share.js?v=3"></script>
-<script src="js/news.js?v=177"></script>
+<script src="js/news.js?v=186"></script>
 <script src="js/install.js?v=7"></script>
-<script src="js/challenge.js?v=192"></script>
+<script src="js/challenge.js?v=203"></script>
 <script src="js/hide.js?v=1"></script>
-<script type="module" src="js/lb.js?v=12"></script>
-<script type="module" src="js/xfer.js?v=3"></script>
-<script type="module" src="js/cloud.js?v=6"></script>
+<script type="module" src="js/lb.js?v=13"></script>
+<script type="module" src="js/xfer.js?v=4"></script>
+<script type="module" src="js/cloud.js?v=7"></script>
 </body></html>

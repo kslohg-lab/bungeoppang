@@ -9,7 +9,7 @@ else{
   const V='10.8.0',base='https://www.gstatic.com/firebasejs/'+V+'/';
   try{
    const [{initializeApp},{getAuth,signInAnonymously,onAuthStateChanged},{getFirestore,doc,getDoc,collection,query,orderBy,limit,getDocs,setDoc,serverTimestamp,where,getCountFromServer}]=
-     await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+     await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(window.BPTEST?'./fs-test.js':base+'firebase-firestore.js')]);
    const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
    let authP=null;
    /* 구글로 로그인해 둔 사람이면 그 계정 그대로 (익명으로 새로 들어가면 안 돼요) */
