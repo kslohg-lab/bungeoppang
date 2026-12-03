@@ -177,12 +177,12 @@ function pourBind(b,k,fm){const st=e=>{e.preventDefault();if(pourT)return;b.clas
  const end=()=>{if(pourT)cancelAnimationFrame(pourT);pourT=null;b.classList.remove('on');sel[k]=Math.floor(sel[k]);draw()};
  b.addEventListener('pointerdown',st);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(pourT||b.classList.contains('on'))end()}));b.oncontextmenu=e=>e.preventDefault()}
 /* 🥁 두근두근 공개: 굽기 → 손님이 한 입 → 표정 → 별이 하나씩 (⭐4 이상은 마지막 별 앞에서 잠깐 멈춤) · 화면을 누르면 바로 결과 */
-/* 🔥 굽기 타이밍: 막대가 차오르면 원하는 굽기에서 '꺼내기!' (끝까지 두면 타요) · 연하게/알맞게/바삭하게 중 이 맛에 어울리는 굽기가 있어요 */
+/* 🔥 굽기 타이밍 (12/3 사용자: 기다린다고 타지 않게 → 막대가 왔다갔다, 내가 원하는 때 '꺼내기!') · 양 끝은 설익음·탔어요 · 연하게/알맞게/바삭하게 중 이 맛에 어울리는 굽기가 있어요 */
 const GZ=[[.30,0,'#d9d4c7'],[.50,1,'#fff1b8'],[.72,2,'#ffd25a'],[.90,3,'#ff9f43'],[1,4,'#5a4636']];
 function gauge(cb){const B=$$('rcb');$$('rcx').style.display='none';el.querySelectorAll('#rct button').forEach(b=>b.disabled=true);let p0=0;
- B.innerHTML='<div class="rv"><div class="pan" id="gzp">🐟</div><div class="stm">♨️ ♨️ ♨️</div><div class="bub" id="gzt">🔥 굽는 중… 원하는 굽기에서 꺼내요!</div><div class="gz">'+GZ.map((z,i)=>'<span style="width:'+((z[0]-(i?GZ[i-1][0]:0))*100)+'%;background:'+z[2]+(i===4?';color:#fff':'')+'">'+BK[z[1]]+'</span>').join('')+'<i id="gzn" style="left:0%"></i></div><button class="big gzb" id="gzb">🍳 꺼내기!</button></div>';
- const t0=performance.now(),DUR=2600;let done=false;const fin=()=>{if(done)return;done=true;cancelAnimationFrame(raf);const z=GZ.find(z=>p0<=z[0])||GZ[4],b=p0>=1?4:z[1];$$('gzt').textContent=BKE[b]+' '+BK[b]+(b===4?'!!':'!');api.snd(b===4||b===0?'no':'buy');const P=$$('gzp');if(P)P.style.animation='none';setTimeout(()=>cb(b),650)};
- let raf=0;const loop=now=>{p0=Math.min(1,(now-t0)/DUR);const n=$$('gzn');if(n)n.style.left=(p0*100)+'%';const P=$$('gzp');if(P)P.style.filter='brightness('+(1.25-p0*.75)+') saturate('+(0.6+p0)+')';if(p0>=1){fin();return}raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+ B.innerHTML='<div class="rv"><div class="pan" id="gzp">🐟</div><div class="stm">♨️ ♨️ ♨️</div><div class="bub" id="gzt">🔥 막대가 왔다갔다! 원하는 굽기에서 꺼내요</div><div class="gz">'+GZ.map((z,i)=>'<span style="width:'+((z[0]-(i?GZ[i-1][0]:0))*100)+'%;background:'+z[2]+(i===4?';color:#fff':'')+'">'+BK[z[1]]+'</span>').join('')+'<i id="gzn" style="left:0%"></i></div><button class="big gzb" id="gzb">🍳 꺼내기!</button></div>';
+ const t0=performance.now(),DUR=1500;let done=false;const fin=()=>{if(done)return;done=true;cancelAnimationFrame(raf);const z=GZ.find(z=>p0<=z[0])||GZ[4],b=p0>=.999?4:z[1];$$('gzt').textContent=BKE[b]+' '+BK[b]+(b===4||b===0?'!!':'!');api.snd(b===4||b===0?'no':'buy');const P=$$('gzp');if(P)P.style.animation='none';setTimeout(()=>cb(b),650)};
+ let raf=0;const loop=now=>{const f=((now-t0)/DUR)%2;p0=f<1?f:2-f;const n=$$('gzn');if(n)n.style.left=(p0*100)+'%';const P=$$('gzp');if(P)P.style.filter='brightness('+(1.25-p0*.75)+') saturate('+(0.6+p0)+')';raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
  $$('gzb').onclick=e=>{e.stopPropagation();fin()}}
 let rvTok=0;
 function reveal(skipBake){const B=$$('rcb'),x=res,r=x.r,tok=++rvTok,fin=r.st===6?5:r.st,o=skipBake?-1100:0;$$('rcx').style.display='none';el.querySelectorAll('#rct button').forEach(b=>b.disabled=true);
