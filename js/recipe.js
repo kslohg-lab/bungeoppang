@@ -41,7 +41,8 @@ const HID=(()=>{try{return JSON.parse(decodeURIComponent(escape(atob('d1Xf2IjOig
 /* 반죽 명작의 굽기 = 그 맛에 어울리는 굽기 (힌트 '이 맛엔 ○○가 어울려요'와 어긋나지 않게) */
 setTimeout(()=>{for(const t of MP)if(t.d!=null)t.b=idealB(t.g,t.d)},0);
 const RG=[[4.5,6.5],[3.5,6],[.8,1.8],[5.5,7.5],[2.5,4.5]],WT=[9,7,12,7,7];
-const stars=sc=>sc>=88?4:sc>=78?3:sc>=55?2:1;
+/* 별 기준 (12/3 사용자: 처음엔 ⭐2~3이 기본 · ⭐4는 '오!' · ⭐5는 '와!') — 실제처럼 해 보면 ⭐1 약 12% · ⭐2 약 43% · ⭐3 약 37% · ⭐4 약 8% (⭐4는 잘 어울리는 재료 짝이 있어야) */
+const stars=sc=>sc>=83?4:sc>=68?3:sc>=15?2:1;
 const keys=g=>Object.keys(g).map(Number).filter(k=>g[k]>0);
 function profile(g){const ks=keys(g);let T=0;const P=[0,0,0,0,0];for(const k of ks){T+=g[k];for(let a=0;a<5;a++)P[a]+=g[k]*I[k][2][a]}if(T)for(let a=0;a<5;a++)P[a]/=T;return{P,T,ks}}
 const domAx=g=>{const {P}=profile(g);let b=0;for(let a=1;a<5;a++)if(P[a]-RG[a][0]>P[b]-RG[b][0])b=a;return b};
@@ -52,9 +53,9 @@ function rate(g,o){const {P,T,ks}=profile(g);if(!ks.length)return{st:0,sc:0};con
  if(T<25){sc-=(25-T)*1.2;if(!worst||wd<(25-T)*1.2)worst=['few']}if(T>120){sc-=(T-120)*.6;worst=['many']}
  let syn=0,np=0;const pr=(a,b)=>g[a]&&g[b]&&g[a]/g[b]<=4&&g[b]/g[a]<=4;for(const [a,b,s] of PAIR)if(pr(a,b)){syn+=s;np++}for(const [a,b,s] of BAD)if(g[a]&&g[b])syn+=s*2;
  for(const [d,k,s] of DPAIR)if(dd===d&&g[k])syn+=s;for(const [d,k,s] of DBAD)if(dd===d&&g[k])syn+=s*2;
- if(ks.length===4&&np<2)sc-=10;if(ks.length===1)sc-=8;sc=np?sc+Math.min(16,syn):Math.min(84,sc+Math.min(0,syn));
+ if(ks.length===4&&np<2)sc-=10;if(ks.length===1)sc-=8;sc=np?sc+Math.min(16,syn):Math.min(82,sc+Math.min(0,syn));
  const ib=idealB(g,dd);let bk=null;if(bb!=null){const df=Math.abs(bb-ib);sc+=df===0?4:df===1?0:df===2?-7:-14;bk={want:ib,ok:!df,df}}
- if(!np&&sc>84)sc=84;
+ if(!np&&sc>82)sc=82;
  const ruin=false;
  const near=t=>{const tk=keys(t);if(tk.length!==ks.length||!tk.every(k=>g[k]))return 99;return Math.max(...tk.map(k=>Math.abs(g[k]-t[k])))};
  const dirH=t=>{const tk=keys(t).sort((a,b)=>Math.abs(g[b]-t[b])-Math.abs(g[a]-t[a]));const k=tk[0];return{k,dir:g[k]>t[k]?-1:1}};
@@ -62,8 +63,8 @@ function rate(g,o){const {P,T,ks}=profile(g);if(!ks.length)return{st:0,sc:0};con
  let hint=null;
  for(const h of HID){if(ruin)break;const d=near(h.g);if(d<=2){if(bb==null||Math.abs(bb-ib)<=1)return{st:6,sc,hid:h.n,e:h.e,bk};hint={h:'bake',want:ib};break}if(d<=20){hint=Object.assign({h:'hnear',d},dirH(h.g));break}const m=subOf(h.g);if(m>=0&&ks.length>=3&&!hint){const v=I[m][2];hint={h:'hmiss',ax:v.indexOf(Math.max(...v))}}}
  for(const t of MP){const d=near(t.g);const dOK=t.d==null||t.d===dd,bOK=bb==null||(t.b==null?Math.abs(bb-ib)<=1:bb===t.b);
-  if(d<=2&&!ruin&&dOK&&bOK)return{st:5,sc,mp:t.n,e:t.e,bk};if(hint&&hint.h[0]==='h')continue;
-  if(d<=2&&!ruin){if(!dOK){hint={h:'dough',want:t.d};continue}if(!bOK){hint={h:'bake',want:t.b==null?ib:t.b};continue}}
+  if(d<=2&&!ruin){if(dOK&&bOK)return{st:5,sc,mp:t.n,e:t.e,bk};hint=!dOK?{h:'dough',want:t.d}:{h:'bake',want:t.b==null?ib:t.b};break}
+  if(hint&&(hint.h==='dough'||hint.h==='bake'))continue;if(hint&&hint.h[0]==='h')continue;
   if(d<=20){hint=Object.assign({h:'near',d},dirH(t.g));continue}
   const m=subOf(t.g);if(m>=0&&!(hint&&hint.h==='near')){const v=I[m][2];hint={h:'miss',ax:v.indexOf(Math.max(...v))}}
   const tk=keys(t.g);if(!hint&&ks.length===tk.length+1&&tk.every(k=>g[k]&&Math.abs(g[k]-t.g[k])<=15))hint={h:'extra'}}
@@ -114,6 +115,13 @@ const css=`#rcv{z-index:8}#rcv .rg{display:grid;grid-template-columns:repeat(5,1
 #rcv .rv{text-align:center;padding:10px 0;cursor:pointer}#rcv .rv .pan{font-size:64px;display:inline-block;animation:rcvsh .35s infinite alternate}#rcv .rv .stm{font-size:26px;opacity:.7;animation:rcvst 1s infinite}#rcv .rv .cu{font-size:70px;margin:6px 0;transition:transform .2s}#rcv .rv .bub{display:inline-block;background:#fff;border-radius:16px;padding:6px 14px;font-size:18px;min-height:28px}#rcv .rv .sts{font-size:40px;letter-spacing:4px;margin:10px 0;min-height:52px}#rcv .rv .sts i{font-style:normal;display:inline-block;filter:grayscale(1);opacity:.25;transition:all .25s}#rcv .rv .sts i.on{filter:none;opacity:1;transform:scale(1.25)}#rcv .rv small{opacity:.5}
 @keyframes rcvsh{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-3px)}}@keyframes rcvst{0%{transform:translateY(6px);opacity:0}50%{opacity:.8}100%{transform:translateY(-14px);opacity:0}}
 #rcv .rres{background:#fff3d6;border-radius:16px;padding:10px;margin:6px 0;font-size:16px;line-height:1.5}#rcv .rres .st{font-size:30px;letter-spacing:1px}#rcv .pt{font-size:17px;margin:2px 0 4px}#rcv .pt b{font-size:24px;color:#e07a1f}#rcv .rv .pt{min-height:30px;font-size:20px}
+#rcv .rres.s4{background:linear-gradient(135deg,#fff6d0,#ffd76a);box-shadow:inset 0 0 0 3px #f0b030}
+#rcv .rres.s5{background:linear-gradient(135deg,#ffd1dc,#fff3b0,#c9f7d4,#cfe8ff,#e6d1ff);background-size:300% 300%;animation:rcvrb 3s ease infinite;box-shadow:inset 0 0 0 3px #ff8fb1,0 0 20px rgba(255,170,0,.55)}
+#rcv .rres.s6{background:linear-gradient(135deg,#3b1f6e,#7b3fe4,#f5c542);background-size:300% 300%;animation:rcvrb 2.5s ease infinite;color:#fff;box-shadow:inset 0 0 0 3px #f5c542,0 0 24px rgba(123,63,228,.6)}#rcv .rres.s6 .pt b{color:#ffe27a}
+#rcv .wow{font-size:25px;font-weight:800;animation:rcvpop .5s ease-out;margin-bottom:2px}#rcv .rres.s4 .wow{color:#c86a00}#rcv .rres.s5 .wow{color:#e8455a}#rcv .rres.s6 .wow{color:#ffe27a}
+#rcv .rv.f4{background:radial-gradient(circle at 50% 60%,#fff1a8 0,rgba(255,241,168,0) 70%)}#rcv .rv.f5{background:radial-gradient(circle at 50% 60%,#ffd1dc 0,#fff3b0 35%,rgba(207,232,255,0) 75%);animation:rcvglow 1s ease-in-out infinite alternate}#rcv .rv.f6{background:radial-gradient(circle at 50% 60%,#e6d1ff 0,#f5c542 40%,rgba(123,63,228,0) 78%);animation:rcvglow .8s ease-in-out infinite alternate}
+#rcv .ml.g4{box-shadow:inset 0 0 0 2px #f0b030;background:#fff3c4}#rcv .ml.g5{background:linear-gradient(135deg,#ffe0ea,#fff6c8,#dff7e6,#e3efff);box-shadow:inset 0 0 0 2px #ff8fb1}
+@keyframes rcvrb{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}@keyframes rcvpop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}@keyframes rcvglow{from{filter:brightness(1)}to{filter:brightness(1.08) saturate(1.2)}}
 #rcv .rres .say{background:#fff;border-radius:14px;padding:8px 10px;margin-top:6px;text-align:left}
 #rcv .ml{background:#fff6e6;border-radius:14px;padding:8px 10px;margin:6px 0;text-align:left;font-size:15px;line-height:1.45}#rcv .ml.sig{background:#ffe9a8;border:2px solid #f0b030}#rcv .ml .bt{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}#rcv .ml .bt button{height:36px;padding:0 10px;font-size:14px;box-shadow:0 3px 0 #e0c4a0}
 #rcv .dx{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}#rcv .dx div{background:#fff6e6;border-radius:12px;padding:8px;font-size:15px}#rcv .dx div.got{background:#ffe9a8}
@@ -149,9 +157,9 @@ function makeH(){const s=S(),r=s.rcp,fm=firstMode||!r.fr;
  if(!fm&&r.tk<=0)h+='<div class="ht" style="text-align:center;font-size:14px">🎫 시식권이 없어요 · <b>도와주기 한 판마다 1장</b> 생겨요</div>';
  if(!fm){const si=sigInfo(s);h+='<div class="ht" style="font-size:13px;opacity:.75;text-align:center">'+(r.best?'🏅 최고 맛 점수 <b>'+r.best+'</b>점 · ':'')+'이번 주 유행: <b>'+AXA[trend()]+' 맛</b> 🔥 · 대표 메뉴가 유행 맛이면 붕어빵 값 +5%</div>'}
  return h}
-function resH(){const x=res,r=x.r,best=x.saved;if(x.anim)return'';let h='<div class="rres"><div class="st">'+(r.st===6?'🌟':SL[r.st])+'</div>';
+function resH(){const x=res,r=x.r,best=x.saved;if(x.anim)return'';let h='<div class="rres'+(r.st>=4?' s'+r.st:'')+'">'+(r.st>=4?'<div class="wow">'+['','','','','오! 좋은데요? 👍','와!! 명작이에요 😍','🌟 전설의 히든 레시피!!'][r.st]+'</div>':'')+'<div class="st">'+(r.st===6?'🌟':SL[r.st])+'</div>';
  if(r.st>=5)h+='<div style="font-size:20px;font-weight:700">'+(r.e||'')+' '+(r.mp||r.hid)+'</div>';
- h+='<div class="pt">'+(r.st>=5?'✨ 명작 레시피!':'맛 점수 <b>'+x.pt+'</b>점'+(x.nb?' <span style="color:#e8455a;font-weight:700">🎉 최고 기록!</span>':' · 최고 '+(S().rcp.best|0)+'점'))+'</div><div style="font-size:14px;opacity:.75">'+gTxt(x.g)+'</div>'+(x.b!=null?'<div style="font-size:14px">'+DO[x.d|0][1]+' '+DO[x.d|0][0]+' · '+BKE[x.b]+' '+BK[x.b]+(r.bk&&r.bk.want!=null&&!r.bk.ok?' <span style="opacity:.7">(이 맛엔 <b>'+BK[r.bk.want]+'</b>가 어울려요)</span>':r.bk&&r.bk.ok?' 👍':'')+'</div>':'')+'<div class="say">'+x.c+' '+say(r)+'</div></div>';
+ h+='<div class="pt">'+(r.st>=5?'✨ 명작 레시피!':'맛 점수 <b>'+x.pt+'</b>점'+(x.nb?' <span style="color:#e8455a;font-weight:700">🎉 최고 기록!</span>':' · 최고 '+(S().rcp.best|0)+'점'))+'</div><div style="font-size:14px;opacity:.75">'+gTxt(x.g)+'</div>'+(x.b!=null?'<div style="font-size:14px">'+DO[x.d|0][1]+' '+DO[x.d|0][0]+' · '+BKE[x.b]+' '+BK[x.b]+(r.st<5&&r.bk&&r.bk.want!=null&&!r.bk.ok?' <span style="opacity:.7">(이 맛엔 <b>'+BK[r.bk.want]+'</b>가 어울려요)</span>':r.bk&&r.bk.ok?' 👍':'')+'</div>':'')+'<div class="say">'+x.c+' '+say(r)+'</div></div>';
  if(best)return h+'<div class="sum" style="text-align:center">📋 <b>'+best+'</b> 내 메뉴에 올렸어요!</div><button id="rag" class="big">'+(firstMode?'🏪 이 메뉴로 장사 시작!':'🍳 또 만들기')+'</button>'+(firstMode?'':'<button id="rli" class="big sm">📋 내 메뉴 보기</button>');
  const fm=firstMode;h+='<input id="rnm" maxlength="12" value="'+autoName(x.g,r,x.d).replace(/"/g,'')+'" placeholder="메뉴 이름">';
  h+='<button id="rsv" class="big">'+(fm?'📋 이 이름으로 메뉴 만들기':'📋 내 메뉴에 올리기')+'</button>'+(fm?'':'<button id="ragn" class="big sm">↩️ 양 다시 조절하기</button>');
@@ -161,7 +169,7 @@ function listH(){const s=S(),r=s.rcp,si=sigInfo(s);let h='';
  const nf=Math.max(1,Math.min(s.nfUse||1,s.nf||1));
  if(!r.L.length)h+='<div class="ht" style="text-align:center">아직 메뉴가 없어요. 🍳 만들기에서 만들어 봐요!</div>';
  r.L.slice().sort((a,b)=>b.st-a.st||b.t-a.t).forEach(x=>{const sl=Object.keys(r.sl).filter(f=>r.sl[f]===x.id).map(f=>+f);
-  h+='<div class="ml'+(r.sig===x.id?' sig':'')+'"><b>'+(x.e||I[mainK(x.g)][1])+' '+x.n+'</b> '+sTxt(x.st)+(x.st<5&&x.pt?' <small>'+x.pt+'점</small>':'')+(r.sig===x.id?' 👑':'')+(sl.length?' · 🙋 '+sl.map(f=>(f+1)+'번 칸').join(','):'')+'<br><small>'+gTxt(x.g)+(x.d?' · '+DO[x.d][1]+DO[x.d][0]:'')+(x.b!=null?' · '+BK[x.b]:'')+' · '+(AXA[x.ax]?AXA[x.ax]+' 맛':'기본 맛')+'</small>'+
+  h+='<div class="ml'+(r.sig===x.id?' sig':'')+(x.st>=5?' g5':x.st===4?' g4':'')+'"><b>'+(x.e||I[mainK(x.g)][1])+' '+x.n+'</b> '+sTxt(x.st)+(x.st<5&&x.pt?' <small>'+x.pt+'점</small>':'')+(r.sig===x.id?' 👑':'')+(sl.length?' · 🙋 '+sl.map(f=>(f+1)+'번 칸').join(','):'')+'<br><small>'+gTxt(x.g)+(x.d?' · '+DO[x.d][1]+DO[x.d][0]:'')+(x.b!=null?' · '+BK[x.b]:'')+' · '+(AXA[x.ax]?AXA[x.ax]+' 맛':'기본 맛')+'</small>'+
    '<div class="bt">'+(r.sig!==x.id?'<button data-sig="'+x.id+'">👑 대표로</button>':'')+Array.from({length:nf},(_,f)=>'<button data-sl="'+x.id+'" data-f="'+f+'">'+(sl.includes(f)?'✔ ':'')+'🙋 '+(f+1)+'번 칸</button>').join('')+(r.sig!==x.id?'<button data-del="'+x.id+'">'+(askDel===x.id?'정말 지울까요?':'🗑️')+'</button>':'')+'</div></div>'});
  h+='<div class="ht" style="font-size:13px;opacity:.7;text-align:center">🙋 칸: 도와주기 아래 맛 버튼 자리에 내 메뉴가 나와요 (그 칸 원래 맛 값 기준 ⭐3 ×1.0 · ⭐4 ×1.1 · ⭐5 ×1.2 · 🌟 ×1.3) · 다시 누르면 원래 맛으로</div>';
  return h}
@@ -197,7 +205,7 @@ function reveal(skipBake){const B=$$('rcb'),x=res,r=x.r,tok=++rvTok,fin=r.st===6
  at(1100+o,()=>{const p=B.querySelector('.pan'),s2=B.querySelector('.stm');if(p){p.style.animation='none';p.style.transform='scale(1.15)'}if(s2)s2.style.visibility='hidden';$$('rvb').textContent='반으로 쩍…';api.snd('tap')});
  at(1700+o,()=>{const c=$$('rvc');c.style.opacity=1;$$('rvb').textContent='냠… 😶'});
  at(2400+o,()=>{$$('rvc').textContent=x.c+(r.st>=4?'🤔':'😐');$$('rvb').textContent='음…'});
- let t=3100+o;for(let i=0;i<fin;i++){if(i===fin-1&&fin>=4)t+=900;const j=i;at(t,()=>{const s3=B.querySelectorAll('#rvs i');if(s3[j])s3[j].classList.add('on');api.snd(j===fin-1&&fin>=4?'buy':'tap');if(j===fin-1){$$('rvc').textContent=x.c+face}});t+=450}
+ let t=3100+o;for(let i=0;i<fin;i++){if(i===fin-1&&fin>=4)t+=900;const j=i;at(t,()=>{const s3=B.querySelectorAll('#rvs i');if(s3[j])s3[j].classList.add('on');api.snd(j===fin-1&&fin>=4?'buy':'tap');if(j===fin-1){$$('rvc').textContent=x.c+face;if(r.st>=4){const w=$$('rvw');if(w)w.classList.add('f'+r.st);if(r.st>=5)api.confetti(r.st===6?120:80)}}});t+=450}
  at(t+100,()=>{const P=$$('rvp');if(!P)return;if(r.st>=5){P.innerHTML='✨ <b>명작!</b>';return}const t0=performance.now(),go=now=>{if(tok!==rvTok)return;const k=Math.min(1,(now-t0)/700);P.innerHTML='맛 점수 <b>'+Math.round(x.pt*k)+'</b>점'+(k>=1&&x.nb?' 🎉':'');if(k<1)requestAnimationFrame(go)};requestAnimationFrame(go)});
  at(t+1300,done)}
 function bind(){const s=S(),r=s.rcp,B=$$('rcb'),fm=firstMode||!r.fr,max=fm?2:4;
