@@ -5,7 +5,9 @@
    설정 화면의 [data-thb="cream|white|black"] 버튼을 누르면 바뀌어요. window.THEME = {get, set, list} */
 const THEME=(()=>{
 const KEY='bpTheme',DEF='night',L=[{k:'night',n:'🏮 겨울밤'},{k:'cream',n:'🍞 크림'},{k:'white',n:'🤍 화이트'},{k:'black',n:'🖤 블랙'}];
-const get=()=>{try{const v=localStorage.getItem(KEY);return L.some(x=>x.k===v)?v:DEF}catch(e){return DEF}};
+/* 12/3 사용자 '겨울밤을 기본으로, 다른 테마도 남겨 줘' → 새 저장 칸(bpTheme2). 예전에 화이트·블랙을 고른 사람은 그대로, 나머지는 겨울밤 */
+const KEY2='bpTheme2';
+const get=()=>{try{const v=localStorage.getItem(KEY2);if(L.some(x=>x.k===v))return v;const o=localStorage.getItem(KEY);return o==='white'||o==='black'?o:DEF}catch(e){return DEF}};
 const V={
  /* 🏮 겨울밤 포장마차: 남색 밤 바탕 · 크림색 창(글자는 진한 갈색 그대로라 읽기 쉬워요) · 등불 주황 주 버튼 · 금색 강조 */
  night:{pg:'#141a33',bx:'#1b2240',cd:'#fbecd0',so:'#f3dfb8',so2:'#e2c697',tx:'#3b2a20',sh:'#b98a4a',pill:'#f3dfb8',hi:'#ffd98a',eq:'#dcebc0',pn:'rgba(251,236,208,.96)',menu:'radial-gradient(ellipse at 50% 0%,#3b4a7a 0%,#222b4d 45%,#171d35 100%)',tbg:'#222b4d',ttx:'#ffe9c2',ov:'rgba(12,16,38,.66)',on:'#3b2a20',ontx:'#ffd98a'},
@@ -36,23 +38,48 @@ function css(k,v){const h='html[data-th="'+k+'"] ';return[
  /* 연한 색 버튼(초록·분홍·노랑)은 바탕을 그대로 두고 글자만 진하게 */
  h+'.bkg,'+h+'#biz,'+h+'#happ,'+h+'#nbs,'+h+'#nst,'+h+'#nms,'+h+'#str,'+h+'#vlk,'+h+'.big.alt,'+h+'#bk,'+h+'.debt{color:#4a3010}',
  h+'[data-thb]{box-shadow:0 3px 0 '+v.sh+'}'].join('\n')}
-/* 🏮 겨울밤만: 창 테두리 불빛 · 주 버튼은 등불 주황 · 고른 탭은 금색 · 알림은 밤색 */
-function nightCss(){const h='html[data-th="night"] ';return[
- h+'.card{box-shadow:0 0 0 3px #e2c697,0 7px 0 #a8773a,0 0 46px rgba(255,190,90,.22)}',
- h+'.card h2{color:#8a2a1c}',
- h+'.big:not(.sm):not(.alt):not(.no),'+h+'#dact button.go{background:linear-gradient(180deg,#ff8a5c,#e2543a);color:#fff6e4;box-shadow:0 4px 0 #a8341f,0 0 22px rgba(255,120,80,.32)}',
- h+'.big:not(.sm):not(.alt):not(.no):active{box-shadow:0 1px 0 #a8341f}',
- h+'.tab.on,'+h+'.rtabs button.on,'+h+'#dtabs button.on,'+h+'.seg button.on,'+h+'.ub{background:#ffd98a;color:#3b2a20;box-shadow:0 3px 0 #b77a1f}',
- h+'#toast{border:1.5px solid rgba(255,217,138,.6);box-shadow:0 0 24px rgba(255,190,90,.3)}',
- h+'#box{background:radial-gradient(ellipse at 50% 0%,#3b4a7a 0%,#222b4d 45%,#171d35 100%)}',
- h+'#hm .pn{box-shadow:0 0 0 2px #e2c697,0 0 30px rgba(255,190,90,.18)}',
- h+'.throw button.on{outline-color:#ff8a5c}'].join('\n')}
+/* 🏮 12/3 사용자 '레시피 연구소처럼 다 바꿔줘 · 테마를 원한 게 아니야' → 모든 창을 같은 모양으로:
+   남색 밤 창 + 크림색 칸(진한 갈색 글자) + 빨간 등불 간판 제목 + 금색 탭 + 주황 등불 주 버튼 */
+const NB='radial-gradient(ellipse at 50% 0%,#3b4a7a 0%,#222b4d 45%,#171d35 100%)',CR='#fbecd0',CR2='#f3dfb8',DK='#3b2a20',LT='#ffe9c2',GD='#ffd98a';
+function nightCss(){const h='html[data-th="night"] ';const P=(sel)=>sel.split(',').map(x=>h+x.trim()).join(',');return[
+ P('body')+'{background:#141a33;color:'+DK+'}',P('#box')+'{background:'+NB+'}',
+ P('button')+'{background:#fff6e4;color:'+DK+';box-shadow:0 4px 0 #c99a52}',P('button:active')+'{box-shadow:0 1px 0 #c99a52}',
+ P('.sh')+'{background:rgba(12,16,38,.66)}',
+ /* 창: 남색 + 크림 글자 */
+ P('.card')+'{background:'+NB+';color:'+LT+';box-shadow:0 0 0 3px #2c3560,0 12px 34px rgba(0,0,0,.5)}',
+ P('.ov:not(#rcv) .card h2')+'{display:table;margin:0 auto 10px;background:#c2452f;color:#fff6e4;border-radius:14px 14px 6px 6px;padding:4px 20px;box-shadow:0 4px 0 #8a2a1c,0 0 22px rgba(255,140,90,.35)}',
+ P('.card .ht,.card small')+'{color:inherit}',P('.card .ht')+'{opacity:.9}',
+ /* 화면 코드가 밝은 바탕을 직접 준 칸(#f…·#e…)은 글자를 진하게 */
+ P('.card [style*="background:#f"],.card [style*="background:#e"],.card [style*="background: #f"],#hm [style*="background:#f"],#hm [style*="background:#e"],.card [style*="gradient"][style*="#f"],.evl,.pill')+'{color:'+DK+'!important}',
+ P('.card a:not(.pill):not(.bkg):not(#bk):not([style*="background"])')+'{color:#c9cbe0!important}',P('.card .more')+'{color:#ffe3a8}',
+ /* 크림 칸 (글자는 진한 갈색) */
+ P('.sum,.it,.lr,.rr,.dx div,.nk div,.flow,.prc,.uc,.srow,.cur,.lgb,.gl3 div,.chip,.hero,.pill,.cd')+'{background:'+CR+';color:'+DK+'}',
+ P('.sum b')+'{color:#a8341f}',
+ P('.it.rec,.lr.me,.rr.me,.uc.hot,.flow .nd.red,.nk div.on,.cd.on')+'{background:#ffe3a0;color:'+DK+'}',
+ P('.cd.eq,.gl3 div.ok,.chip.ok')+'{background:#dcebc0;color:'+DK+'}',
+ P('.flow .nd,.inf')+'{background:#fff8ea;color:'+DK+'}',P('.seg')+'{background:'+CR2+'}',P('.bar,.lbar,.dots i')+'{background:#e2c697}',
+ P('.card input')+'{background:#fff6e4;color:'+DK+';border-color:#e2c697}',
+ /* 버튼: 주 버튼 = 주황 등불 · 보조(.sm)·탭 = 금색 테두리 · 고른 탭 = 금색 */
+ P('.big:not(.sm):not(.alt):not(.no),#dact button.go')+'{background:linear-gradient(180deg,#ff8a5c,#e2543a);color:#fff6e4;box-shadow:0 4px 0 #a8341f,0 0 22px rgba(255,120,80,.32)}',
+ P('.big:not(.sm):not(.alt):not(.no):active')+'{box-shadow:0 1px 0 #a8341f}',
+ P('.card .big.sm,.card .tab,.card .rtabs button,#dtabs button')+'{background:transparent;color:#ffe3a8;box-shadow:inset 0 0 0 1.5px rgba(255,217,138,.5)}',
+ P('.tab.on,.rtabs button.on,#dtabs button.on,.seg button.on,.ub')+'{background:'+GD+';color:'+DK+';box-shadow:0 3px 0 #b77a1f}',
+ P('.seg button')+'{background:transparent;box-shadow:none;color:'+DK+'}',P('.more')+'{background:transparent;box-shadow:none}',
+ P('.big.no,.it button.no,.ub.no')+'{background:#4a4f6e;color:#9aa0c0;box-shadow:0 4px 0 #2c3050}',P('.ub.done')+'{background:#dcebc0;color:'+DK+'}',
+ P('.big.alt')+'{color:#1f3a4a}',P('.bkg,#biz,#happ,#nbs,#nst,#nms,#str,#vlk,#bk,.debt')+'{color:#4a3010}',
+ /* 집 화면 아래 판 · 꾸미기 판 · 길거리 판 = 남색 */
+ P('#hm .pn,#dc .pn,#stbot,#stnm,#vbot,#vnm,#zf')+'{background:'+NB+';color:'+LT+';box-shadow:0 0 0 2px #2c3560,0 -6px 24px rgba(0,0,0,.25)}',
+ P('#dsub button')+'{background:'+CR+';box-shadow:0 2px 0 #c99a52}',P('#dsub button.on')+'{background:'+DK+';color:'+GD+'}',
+ P('#menu')+'{background:'+NB+'}',P('#toast')+'{background:#222b4d;color:'+LT+';border:1.5px solid rgba(255,217,138,.6);box-shadow:0 0 24px rgba(255,190,90,.3)}',
+ /* 화면 코드가 직접 색을 준 창: thc = 창 · ths = 칸 · thh = 강조 · thb = 버튼 */
+ P('.thc')+'{background:'+NB+'!important;color:'+LT+'!important}',P('.ths')+'{background:'+CR+'!important;color:'+DK+'!important}',P('.thh')+'{background:#ffe3a0!important;color:'+DK+'!important}',
+ P('.thb')+'{background:#fff6e4!important;color:'+DK+'!important;box-shadow:0 4px 0 #c99a52!important}'].join('\n')}
 /* 테마 고르기 줄 (설정 화면) */
 const base='.throw{display:flex;gap:6px;margin-top:10px;align-items:center}.throw span{font-size:17px;white-space:nowrap}.throw button{flex:1;height:44px;font-size:16px;padding:0;border-radius:14px}.throw button.on{outline:3px solid #ffc94a}';
 function apply(k){document.documentElement.setAttribute('data-th',k);document.querySelectorAll('[data-thb]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-thb')===k));
  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',k==='night'?'#1b2240':k==='black'?'#1e1a17':k==='white'?'#f3f4f6':'#ffd9a0')}
-function set(k){if(!L.some(x=>x.k===k))return;try{localStorage.setItem(KEY,k)}catch(e){}apply(k)}
-(function init(){const st=document.createElement('style');st.textContent=base+'\n'+css('night',V.night)+'\n'+nightCss()+'\n'+css('white',V.white)+'\n'+css('black',V.black);(document.head||document.documentElement).appendChild(st);apply(get());
+function set(k){if(!L.some(x=>x.k===k))return;try{localStorage.setItem(KEY2,k)}catch(e){}apply(k)}
+(function init(){const st=document.createElement('style');st.textContent=base+'\n'+nightCss()+'\n'+css('white',V.white)+'\n'+css('black',V.black);(document.head||document.documentElement).appendChild(st);apply(get());
  const bind=()=>{document.querySelectorAll('[data-thb]').forEach(b=>{b.onclick=()=>{set(b.getAttribute('data-thb'))}});apply(get())};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind()})();
 /* 게임 화면 위쪽 정보 바 색 (캔버스) */
