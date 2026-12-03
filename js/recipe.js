@@ -133,26 +133,28 @@ function mount(){if(el)return el;const st=document.createElement('style');st.tex
  el.querySelector('#rcx').onclick=()=>close();return el}
 const $$=id=>el.querySelector('#'+id);
 const S=()=>api.save();
-const locked=()=>{const s=S(),r=s.rcp;return !r.old&&!r.tst&&(s.days|0)<3};
+/* 12/3 사용자: 처음 온 사람도 다양하게 → 연구소 잠금(도와주기 3번) 없앰. 속도는 시식권(처음 3장 + 도와주기 1판에 1장)이 조절해요 */
+const locked=()=>false;
 function open(t){const s=S();if(!ensure(s))return;mount();firstMode=false;tab=t||'make';res=null;sel={};askDel=0;api.hide();el.style.display='block';draw()}
 function first(cb){const s=S();if(!ensure(s)){cb&&cb();return}mount();firstMode=true;firstCb=cb;res=null;sel={};el.style.display='block';draw()}
 function close(){el.style.display='none';if(firstMode){firstMode=false;const c=firstCb;firstCb=null;c&&c();return}api.home()}
 function draw(){const s=S(),r=s.rcp;$$('rct').style.display=firstMode?'none':'flex';el.querySelectorAll('#rct button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  $$('rcx').style.display=firstMode&&!res?'none':'block';$$('rcx').textContent=firstMode?'나중에 할게요':'닫기';
- $$('rch').innerHTML=firstMode?'🍳 우리 가게 첫 메뉴!':'🧪 레시피 연구소 <span class="tk">🎫 '+r.tk+'/'+TK_MAX+'</span>'+(window.BPTEST?' <button id="rtk" style="height:28px;padding:0 8px;font-size:12px;background:#7b3fe4;color:#fff;box-shadow:none">🧪 🎫 채우기</button>':'');{const b=$$('rtk');if(b)b.onclick=()=>{r.tk=TK_MAX;api.store();draw()}}
+ $$('rch').innerHTML=firstMode?'🍳 우리 가게 첫 메뉴!':'🧪 레시피 연구소 <span class="tk">🎫 '+r.tk+'/'+TK_MAX+'</span>'+(window.BPTEST?' <button id="rtk" style="height:28px;padding:0 8px;font-size:12px;background:#7b3fe4;color:#fff;box-shadow:none">🧪 🎫·반죽</button>':'');{const b=$$('rtk');if(b)b.onclick=()=>{r.tk=TK_MAX;r.tst=1;api.store();api.toast('🧪 테스트: 시식권 10장 · 반죽 열기');draw()}}
  const B=$$('rcb');if(firstMode||tab==='make')B.innerHTML=makeH();else if(tab==='list')B.innerHTML=listH();else B.innerHTML=dexH();bind()}
-function poolIdx(){return firstMode||(!S().rcp.fr)?[K['팥앙금'],K['버터'],K['고구마'],K['모짜렐라']]:I.map((x,i)=>i)}
+/* 첫 메뉴: 익숙한 재료 8가지 중 2~3가지 */
+function poolIdx(){return firstMode||(!S().rcp.fr)?['팥앙금','슈크림','고구마','모짜렐라','초코','버터','꿀','딸기잼'].map(n=>K[n]):I.map((x,i)=>i)}
 function makeH(){const s=S(),r=s.rcp,fm=firstMode||!r.fr;
  if(!fm&&locked())return'<div class="sum" style="text-align:center;font-size:17px;margin-top:20px">🔒 레시피 연구소는<br><b>도와주기를 3번</b> 하면 열려요<br><small>(지금 '+Math.min(3,s.days|0)+'/3) · 그동안 시식권 🎫이 모여요</small></div>'+(window.BPTEST?'<button id="rtst" class="big sm" style="background:#7b3fe4;color:#fff">🧪 테스트 서버: 바로 열기 (반죽까지)</button>':'');
- const pool=poolIdx(),nSel=Object.keys(sel).length,max=fm?2:4;let h='';
+ const pool=poolIdx(),nSel=Object.keys(sel).length,max=fm?3:4;let h='';
  if(res)return resH();
- h+='<div class="ht" style="text-align:center;margin:2px 0;font-size:15px">'+(fm?'재료 <b>2가지</b>를 고르고, <b>꾹 눌러서</b> 부어요!':'재료를 최대 <b>4가지</b> 고르고 <b>꾹 눌러</b> 부어요')+'</div>';
+ h+='<div class="ht" style="text-align:center;margin:2px 0;font-size:15px">'+(fm?'재료 <b>2~3가지</b>를 고르고, <b>꾹 눌러서</b> 부어요!':'재료를 최대 <b>4가지</b> 고르고 <b>꾹 눌러</b> 부어요')+'</div>';
  if(!fm){h+=dOpen(r)?'<div class="lb">🍞 반죽</div><div class="dr">'+DO.map((d,i)=>'<button data-dg="'+i+'" class="'+(dsel===i?'on':'')+'"><b>'+d[1]+'</b>'+d[0].replace(' 반죽','')+'</button>').join('')+'</div>':'<div class="ht" style="font-size:13px;opacity:.7;text-align:center;margin:0 0 4px">🔒 🍞 반죽 고르기는 시식 5번 뒤에 열려요 ('+Math.min(5,r.tries|0)+'/5)</div>'}
  h+=(fm?'':'<div class="lb">🥄 속 재료</div>');h+='<div class="rg" style="grid-template-columns:repeat('+(fm?4:5)+',1fr)">'+pool.map(k=>'<button data-k="'+k+'" class="'+((k in sel)?'on':'')+'"'+(!(k in sel)&&nSel>=max?' disabled':'')+'><b>'+I[k][1]+'</b>'+I[k][0]+'</button>').join('')+'</div>';
   const ks=Object.keys(sel).map(Number);let T=0;ks.forEach(k=>T+=sel[k]);
  h+=ks.map(k=>'<div class="sr"><span class="nm"><b>'+I[k][1]+'</b>'+I[k][0]+'</span><div class="bar">'+[10,20,30,40,50].map(x=>'<s style="left:'+(x/GMAX*100)+'%"></s>').join('')+'<u id="rb'+k+'" style="width:'+(sel[k]/GMAX*100)+'%"></u><em id="rg'+k+'">'+sel[k]+'g</em></div><button class="pour" data-pour="'+k+'">꾹<br>붓기</button><button class="rs" data-rs="'+k+'">↺</button></div>').join('');
  if(ks.length)h+='<div id="rtot" style="font-size:14px;opacity:.75;margin:2px 0">속 전체 '+T+'g</div>';
- const can=(fm?ks.length===2:(ks.length>=1&&r.tk>0))&&ks.every(k=>sel[k]>0);
+ const can=(fm?ks.length>=2&&ks.length<=3:(ks.length>=1&&r.tk>0))&&ks.every(k=>sel[k]>0);
  h+='<button id="rgo" class="big" style="height:54px"'+(can?'':' disabled')+'>'+(fm?'🍳 구워 보기':'🔥 굽기 시작 (🎫 1장)')+'</button>';
  if(!fm&&r.tk<=0)h+='<div class="ht" style="text-align:center;font-size:14px">🎫 시식권이 없어요 · <b>도와주기 한 판마다 1장</b> 생겨요</div>';
  if(!fm){const si=sigInfo(s);h+='<div class="ht" style="font-size:13px;opacity:.75;text-align:center">'+(r.best?'🏅 최고 맛 점수 <b>'+r.best+'</b>점 · ':'')+'이번 주 유행: <b>'+AXA[trend()]+' 맛</b> 🔥 · 대표 메뉴가 유행 맛이면 붕어빵 값 +5%</div>'}
@@ -208,7 +210,7 @@ function reveal(skipBake){const B=$$('rcb'),x=res,r=x.r,tok=++rvTok,fin=r.st===6
  let t=3100+o;for(let i=0;i<fin;i++){if(i===fin-1&&fin>=4)t+=900;const j=i;at(t,()=>{const s3=B.querySelectorAll('#rvs i');if(s3[j])s3[j].classList.add('on');api.snd(j===fin-1&&fin>=4?'buy':'tap');if(j===fin-1){$$('rvc').textContent=x.c+face;if(r.st>=4){const w=$$('rvw');if(w)w.classList.add('f'+r.st);if(r.st>=5)api.confetti(r.st===6?120:80)}}});t+=450}
  at(t+100,()=>{const P=$$('rvp');if(!P)return;if(r.st>=5){P.innerHTML='✨ <b>명작!</b>';return}const t0=performance.now(),go=now=>{if(tok!==rvTok)return;const k=Math.min(1,(now-t0)/700);P.innerHTML='맛 점수 <b>'+Math.round(x.pt*k)+'</b>점'+(k>=1&&x.nb?' 🎉':'');if(k<1)requestAnimationFrame(go)};requestAnimationFrame(go)});
  at(t+1300,done)}
-function bind(){const s=S(),r=s.rcp,B=$$('rcb'),fm=firstMode||!r.fr,max=fm?2:4;
+function bind(){const s=S(),r=s.rcp,B=$$('rcb'),fm=firstMode||!r.fr,max=fm?3:4;
  B.querySelectorAll('.rg button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k in sel)delete sel[k];else if(Object.keys(sel).length<max)sel[k]=0;api.snd('tap');draw()});
  B.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{dsel=+b.dataset.dg;api.snd('tap');draw()});
  B.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{sel[+b.dataset.rs]=0;api.snd('tap');draw()});
