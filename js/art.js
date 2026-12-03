@@ -12,7 +12,13 @@ if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prot
 OPT=Object.assign({shape:()=>0,toast:()=>{},snd:()=>{}},OPT||{});
 let s=null,run=null,ui=null;const use=(S,RUN,UI)=>{s=S;run=RUN;ui=UI};
 const E='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-const EC={};function spr(e,z){const k=e+z;let c=EC[k];if(!c){c=document.createElement('canvas');c.width=c.height=Math.ceil(z*1.4);const x=c.getContext('2d');x.font=z+'px '+E;x.textAlign='center';x.textBaseline='middle';x.fillText(e,c.width/2,c.height/2);EC[k]=c}return c}
+/* 🎨 12/3 사용자 '이모지 떡칠 → 퀄리티': 그림이 있는 이모지는 그림으로 (붕어빵 맛 6가지부터, img/fl/) · 그림을 아직 못 받았으면 이모지 */
+const EMI_SRC={'🫘':'bean','🍮':'custard','🧀':'cheese','🍠':'potato','🍫':'choco','🌟':'star'},EMI={};
+for(const e in EMI_SRC){const im=new Image();im.decoding='async';im.src='img/fl/'+EMI_SRC[e]+'.webp?v=1';EMI[e]=im}
+const EC={};function spr(e,z){const k=e+z;let c=EC[k];if(!c){const im=EMI[e],ok=im&&im.complete&&im.naturalWidth;c=document.createElement('canvas');c.width=c.height=Math.ceil(z*1.4);const x=c.getContext('2d');
+ if(ok){const S=z*1.25,r=im.naturalWidth/im.naturalHeight,w=r>=1?S:S*r,h=r>=1?S/r:S;x.imageSmoothingQuality='high';x.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h)}
+ else{x.font=z+'px '+E;x.textAlign='center';x.textBaseline='middle';x.fillText(e,c.width/2,c.height/2)}
+ if(!im||ok)EC[k]=c}return c}
 function em(e,x,y,z,a=1){z=Math.round(z);const c=spr(e,z);cx.globalAlpha=a;cx.drawImage(c,x-c.width/2,y-c.height/2);cx.globalAlpha=1}
 function tx(t,x,y,z,c='#fff',al='center',o='#7a4a22'){cx.font='bold '+z+'px "Jua","Noto Sans KR","Malgun Gothic",sans-serif';cx.textAlign=al;cx.textBaseline='middle';cx.lineWidth=z/5;cx.strokeStyle=o;cx.lineJoin='round';cx.strokeText(t,x,y);cx.fillStyle=c;cx.fillText(t,x,y)}
 function rr(x,y,w,h,r,f){cx.beginPath();cx.roundRect(x,y,Math.max(0,w),h,r);cx.fillStyle=f;cx.fill()}
