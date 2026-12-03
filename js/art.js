@@ -312,7 +312,9 @@ function fxDraw(){for(const q of ui.rg){const u=1-q.l/.5;cx.strokeStyle='rgba(90
 /* 마감 시간 바: 남은 초를 크게 보여 주고 10초 전에 알려요 */
 function timeBar(){const R=BP2.R,rem=Math.max(0,R.len-s.t),tr=rem/R.len,sec=Math.ceil(rem),hot=rem<=10&&s.ph==='play',bl=hot&&Math.floor(s.t*4)%2;
  /* 12/1 VOC: 10초 알림 글이 손님 주문 말풍선을 가려서 → 글은 빼고 소리만 (시간 줄이 빨갛게 깜빡이며 '마감까지 N초'를 크게 보여 줌) */
- if(hot&&!ui.w10){ui.w10=1;OPT.snd('ready')}
+ /* 12/3 사용자 '10초는 다시 넣되 주문은 보이게' → 맨 위 줄(돈·컷트라인 자리)에만 1.8초 띄워요. 손님·주문 말풍선(76px 아래)은 안 가려요 */
+ if(hot&&!ui.w10){ui.w10=1;ui.w10t=s.t;OPT.snd('ready')}
+ if(ui.w10t!=null){const k=s.t-ui.w10t;if(k>=0&&k<1.8){const a=Math.min(1,k/.15,(1.8-k)/.3),sc=k<.2?.85+.15*(k/.2):1;cx.save();cx.globalAlpha=a;cx.translate(225,29);cx.scale(sc,sc);rr(-170,-25,340,50,25,'#c2452f');cx.lineWidth=3;cx.strokeStyle='#ffd98a';cx.stroke();tx('⏰ 10초 남았어요!',0,1,26,'#fff6e4','center','#7a1a10');cx.restore()}}
  rr(0,58,450,16,0,'rgba(40,24,14,.55)');rr(0,58,450*tr,16,0,hot?(bl?'#ff3a2a':'#ff8a5a'):s.rushed?'#ff9a4a':'#7ec8ff');
  tx(s.ph==='end'?'🌙 영업 종료':'⏰ 마감까지 '+sec+'초',225,66,hot?16:14,'#fff','center',hot?'#a01a10':'#3a2a1a');
  /* 콤보: 손님 주문을 가리지 않게 시간 줄 오른쪽 끝에 */

@@ -444,15 +444,18 @@ const PAS=['#ffd6e0','#cdf0dc','#fff1b8','#d4e9ff'];
 const AWC=[['#e8584a','#fff6ec'],['#4a8ae8','#fff6ec'],['#4ab86a','#fff6ec'],['#ff8ab0','#fff0f6'],['#ffcf3a','#fff6ec'],['rb'],['#2a3a7a','#ffd23a'],['#ffb0c8','#fff0f6'],['#d4a020','#fff3c0'],['#6a4ac8','#e8dcff']];
 const RB=['#ff5a5a','#ff9a3a','#ffd93a','#6ccf5a','#4aa8ff','#a85aff'];
 /* 먼 동네 (하늘이 비어 보이지 않게): 언덕 + 건물 실루엣, 밤엔 창문 불빛 */
-function skyline(look,t){const Lc=iso(0,N),hz=OY+(Lc.y-OY)*.2,nt=look.night;
+function skyline(look,t){const Lc=iso(0,N),hz=OY+(Lc.y-OY)*.2,nt=look.night||DUSK(look);
  cx.fillStyle=nt?'rgba(60,80,120,.55)':'rgba(170,215,160,.55)';cx.beginPath();cx.ellipse(90,hz+8,190,46,0,Math.PI,0);cx.ellipse(380,hz+10,170,38,0,Math.PI,0);cx.fill();
  for(let i=0;i<14;i++){const w=22+(i*37)%26,h=26+(i*53)%58,x=-8+i*34+(i%3)*4,y=hz-h;cx.fillStyle=nt?'rgba(40,52,90,.8)':'rgba(255,255,255,'+(.32+(i%3)*.08)+')';cx.beginPath();cx.roundRect(x,y,w,h+12,[5,5,0,0]);cx.fill();
   if(nt){cx.fillStyle='rgba(255,220,120,.85)';for(let r=0;r<Math.floor(h/14);r++)for(let q=0;q<2;q++)if((i+r*3+q)%3)cx.fillRect(x+5+q*(w-14),y+6+r*14,4,5)}}}
-function drawSky(look,t){const g=cx.createLinearGradient(0,0,0,OY);g.addColorStop(0,look.sky[0]);g.addColorStop(1,look.sky[1]);cx.fillStyle=g;cx.fillRect(0,0,W,800);
+/* 🏮 겨울밤 테마: 낮 하늘이면 '해 질 녘'(남색 → 노을)로 · 해 대신 별 몇 개 (꾸미기 밤하늘·그림 배경은 그대로) */
+const DUSK=look=>!look.night&&!(look.bg&&look.bg.im)&&typeof THEME!=='undefined'&&THEME.get()==='night'&&look.sk0;
+function drawSky(look,t){const dk=DUSK(look),g=cx.createLinearGradient(0,0,0,OY);g.addColorStop(0,dk?'#232c55':look.sky[0]);if(dk)g.addColorStop(.6,'#6a5a8a');g.addColorStop(1,dk?'#f2b98c':look.sky[1]);cx.fillStyle=g;cx.fillRect(0,0,W,800);
  /* 🏞️ 그림 배경: 그림 속 땅이 시작하는 줄(hf)을 가게 벽 윗부분 높이에 맞춰 풍경이 벽 위로 보이게, 그 아래는 땅 색 */
  const bg=look.bg;if(bg&&bg.im&&bg.im.complete&&bg.im.naturalWidth){const im=bg.im,L_=iso(0,N),R_=iso(N,0),hz=(L_.y+R_.y)/2-WH*1.02,ar=im.naturalWidth/im.naturalHeight;let ih=Math.max(W/ar,hz/bg.hf),iw=ih*ar,iy=hz-ih*bg.hf;cx.fillStyle=bg.gr;cx.fillRect(0,iy+ih-2,W,800);cx.drawImage(im,(W-iw)/2,iy,iw,ih)}
  const pic=bg&&bg.im&&bg.im.complete&&bg.im.naturalWidth;if(!pic){skyline(look,t);
  if(look.night){cx.fillStyle='#fff';for(let i=0;i<30;i++){cx.globalAlpha=.4+.6*Math.abs(Math.sin(t*1.5+i));cx.beginPath();cx.arc((i*97)%W,(i*53)%Math.max(60,OY-WH-20)+60,1.4,0,7);cx.fill()}cx.globalAlpha=1;em('🌙',380,110,34)}
+ else if(dk){cx.fillStyle='#fff6e4';for(let i=0;i<18;i++){cx.globalAlpha=.25+.6*Math.abs(Math.sin(t*1.3+i*1.9));cx.beginPath();cx.arc((i*97+13)%W,(i*41)%Math.max(60,OY-WH-40)+50,1.3,0,7);cx.fill()}cx.globalAlpha=1}
  else{em('☀️',385,120,46);cx.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<4;i++){const x=m2(t*5+i*130,560)-60;cx.beginPath();cx.ellipse(x,100+i*16,30,9,0,0,7);cx.fill()}}}
  if(look.lit===5){for(let b=0;b<3;b++){const g2=cx.createLinearGradient(0,60,0,OY);const c=['120,255,200','180,120,255','120,200,255'][b];g2.addColorStop(0,'rgba('+c+',0)');g2.addColorStop(.5,'rgba('+c+','+(.18+.08*Math.sin(t+b))+')');g2.addColorStop(1,'rgba('+c+',0)');cx.fillStyle=g2;const x=60+b*130+Math.sin(t*.7+b)*30;cx.beginPath();cx.moveTo(x,60);cx.lineTo(x+70,60);cx.lineTo(x+120,OY);cx.lineTo(x+20,OY);cx.closePath();cx.fill()}}
  if(look.top===6){const cl=['255,90,120','255,200,60','120,220,255','160,255,140'];for(let b=0;b<4;b++){const ph=m2(t*.6+b*.27,1),bx=60+b*110,by=110+(b%2)*30,cc=cl[b];if(ph<.8){const u=ph/.8,rad=12+u*40;cx.fillStyle='rgba('+cc+','+(1-u)+')';for(let i=0;i<14;i++){const a=i/14*Math.PI*2;cx.beginPath();cx.arc(bx+Math.cos(a)*rad,by+Math.sin(a)*rad+u*u*12,2.4,0,7);cx.fill()}}}}}
