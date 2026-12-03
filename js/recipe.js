@@ -108,9 +108,14 @@ const byId=(r,id)=>r.L.find(x=>x.id===id);
 function setSig(save,id){const r=save.rcp,x=byId(r,id);if(!x)return;r.sig=id;r.sg={st:x.st,ax:x.ax}}
 function tick(save){const r=ensure(save);if(!r)return null;if(r.tk>=TK_MAX)return{full:1,tk:r.tk};r.tk++;return{tk:r.tk}}
 /* 도와주기 칸: 기본 맛 대신 내 레시피 (가게 도와주기 run에만 넣어요) */
+/* 12/3 사용자 '모양이 같으면 주문을 알아볼 수 없잖아' → 내 메뉴 그림이 다른 칸(기본 맛·다른 내 메뉴)과 겹치지 않게:
+   명작 그림 → 넣은 재료 그림(많이 넣은 순) → 남는 그림 순으로, 아직 안 쓴 것을 골라요 */
+const SPARE=['🍡','🧁','🍩','🥐','🍪','🎂','🍰','🥮'];
 function rx(save,nf){const r=save&&save.rcp;if(!r||!r.sl)return null;const R=BP2.R;let o=null;
- for(const f of Object.keys(r.sl)){const fi=+f;if(!(fi<nf))continue;const x=byId(r,r.sl[f]);if(!x)continue;const b=R.menu[fi],n=keys(x.g).length,p=Math.round(b.p*SLM[x.st]);
-  (o=o||{})[fi]=Object.assign({},b,{n:x.n,e:x.e||I[mainK(x.g)][1],col:I[mainK(x.g)][3],p,c:Math.round(p*.3),t:b.t*(1+.04*(n-2)),w:Math.max(.025,b.w*(1-.08*(n-2))),rcp:x.id})}
+ const used=new Set();for(let i=0;i<nf;i++){const id=r.sl[i];if(!(id&&byId(r,id)))used.add(R.menu[i].e)}
+ const pick=x=>{const c=[x.e,...keys(x.g).sort((a,b)=>x.g[b]-x.g[a]).map(k=>I[k][1]),...SPARE].filter(Boolean);const e=c.find(v=>!used.has(v))||c[0];used.add(e);return e};
+ for(const f of Object.keys(r.sl).sort((a,b)=>a-b)){const fi=+f;if(!(fi<nf))continue;const x=byId(r,r.sl[f]);if(!x)continue;const b=R.menu[fi],n=keys(x.g).length,p=Math.round(b.p*SLM[x.st]);
+  (o=o||{})[fi]=Object.assign({},b,{n:x.n,e:pick(x),col:I[mainK(x.g)][3],p,c:Math.round(p*.3),t:b.t*(1+.04*(n-2)),w:Math.max(.025,b.w*(1-.08*(n-2))),rcp:x.id})}
  return o}
 const sigInfo=save=>{const r=save&&save.rcp;if(!r||!r.sig)return null;const x=byId(r,r.sig);if(!x)return null;const tr=trend();let m=PM[x.st]||0;const hot=x.st>=3&&x.ax===tr;if(hot)m+=.05;return{x,m:Math.min(.3,m),hot,tr}};
 /* ---------- 화면 ---------- */
