@@ -8,7 +8,7 @@ if(CFG&&CFG.apiKey&&CFG.projectId){window.NET={off:true,pending:true};
  (async()=>{
   const V='10.8.0',base='https://www.gstatic.com/firebasejs/'+V+'/';
   try{
-   const [{initializeApp},{getAuth,signInAnonymously,onAuthStateChanged},F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+   const [{initializeApp},{getAuth,signInAnonymously,onAuthStateChanged},F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(window.BPTEST?'./fs-test.js':base+'firebase-firestore.js')]);
    const {getFirestore,doc,getDoc,setDoc,collection,query,orderBy,limit,getDocs,writeBatch,serverTimestamp,increment,where,Timestamp,getCountFromServer}=F;
    /* 한국 시간 날짜 번호 (규칙과 같은 계산) */const day=()=>Math.floor((Date.now()+32400000)/86400000);
    const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);

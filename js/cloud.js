@@ -31,7 +31,7 @@ window.CLOUD={off:true,isG:()=>false,render(){}};
 async function backend(){
  if(window.__cloudFake)return window.__cloudFake;
  const V='10.8.0',base='https://www.gstatic.com/firebasejs/'+V+'/';
- const [{initializeApp,getApps,getApp},A,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+ const [{initializeApp,getApps,getApp},A,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(window.BPTEST?'./fs-test.js':base+'firebase-firestore.js')]);
  const {getAuth,onAuthStateChanged,GoogleAuthProvider,linkWithPopup,linkWithCredential,signInWithCredential,signInAnonymously,reauthenticateWithPopup,reauthenticateWithCredential,deleteUser}=A;
  const {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,serverTimestamp}=F;
  const app=getApps().length?getApp():initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
