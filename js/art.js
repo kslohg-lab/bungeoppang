@@ -187,12 +187,17 @@ function hit(x,y){if(y>=64&&y<330)return{k:'c',i:Math.max(0,Math.min(2,Math.floo
  if(y>=396&&y<688){const rw=Math.max(0,Math.min(3,Math.floor((y-396)/72))),i=rw*2+(x<225?0:1);return{k:'m',i}}
  if(y>=688){const n=run.nf;return{k:'f',i:Math.max(0,Math.min(n-1,Math.floor(x/(450/n))))}}return null}
 function at(f){return f.a==='m'?{x:mpos(f.i).x+64,y:mpos(f.i).y+4}:{x:f.i*150+75,y:(STM?286:156)-(f.dy||0)}}
+/* 12/4 VOC '틀이 붕어빵보다 너무 커요 · 다른 틀 사도 그대로' → 꾸미기 '틀 모양'마다 빙 무쇠 틀 9종(img/play/ms0~8), 홈 크기를 빵에 맞춰요 */
+const MSI=[[1.644,0.789,0.756,0.468,0.498],[1.061,0.639,0.785,0.42,0.498],[1.097,0.687,0.763,0.45,0.498],[1.11,0.666,0.763,0.438,0.498],[1.09,0.696,0.763,0.456,0.498],[1.0,0.72,0.772,0.473,0.498],[1.111,0.758,0.762,0.485,0.498],[1.538,0.683,0.762,0.417,0.498],[1.151,0.738,0.755,0.472,0.5]];/* 그림 [가로/세로, 홈 가로·세로 비율, 홈 가운데 x·y] */
+const MBB=[[98,42,9,0],[62,52,0,0],[60,48,0,0],[68,54,0,-2],[66,55,0,-1.5],[61,58,0,0],[58,55,0,.5],[69,49,0,-2.5],[64,48,0,-2]];/* 빵 크기 [가로,세로,가운데 x,y] */
+function moldImg(fx,fy,z){let k=OPT.shape();if(!(k>=1&&k<=8))k=0;const im=pim('ms'+k);if(!im)return null;const I=MSI[k],B=MBB[k];
+ const h=Math.min(64,.94*Math.max((B[0]*z+4)/(I[0]*I[1]),(B[1]*z+4)/I[2])),w=h*I[0];cx.drawImage(im,fx+B[2]*z-I[3]*w,fy+B[3]*z-I[4]*h,w,h);return im}
 function mold(i){const X=mpos(i).x,Y=mpos(i).y;
  const TR=pim('tray');if(i>=BP2.nMold(run)){if(TR){cx.globalAlpha=.45;nine(TR,X,Y,MW,MH,46,16);cx.globalAlpha=1}else rr(X,Y,MW,MH,16,'rgba(60,40,30,.35)');em('🔒',X+MW/2,Y+MH/2,28,.8);return}
  const m=s.mold[i];let A=ui.ma[i];if(!A||A.s!==m.s){A=ui.ma[i]={s:m.s,t0:s.t}}const a=s.t-A.t0,tp=Math.max(0,1-(s.t-(ui.tp[i]===undefined?-9:ui.tp[i]))/.18);
  const ox=m.sh>0?Math.sin(s.t*70)*3:0,fx=X+64+ox,fy=Y+29,z0=.74,sc=z0*(1+.08*tp);
  if(TR)nine(TR,X,Y,MW,MH,46,16);else{rr(X,Y,MW,MH,16,'#5a4638');rr(X+4,Y+4,MW-8,MH-8,13,'#3f3029')}let lab='',lc='#fff';
- const FM=pim('fmold');if(FM){const w=108,h=w*FM.naturalHeight/FM.naturalWidth;cx.drawImage(FM,fx-w/2-4,fy-h/2,w,h)}
+ const FM=moldImg(fx,fy,z0);
  const cav=()=>FM?0:bread(fx,fy,z0,'#2c211c',{rim:'#6a5547',plain:true});
  if(m.s===0){cx.globalAlpha=.6;cav();cx.globalAlpha=1;lab='';if(s.d<=2)tx('톡!',fx,fy,20)}
  else if(m.s===1){cav();const f=Math.min(1,a/.35);cx.save();cx.beginPath();cx.rect(fx-40,fy+20-f*40,96,f*40+3);cx.clip();bread(fx,fy,sc,'#f6dfa0',{rim:'#b8905a',plain:true});cx.restore();
