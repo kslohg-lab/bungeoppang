@@ -118,15 +118,16 @@ let N=4,TW=96,TH=48,WH=120,OX=225,OY=320;
 let FL=0,ST=0;
 /* 칸 크기 고정(5×5 기준 84) + 끌어서 둘러보기. 화면에 다 들어가면(작은 가게) 예전처럼 한눈에.
    FIT=true(🔍 전체 보기)면 작게 줄여서 한눈에. PAN = 끈 만큼 옮긴 거리(화면 밖으로 너무 못 가게 막음) */
-const FIX=84,ZMAX=140;let PAN={x:0,y:0},FIT=false,CAN=false,ZM=FIX,LFT=84;
-function layout(n,top,bottom,fit){N=n;const ft=Math.min(96,420/N,(bottom-top-40)/(N*.5+1.3));LFT=ft;
+const FIX=66,ZMAX=140;/* 12/4 마을 안: 처음 크기 84→66 (가게 둘레 동네가 보이게, 손가락으로 키울 수 있어요) */let PAN={x:0,y:0},FIT=false,CAN=false,ZM=FIX,LFT=84;
+let VW=420;
+function layout(n,top,bottom,fit){N=n;const ft=Math.min(96,VW/N,(bottom-top-40)/(N*.5+1.3));LFT=ft;
  const tw=FIT?ft:Math.max(ft,Math.min(ZMAX,ZM));
  if(fit||tw<=ft+.5){TW=ft;TH=TW/2;WH=Math.round(TW*1.25);OX=225;OY=Math.round(bottom-N*TH-8);if(OY-WH<top+30)OY=top+30+WH;CAN=false;return}
  TW=tw;TH=TW/2;WH=Math.round(TW*1.25);CAN=true;
  /* 처음엔 카운터가 가운데 */
  const cy=(top+bottom)/2+TW*.3;OX=225-TW*.5;OY=Math.round(cy-TH*1.1);
  /* 가게(+양옆 장식·지붕 장식)가 차지하는 칸 → 화면 밖으로 못 나가게 */
- const xL=OX-(N+.6)*TW/2,xR=OX+(N+.4)*TW/2,yT=OY-WH-60,yB=OY+N*TH+TW*.5;
+ const vm=VW<420?TW*2.2:0,xL=OX-(N+.6)*TW/2-vm,xR=OX+(N+.4)*TW/2+vm,yT=OY-WH-60-vm*.5,yB=OY+N*TH+TW*.5+vm*.6;
  const cl=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v));
  PAN.x=cl(PAN.x,450-xR,-xL);PAN.y=cl(PAN.y,bottom-yB,top-yT);OX+=PAN.x;OY+=PAN.y}
 const iso=(gx,gy)=>({x:OX+(gx-gy)*TW/2,y:OY+(gx+gy)*TH/2});
@@ -644,13 +645,27 @@ function drawCounter(t,look){const S=(look&&look.staff)||{},cafe=!!(look&&look.c
  const st=P(.5,.5,gT);for(let i=0;i<2;i++){const ph=m2(t*.9+i*.5,1);cx.fillStyle='rgba(255,255,255,'+(.55*(1-ph))+')';cx.beginPath();cx.ellipse(st.x-TW*.14+i*TW*.28,st.y-TW*.08-ph*TW*.38,4+ph*5,3+ph*4,0,0,7);cx.fill()}
  plate(bR,'🐟 붕어빵','#8a3a1a','#fff3c0')}
 function drawChandelier(look,t){if((look.lit|0)!==4)return;const c=iso(N/2,N/2);const y=c.y-WH*.95;cx.strokeStyle='#c89010';cx.lineWidth=2;cx.beginPath();cx.moveTo(c.x,y-30);cx.lineTo(c.x,y);cx.stroke();const g=cx.createRadialGradient(c.x,y,4,c.x,y,TW*1.2);g.addColorStop(0,'rgba(255,240,170,.5)');g.addColorStop(1,'rgba(255,240,170,0)');cx.fillStyle=g;cx.beginPath();cx.arc(c.x,y,TW*1.2,0,7);cx.fill();em('🔮',c.x,y+8,TW*.36)}
+/* ---------- 🏘️ 12/4 마을 안: 가게 둘레에 동네 (사용자 '레퍼런스 마을 안 느낌') — 빙 그림 img/vil ---------- */
+const VIM={};const vim=k=>{let i=VIM[k];if(!i){i=new Image();i.decoding='async';i.src='img/vil/'+k+'.webp?v=1';VIM[k]=i}return i.complete&&i.naturalWidth?i:null};
+let VPAT={};const vpat=k=>{if(VPAT[k])return VPAT[k];const i=vim(k);if(!i)return null;return VPAT[k]=cx.createPattern(i,'repeat')};
+/* [그림, gx, gy, 너비(칸)] — gx·gy는 N 기준 (뒤쪽 = 벽 너머로 지붕이 보이는 이웃, 앞쪽 = 마당·길가) */
+const VBACK=n=>[['house',-1.7,n*.12,2.1],['tree',-1.1,n*.5,1.3],['sakura',-1.2,n*.86,1.3],['flower',-1.3,-1.3,1.9],['tree',n*.38,-1.1,1.2],['bakery',n*.68,-1.8,2.1],['lamp',n*.95,-.45,.5]];
+const VFRONT=n=>[['cafe',n+2.6,n*.7,2.1],['cart',n+1.6,2.6,1.25],['crates',n+1.0,n-.25,.95],['sakura',n+1.0,n+1.1,1.25],['bush',n*.66,n+1.0,.85],['bench',.5,n+1.2,1.0],['tree',-.7,n+1.6,1.3],['lamp',n+.2,1.35,.5],['fence',n*.86,n+.75,.9],['bush',n+.95,n*.45,.75],['house',n*.35,n+3.3,2.0],['tree',n*.9,n+2.6,1.25],['flower',n+2.4,n+2.0,1.9],['bush',-.4,n+3.0,.8],['sakura',n+3.2,n*.25,1.2],['bench',n*.6,n+2.2,.9]];
+/* 크기: 칸 너비를 그대로 쓰면 작은 가게(칸이 큼)에서 이웃이 너무 커져요 → 한 칸 = 최대 46px */
+function vprop(k,gx,gy,w){const im=vim(k);if(!im)return;const p=iso(gx,gy),wp=w*Math.min(TW,46),hp=wp*im.naturalHeight/im.naturalWidth;shadow(p.x,p.y,wp*.36);cx.drawImage(im,p.x-wp/2,p.y-hp+wp*.16,wp,hp)}
+function vilGround(look){const nt=look.night||DUSK(look),Lc=iso(0,N),Rc=iso(N,0),hz=Math.min(OY+(Lc.y-OY)*.2,OY+(Rc.y-OY)*.2),gp=vpat('grass');
+ if(gp){cx.save();cx.fillStyle=gp;cx.translate(OX%384,OY%384);cx.fillRect(-OX%384-10,hz-OY%384,W+20,900);cx.restore();const g=cx.createLinearGradient(0,hz,0,hz+40);g.addColorStop(0,'rgba(20,28,60,.55)');g.addColorStop(1,'rgba(20,28,60,0)');cx.fillStyle=g;cx.fillRect(0,hz,W,40)}
+ const sp=vpat('stone');if(sp&&!FL){cx.save();cx.fillStyle=sp;poly([iso(N,0),iso(N+4,0),iso(N+4,1.15),iso(N,1.15)],null);cx.fill();cx.strokeStyle='rgba(90,70,50,.45)';cx.lineWidth=1.5;cx.stroke();cx.restore()}
+ if(nt){cx.fillStyle='rgba(18,24,58,.38)';cx.fillRect(0,hz,W,900)}}
+function vilBack(look){for(const [k,x,y,w] of VBACK(N).sort((a,b)=>(a[1]+a[2])-(b[1]+b[2])))vprop(k,x,y,w)}
+function vilFront(L){for(const [k,x,y,w] of VFRONT(N))L.push({z:x+y+.5,f:()=>vprop(k,x,y,w)})}
 /* ---------- 전체 ---------- */
-function draw(t,look,items,o={}){FL=look.f2v?1:0;ST=look.st?1:0;JK=o.junk&&!FL?1:0;CAFE=look.cafe?1:0;MGI=look.mg&&window.ART_IMG&&window.ART_IMG[look.mg]&&window.ART_IMG[look.mg].naturalWidth?look.mg:null;layout(look.n,o.top||64,o.bottom||520,o.fit);
- drawSky(look,t);drawGround(look,t);drawWalls(look,t,items);drawWallItems(items,t,o);drawFloor(look,t,o.edit,items);
+function draw(t,look,items,o={}){FL=look.f2v?1:0;ST=look.st?1:0;JK=o.junk&&!FL?1:0;CAFE=look.cafe?1:0;MGI=look.mg&&window.ART_IMG&&window.ART_IMG[look.mg]&&window.ART_IMG[look.mg].naturalWidth?look.mg:null;const VL=!!o.vil&&!FL&&!(look.bg&&look.bg.im);VW=VL?310:420;layout(look.n,o.top||64,o.bottom||520,o.fit);
+ drawSky(look,t);drawGround(look,t);if(VL){vilGround(look);vilBack(look)}drawWalls(look,t,items);drawWallItems(items,t,o);drawFloor(look,t,o.edit,items);
  const L=[];for(const it of items)if(FK[it.k]&&inRoom(it.x,it.y))L.push({z:(()=>{const C=cells(it);return C.reduce((a,q)=>a+q.x+q.y,0)/C.length})()+1+(FK[it.k].flat?-.9:0),f:()=>drawB(it,t,o.sel===it)});
  if((FL||ST)&&o.stTag)L.push({z:N+40,f:stairTag});
  if(FL)L.push({z:N,f:stairRail});else{if(ST)L.push({z:N,f:stairUp});
- L.push({z:.2,f:()=>counterUp(t,look,true)});L.push({z:1.4,f:()=>{drawCounter(t,look);counterUp(t,look,false)}});{const a=SIDE_L(),b=SIDE_R();L.push({z:a.gx+a.gy,f:()=>drawSide(look.sL,a)});L.push({z:b.gx+b.gy,f:()=>drawSide(look.sR,b)})}mgFront(t,look,items,L);staffFront(t,look,L);if(look.mas&&look.mas.e&&look.mas.e!=='➖')L.push({z:pet.x+pet.y,f:()=>drawPet(look,t)})}
+ L.push({z:.2,f:()=>counterUp(t,look,true)});L.push({z:1.4,f:()=>{drawCounter(t,look);counterUp(t,look,false)}});{const a=SIDE_L(),b=SIDE_R();L.push({z:a.gx+a.gy,f:()=>drawSide(look.sL,a)});L.push({z:b.gx+b.gy,f:()=>drawSide(look.sR,b)})}mgFront(t,look,items,L);staffFront(t,look,L);if(VL)vilFront(L);if(look.mas&&look.mas.e&&look.mas.e!=='➖')L.push({z:pet.x+pet.y,f:()=>drawPet(look,t)})}
  if(!o.noCust)for(const c of FL?cust2:cust)L.push({z:c.x+c.y+(c.st==='sit'?.05:0),f:()=>drawCust(c,t)});
  if(!o.noCust){for(const c of FL?cust2:cust)if(c.st==='sit'&&c.tb&&items.includes(c.tb.it)){const C=cells(c.tb.it),z=C.reduce((a,q)=>a+q.x+q.y,0)/C.length+1.02;L.push({z,f:()=>drawFood(c,t)})}
   if(JK)for(const j of junk){const C=cells(j.it),z=j.on?C.reduce((a,q)=>a+q.x+q.y,0)/C.length+1.02:j.x+j.y+.02;L.push({z,f:()=>drawJunk(j,t)})}}
