@@ -5,7 +5,7 @@
    · 레시피 재료는 다른 곳과 안 겹치게 '이모지+ZWJ(‍)' 열쇠를 써요 (예: 🥛 우유 ≠ 🥛‍ 크림치즈)
    그림이 없는 이모지는 그대로 둬요. */
 window.ICON=(()=>{
-const V='?v=2',Z='‍';
+const V='?v=3',Z='‍';
 const M={'🫘':'fl/bean','🍮':'fl/custard','🧀':'fl/cheese','🍠':'fl/potato','🍫':'fl/choco','🌟':'fl/star','⭐':'fl/star',
  '🪙':'ui/coin','🏅':'ui/medal','🎫':'ui/ticket','🏆':'ui/trophy',
  '🎨':'ui/palette','💼':'ui/case','🧪':'ui/flask','📖':'ui/book','⚙️':'ui/gear','⚙':'ui/gear','🔥':'ui/fire',
