@@ -11,6 +11,9 @@ const I=[['팥앙금','🫘',[7,3,0,6,2],'#8a3b3b'],['슈크림','🍮',[7,1,0,9
  ['꿀','🍯',[9,1,0,6,4],'#f0a020'],['옥수수','🌽',[4,3,2,5,2],'#f5c842'],['버터','🧈',[1,6,3,6,3],'#f3dc7a'],['크림치즈','🥛',[3,3,3,8,2],'#f4efe4'],
  ['소금','🧂',[0,0,10,0,0],'#cfd8dc'],['시나몬','🟤',[1,1,0,0,10],'#8b5a2b'],['흑임자','⚫',[2,9,1,2,4],'#333333'],['바나나','🍌',[6,2,0,8,4],'#f7d83c'],
  ['연유','🥫',[9,2,0,8,1],'#f6ead0'],['호두','🌰',[1,8,1,1,2],'#9a6a3a'],['마시멜로','☁️',[8,0,0,6,2],'#fbe7f0'],['카라멜','🍬',[9,3,1,5,4],'#c47a2c']];
+/* 🎨 12/3 그림: 재료·반죽 그림은 icons.js의 '이모지+ZWJ' 열쇠 (화면 글은 저절로 그림으로 바뀌어요) */
+const ZJ='\u200d';for(const x of I)x[1]+=ZJ;
+const NE=e=>e&&window.ICON&&!/\u200d$/.test(e)&&ICON.has(e+ZJ)?e+ZJ:e;
 const N=I.length,G=[5,10,15,20,25,30,35,40,45,50],GMAX=60;
 const AX=['단맛','고소함','짠맛','촉촉함','향'],AXA=['달콤한','고소한','짭짤한','촉촉한','향긋한'];
 const K=Object.fromEntries(I.map((x,i)=>[x[0],i]));
@@ -18,6 +21,7 @@ const K=Object.fromEntries(I.map((x,i)=>[x[0],i]));
    반죽은 맛을 살짝 옮기고(재료 맛의 절반만큼) 재료와 궁합이 있어요 · 굽기는 이 맛에 어울리는 정도가 있어요 */
 const DO=[['기본 반죽','🍞',[0,0,0,0,0],''],['찹쌀 반죽','🍡',[0,1,0,2,0],'쫀득한'],['쌀가루 반죽','🍙',[-1,1,0,-1,0],'바삭하고 담백한'],['초코 반죽','🟫',[1,0,0,0,2],'초코 향'],['녹차 반죽','🟩',[-1,0,0,0,2],'녹차 향']];
 /* 굽기 5단계 (12/3 사용자: 설익음·탔어요는 빼고 전부 '레시피로 고르는' 굽기) */
+for(const d of DO)d[1]+=ZJ;
 const BK=['촉촉하게','연하게','알맞게','바삭하게','바짝'],BKE=['🤍','🌕','🟡','🟠','🟤'];
 /* 재료마다 좋아하는 굽기(0 촉촉하게 ~ 4 바짝) → 넣은 그램만큼 섞고, 반죽이 살짝 끌어당겨요 (쌀가루는 바삭 쪽, 초코는 촉촉 쪽, 찹쌀은 알맞게 쪽) */
 const BP=[2,0,2,4,1,2,1,3,2,3,3,0,3,3,3,1,1,4,0,4];
@@ -112,8 +116,8 @@ function tick(save){const r=ensure(save);if(!r)return null;if(r.tk>=TK_MAX)retur
    명작 그림 → 넣은 재료 그림(많이 넣은 순) → 남는 그림 순으로, 아직 안 쓴 것을 골라요 */
 const SPARE=['🍡','🧁','🍩','🥐','🍪','🎂','🍰','🥮'];
 function rx(save,nf){const r=save&&save.rcp;if(!r||!r.sl)return null;const R=BP2.R;let o=null;
- const used=new Set();for(let i=0;i<nf;i++){const id=r.sl[i];if(!(id&&byId(r,id)))used.add(R.menu[i].e)}
- const pick=x=>{const c=[x.e,...keys(x.g).sort((a,b)=>x.g[b]-x.g[a]).map(k=>I[k][1]),...SPARE].filter(Boolean);const e=c.find(v=>!used.has(v))||c[0];used.add(e);return e};
+ const used=new Set(),pic=e=>(window.ICON&&ICON.src(e))||String(e).replace(/\u200d$/,'');for(let i=0;i<nf;i++){const id=r.sl[i];if(!(id&&byId(r,id)))used.add(pic(R.menu[i].e))}
+ const pick=x=>{const c=[NE(x.e),...keys(x.g).sort((a,b)=>x.g[b]-x.g[a]).map(k=>I[k][1]),...SPARE].filter(Boolean);const e=c.find(v=>!used.has(pic(v)))||c[0];used.add(pic(e));return e};
  for(const f of Object.keys(r.sl).sort((a,b)=>a-b)){const fi=+f;if(!(fi<nf))continue;const x=byId(r,r.sl[f]);if(!x)continue;const b=R.menu[fi],n=keys(x.g).length,p=Math.round(b.p*SLM[x.st]);
   (o=o||{})[fi]=Object.assign({},b,{n:x.n,e:pick(x),col:I[mainK(x.g)][3],p,c:Math.round(p*.3),t:b.t*(1+.04*(n-2)),w:Math.max(.025,b.w*(1-.08*(n-2))),rcp:x.id})}
  return o}
@@ -168,7 +172,8 @@ const css=`#rcv{z-index:8}#rcv .rg{display:grid;grid-template-columns:repeat(5,1
 #rcv .ml{background:#fbecd0;color:#3b2a20}#rcv .ml.sig{background:#ffe3a0;border-color:#ffbf5a;box-shadow:0 0 16px rgba(255,190,90,.5)}#rcv .ml .bt button{background:#fff6e4;box-shadow:0 3px 0 #c99a52}
 #rcv .dx div{background:rgba(255,246,228,.1);color:#d9dcf0;border:1px dashed rgba(255,217,138,.35)}#rcv .dx div.got{background:#fbecd0;color:#3b2a20;border:0;box-shadow:0 0 14px rgba(255,190,90,.45)}
 #rcv input{background:#fff6e4;color:#3b2a20;border:0;border-radius:14px}
-#rcv #rcb::-webkit-scrollbar{width:0}`;
+#rcv #rcb::-webkit-scrollbar{width:0}
+#rcv .rg button b img.ei{height:30px!important}#rcv .sr .nm b img.ei{height:28px!important}#rcv .dr button b img.ei{height:24px!important}#rcv .rv .pan img.ei{height:80px!important}`;
 function mount(){if(el)return el;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  el=document.createElement('div');el.id='rcv';el.className='ov sh';el.innerHTML='<div class="card" style="top:14px;height:772px;padding:12px;display:flex;flex-direction:column"><div class="lamp"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h2 id="rch" style="margin:0 0 4px;font-size:25px"></h2><div id="rct" class="rtabs" style="margin-bottom:6px"><button data-t="make">🍳 만들기</button><button data-t="list">📋 내 메뉴</button><button data-t="dex">📖 도감</button></div><div id="rcb" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch"></div><button id="rcx" class="big sm" style="height:48px;margin-top:6px">닫기</button></div>';
  (document.getElementById('box')||document.body).appendChild(el);
@@ -214,7 +219,7 @@ function listH(){const s=S(),r=s.rcp,si=sigInfo(s);let h='';
  const nf=Math.max(1,Math.min(s.nfUse||1,s.nf||1));
  if(!r.L.length)h+='<div class="ht" style="text-align:center">아직 메뉴가 없어요. 🍳 만들기에서 만들어 봐요!</div>';
  r.L.slice().sort((a,b)=>b.st-a.st||b.t-a.t).forEach(x=>{const sl=Object.keys(r.sl).filter(f=>r.sl[f]===x.id).map(f=>+f);
-  h+='<div class="ml'+(r.sig===x.id?' sig':'')+(x.st>=5?' g5':x.st===4?' g4':'')+'"><b>'+(x.e||I[mainK(x.g)][1])+' '+x.n+'</b> '+sTxt(x.st)+(x.st<5&&x.pt?' <small>'+x.pt+'점</small>':'')+(r.sig===x.id?' 👑':'')+(sl.length?' · 🙋 '+sl.map(f=>(f+1)+'번 칸').join(','):'')+'<br><small>'+gTxt(x.g)+(x.d?' · '+DO[x.d][1]+DO[x.d][0]:'')+(x.b!=null?' · '+BK[x.b]:'')+' · '+(AXA[x.ax]?AXA[x.ax]+' 맛':'기본 맛')+'</small>'+
+  h+='<div class="ml'+(r.sig===x.id?' sig':'')+(x.st>=5?' g5':x.st===4?' g4':'')+'"><b>'+NE(x.e||I[mainK(x.g)][1])+' '+x.n+'</b> '+sTxt(x.st)+(x.st<5&&x.pt?' <small>'+x.pt+'점</small>':'')+(r.sig===x.id?' 👑':'')+(sl.length?' · 🙋 '+sl.map(f=>(f+1)+'번 칸').join(','):'')+'<br><small>'+gTxt(x.g)+(x.d?' · '+DO[x.d][1]+DO[x.d][0]:'')+(x.b!=null?' · '+BK[x.b]:'')+' · '+(AXA[x.ax]?AXA[x.ax]+' 맛':'기본 맛')+'</small>'+
    '<div class="bt">'+(r.sig!==x.id?'<button data-sig="'+x.id+'">👑 대표로</button>':'')+Array.from({length:nf},(_,f)=>'<button data-sl="'+x.id+'" data-f="'+f+'">'+(sl.includes(f)?'✔ ':'')+'🙋 '+(f+1)+'번 칸</button>').join('')+(r.sig!==x.id?'<button data-del="'+x.id+'">'+(askDel===x.id?'정말 지울까요?':'🗑️')+'</button>':'')+'</div></div>'});
  h+='<div class="ht" style="font-size:13px;opacity:.7;text-align:center">🙋 칸: 도와주기 아래 맛 버튼 자리에 내 메뉴가 나와요 (그 칸 원래 맛 값 기준 ⭐3 ×1.0 · ⭐4 ×1.1 · ⭐5 ×1.2 · 🌟 ×1.3) · 다시 누르면 원래 맛으로</div>';
  return h}
