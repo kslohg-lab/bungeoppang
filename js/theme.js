@@ -92,6 +92,8 @@ function nightCss(){const h='html[data-th="night"] ';const P=(sel)=>sel.split(',
  P('#hm #h1,#hm #hc')+'{height:78px!important;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:center;line-height:1.1!important;font-size:21px!important;padding:0 4px!important;gap:1px}',
  P('#hm #h1 small,#hm #hc small')+'{display:block!important;margin-top:2px!important;font-size:11px!important;opacity:.95!important;white-space:nowrap}',
  P('#hm #hc')+'{flex:0 0 136px!important;filter:hue-rotate(-18deg) saturate(1.25)}',P('#hm #hc img.ei')+'{height:1em!important}',
+ /* 12/4 방명록 글자 안 보임 → 밝은 칸 안 글자는 진하게 (방명록·구경 화면 칸들) */
+ P('.gb,.gb.new,.gb span,.stg button,#vmk button,#vnt,#vrp,#stfd,#vloc,#nhm button,#hnx')+'{color:'+DK+'!important}',P('.gb small')+'{color:#7a5a3a!important;opacity:1!important}',
  P('#h6 i')+'{top:-10px!important;right:-8px!important;z-index:2}',
  P('button.xb')+'{width:44px!important;height:44px!important;padding:0!important;background:url(img/frame/close.webp'+FV+') center/contain no-repeat!important;box-shadow:none!important;border:0!important;color:transparent!important;font-size:0!important}'].join('\n')}
 /* 테마 고르기 줄 (설정 화면) */
