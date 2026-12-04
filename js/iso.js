@@ -118,7 +118,7 @@ let N=4,TW=96,TH=48,WH=120,OX=225,OY=320;
 let FL=0,ST=0;
 /* 칸 크기 고정(5×5 기준 84) + 끌어서 둘러보기. 화면에 다 들어가면(작은 가게) 예전처럼 한눈에.
    FIT=true(🔍 전체 보기)면 작게 줄여서 한눈에. PAN = 끈 만큼 옮긴 거리(화면 밖으로 너무 못 가게 막음) */
-const FIX=66,ZMAX=140;/* 12/4 마을 안: 처음 크기 84→66 (가게 둘레 동네가 보이게, 손가락으로 키울 수 있어요) */let PAN={x:0,y:0},FIT=false,CAN=false,ZM=FIX,LFT=84;
+const FIX=108,ZMAX=160;/* 12/4 사용자 '첫 화면 허접 → 확대된 게 기본' 66→108 (손가락으로 줄이면 동네가 보여요) */let PAN={x:0,y:0},FIT=false,CAN=false,ZM=FIX,LFT=84;
 let VW=420;
 function layout(n,top,bottom,fit){N=n;const ft=Math.min(96,VW/N,(bottom-top-40)/(N*.5+1.3));LFT=ft;
  const tw=FIT?ft:Math.max(ft,Math.min(ZMAX,ZM));
