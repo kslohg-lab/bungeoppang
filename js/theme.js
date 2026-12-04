@@ -88,6 +88,10 @@ function nightCss(){const h='html[data-th="night"] ';const P=(sel)=>sel.split(',
  /* ✕ 닫기 = 빨간 금테 단추 */
  P('#hm .hmb button')+'{display:flex!important;flex-direction:column;align-items:center;justify-content:center;font-size:12px!important;line-height:1.1;gap:1px;overflow:visible}',P('#hm .hmb button img.ei')+'{height:26px!important;max-width:34px!important;margin:0!important}',
  P('#set .card')+'{top:40px!important}',P('#up .card')+'{display:flex;flex-direction:column}',P('#up #shl')+'{flex:1 1 0;height:auto!important;min-height:0}',P('#up #ux')+'{flex:0 0 54px}',
+ /* 12/4 사용자 '도와주기·챌린지 모양 왜 저래' → 두 버튼 같은 높이, 글이 틀 안에, 챌린지는 빨간 불꽃색으로 구분 */
+ P('#hm #h1,#hm #hc')+'{height:78px!important;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:center;line-height:1.1!important;font-size:21px!important;padding:0 4px!important;gap:1px}',
+ P('#hm #h1 small,#hm #hc small')+'{display:block!important;margin-top:2px!important;font-size:11px!important;opacity:.95!important;white-space:nowrap}',
+ P('#hm #hc')+'{flex:0 0 136px!important;filter:hue-rotate(-18deg) saturate(1.25)}',P('#hm #hc img.ei')+'{height:1em!important}',
  P('#h6 i')+'{top:-10px!important;right:-8px!important;z-index:2}',
  P('button.xb')+'{width:44px!important;height:44px!important;padding:0!important;background:url(img/frame/close.webp'+FV+') center/contain no-repeat!important;box-shadow:none!important;border:0!important;color:transparent!important;font-size:0!important}'].join('\n')}
 /* 테마 고르기 줄 (설정 화면) */
