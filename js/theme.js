@@ -40,7 +40,7 @@ function css(k,v){const h='html[data-th="'+k+'"] ';return[
  h+'[data-thb]{box-shadow:0 3px 0 '+v.sh+'}'].join('\n')}
 /* 🏮 12/3 사용자 '레시피 연구소처럼 다 바꿔줘 · 테마를 원한 게 아니야' → 모든 창을 같은 모양으로:
    남색 밤 창 + 크림색 칸(진한 갈색 글자) + 빨간 등불 간판 제목 + 금색 탭 + 주황 등불 주 버튼 */
-const NB='radial-gradient(ellipse at 50% 0%,#3b4a7a 0%,#222b4d 45%,#171d35 100%)',CR='#fbecd0',CR2='#f3dfb8',DK='#3b2a20',LT='#ffe9c2',GD='#ffd98a';
+const FV='?v=1',NB='radial-gradient(ellipse at 50% 0%,#3b4a7a 0%,#222b4d 45%,#171d35 100%)',CR='#fbecd0',CR2='#f3dfb8',DK='#3b2a20',LT='#ffe9c2',GD='#ffd98a';
 function nightCss(){const h='html[data-th="night"] ';const P=(sel)=>sel.split(',').map(x=>h+x.trim()).join(',');return[
  P('body')+'{background:#141a33;color:'+DK+'}',P('#box')+'{background:'+NB+'}',
  P('button')+'{background:#fff6e4;color:'+DK+';box-shadow:0 4px 0 #c99a52}',P('button:active')+'{box-shadow:0 1px 0 #c99a52}',
@@ -73,7 +73,23 @@ function nightCss(){const h='html[data-th="night"] ';const P=(sel)=>sel.split(',
  P('#menu')+'{background:'+NB+'}',P('#toast')+'{background:#222b4d;color:'+LT+';border:1.5px solid rgba(255,217,138,.6);box-shadow:0 0 24px rgba(255,190,90,.3)}',
  /* 화면 코드가 직접 색을 준 창: thc = 창 · ths = 칸 · thh = 강조 · thb = 버튼 */
  P('.thc')+'{background:'+NB+'!important;color:'+LT+'!important}',P('.ths')+'{background:'+CR+'!important;color:'+DK+'!important}',P('.thh')+'{background:#ffe3a0!important;color:'+DK+'!important}',
- P('.thb')+'{background:#fff6e4!important;color:'+DK+'!important;box-shadow:0 4px 0 #c99a52!important}'].join('\n')}
+ P('.thb')+'{background:#fff6e4!important;color:'+DK+'!important;box-shadow:0 4px 0 #c99a52!important}',
+ /* 🪵 12/4 사용자 '이 게임 정도 느낌(레퍼런스: 판타지 마을 게임)' → 빙으로 그린 틀 그림을 9조각으로 씌워요 (img/frame) */
+ P('.card')+'{border:16px solid transparent!important;border-image:url(img/frame/panNavy.webp'+FV+') 58 fill / 16px stretch!important;background:none!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important;border-radius:0!important;padding:4px 6px!important}',
+ P('#hm .pn')+'{border:16px solid transparent!important;border-image:url(img/frame/panNavy.webp'+FV+') 58 fill / 16px stretch!important;background:none!important;box-shadow:0 -4px 20px rgba(0,0,0,.3)!important;border-radius:0!important}',
+ P('.ov:not(#rcv) .card h2,#rcv h2 .sign')+'{display:table;margin:-8px auto 4px;padding:3px 42px 13px;line-height:1.25;white-space:nowrap;max-width:100%;box-sizing:border-box;font-size:22px;background:url(img/frame/ribbon.webp'+FV+') center/100% 100% no-repeat!important;box-shadow:none!important;border-radius:0!important;color:#fff6e4;text-shadow:0 2px 0 #8a2a1c,0 0 6px rgba(120,20,10,.5)}',
+ P('.big:not(.sm):not(.alt):not(.no),#dact button.go,#rcv #rgo,#rcv .gzb,#rcv #rsv,#rcv #rag')+'{border:0 solid transparent!important;border-width:14px 16px 20px!important;border-image:url(img/frame/btnOrange.webp'+FV+') 50 56 66 56 fill / 14px 16px 20px stretch!important;background:none!important;box-shadow:none!important;color:#fff8ec!important;text-shadow:0 2px 0 #a8341f;padding-top:0;padding-bottom:0}',
+ P('.big:not(.sm):not(.alt):not(.no):active,#rcv #rgo:active')+'{transform:translateY(3px);filter:brightness(.95)}',
+ P('.big.alt')+'{border:0 solid transparent!important;border-width:14px 16px 20px!important;border-image:url(img/frame/btnMint.webp'+FV+') 50 56 66 56 fill / 14px 16px 20px stretch!important;background:none!important;box-shadow:none!important}',
+ P('.card .big.sm,#rcv #rcx,#rcv #ragn,#rcv #rli,.card .tab,.card .rtabs button,#dtabs button,#rcv .rtabs button')+'{border:0 solid transparent!important;border-width:8px 13px!important;padding:0 2px!important;min-width:0;border-image:url(img/frame/tabWood.webp'+FV+') 66 72 fill / 8px 13px stretch!important;background:none!important;box-shadow:none!important;color:#fff3dc!important;text-shadow:0 1px 0 #5a3418}',
+ P('.tab.on,.rtabs button.on,#dtabs button.on,#rcv .rtabs button.on')+'{border-image:url(img/frame/tabGold.webp'+FV+') 66 72 fill / 8px 13px stretch!important;color:#5a3418!important;text-shadow:0 1px 0 #fff2b8}',
+ /* 집 화면 아래 네모 버튼 = 나무 틀 */
+ P('#hm .pn .hmb button,#hm .pn>div>button:not(.big)')+'{border:8px solid transparent!important;padding:0 2px!important;min-width:0;border-image:url(img/frame/frWood.webp'+FV+') 56 fill / 8px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important}',
+ /* ✕ 닫기 = 빨간 금테 단추 */
+ P('#hm .hmb button')+'{display:flex!important;flex-direction:column;align-items:center;justify-content:center;font-size:12px!important;line-height:1.1;gap:1px;overflow:visible}',P('#hm .hmb button img.ei')+'{height:26px!important;max-width:34px!important;margin:0!important}',
+ P('#set .card')+'{top:40px!important}',P('#up .card')+'{display:flex;flex-direction:column}',P('#up #shl')+'{flex:1 1 0;height:auto!important;min-height:0}',P('#up #ux')+'{flex:0 0 54px}',
+ P('#h6 i')+'{top:-10px!important;right:-8px!important;z-index:2}',
+ P('button.xb')+'{width:44px!important;height:44px!important;padding:0!important;background:url(img/frame/close.webp'+FV+') center/contain no-repeat!important;box-shadow:none!important;border:0!important;color:transparent!important;font-size:0!important}'].join('\n')}
 /* 테마 고르기 줄 (설정 화면) */
 const base='.throw{display:flex;gap:6px;margin-top:10px;align-items:center}.throw span{font-size:17px;white-space:nowrap}.throw button{flex:1;height:44px;font-size:16px;padding:0;border-radius:14px}.throw button.on{outline:3px solid #ffc94a}';
 function apply(k){document.documentElement.setAttribute('data-th',k);document.querySelectorAll('[data-thb]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-thb')===k));
