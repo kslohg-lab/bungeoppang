@@ -64,7 +64,10 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 #hm .pn{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(255,255,255,.93);border-radius:24px;padding:12px 14px 14px;text-align:center}
 #hg{text-align:left;font-size:15px;line-height:1.5;margin-bottom:2px}
 #flb{position:absolute;left:10px;top:424px;z-index:3;display:none;height:38px;padding:0 14px;font-size:15px;font-weight:700;border:0;border-radius:19px;background:#fff1c4;box-shadow:0 3px 0 rgba(0,0,0,.18);color:#5a3a22;font-family:inherit}
-#hm{pointer-events:none}#hm>*{pointer-events:auto}#zf{position:absolute;right:10px;top:470px;z-index:3;display:none;height:38px;padding:0 12px;font-size:15px;border:0;border-radius:19px;background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(0,0,0,.18);color:#5a3a22;font-family:inherit}
+#hm{pointer-events:none}
+/* 12/4 사용자: 아래 창 접기·펴기 — 접으면 꾸미기·경영·레시피 줄만 */
+#hpt{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:64px;height:30px;padding:0;border:0;border-radius:14px 14px 6px 6px;background:#fff3dc;color:#5a3a22;font-size:15px;line-height:30px;pointer-events:auto;box-shadow:0 -2px 6px rgba(0,0,0,.18);z-index:2}
+#hm .pn.mini #hg,#hm .pn.mini #hrow{display:none!important}#hm .pn.mini .hmb{margin-top:0}#hm>*{pointer-events:auto}#zf{position:absolute;right:10px;top:470px;z-index:3;display:none;height:38px;padding:0 12px;font-size:15px;border:0;border-radius:19px;background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(0,0,0,.18);color:#5a3a22;font-family:inherit}
 #nmg{position:absolute;left:10px;top:418px;border-radius:19px;height:40px;padding:0 12px;font-size:16px;z-index:2;background:#ffe6c8;box-shadow:0 3px 0 #e0b080}#nmg.go{background:#ffd23a;box-shadow:0 3px 0 #c89a10;animation:mgp 1s ease-in-out infinite}@keyframes mgp{50%{transform:scale(1.07)}}#nst{position:absolute;right:10px;top:470px;border-radius:19px;height:40px;padding:0 12px;font-size:16px;z-index:2;background:#ffe1ec;box-shadow:0 3px 0 #e8a8bc}/* 🧹 12/3 사용자 'UI 정리': 가게 그림 위 버튼을 줄였어요 — 동네 4개 → 🏘️ 동네 하나, 레시피는 아래 줄, 메달 상점은 꾸미기 › 외관, 앱 설치는 ⚙️ 설정, 알림 줄은 하나씩 */
 #hm #nb,#hm #nbs,#hm #nnt,#hm #nst,#hm #nms,#hm #happ,#hm #nrc{display:none!important}
 #nhd{position:absolute;right:8px;top:72px;height:42px;padding:0 14px;font-size:17px;z-index:3}#nhd i{font-style:normal;font-size:12px;background:#ff5a5a;color:#fff;border-radius:10px;padding:1px 6px;margin-left:4px}
@@ -163,12 +166,12 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 #hc{flex:0 0 128px;margin-top:0;display:flex;flex-direction:column;line-height:1.15;align-items:center;justify-content:center;text-decoration:none;color:#fff;border-radius:18px;background:#ff7a45;box-shadow:0 4px 0 #c8501f;font-size:21px;text-shadow:0 1px 0 rgba(0,0,0,.2)}
 #hc:active{transform:translateY(3px);box-shadow:0 1px 0 #c8501f}
 </style>
-<script src="js/theme.js?v=12"></script><script src="js/icons.js?v=3"></script><script src="js/ios.js?v=2"></script><script src="js/audio.js?v=3"></script><script src="js/juice.js?v=6"></script><script src="js/medal.js?v=7"></script></head><body>
+<script src="js/theme.js?v=13"></script><script src="js/icons.js?v=3"></script><script src="js/ios.js?v=2"></script><script src="js/audio.js?v=3"></script><script src="js/juice.js?v=6"></script><script src="js/medal.js?v=7"></script></head><body>
 <div id="box">
  <canvas id="cv" width="450" height="800"></canvas><button id="zf">🔍 전체 보기</button><button id="flb">⬆️ 2층</button>
  <button id="home2">⏸️</button>
- <div id="hm" class="ov"><button id="biz"></button><button id="happ" style="position:absolute;left:8px;top:122px;height:40px;padding:0 12px;font-size:16px;z-index:2;background:#d6f2e4;box-shadow:0 3px 0 #8fc8a8;color:#1f5a4a">📲 앱 설치</button><button id="nb">🏘️ 가게 순위</button><button id="nbs">📤 내 가게 자랑</button><button id="nnt">📮 방명록</button><button id="nst">🏙️ 붕어빵 동네</button><button id="nmg">🐣 수습생</button><button id="nms">🏅 메달 상점</button><button id="nrc" style="display:none">🧪 레시피</button><button id="nhd">🏘️ 동네</button><div id="nhm"><button data-go="nst">🏙️ 붕어빵 동네</button><button data-go="nb">🏆 가게 순위</button><button data-go="nbs">📤 내 가게 자랑</button><button data-go="nnt" id="nhn">📮 방명록</button></div><div class="pn"><div id="hg"></div>
-  <div style="display:flex;gap:8px;margin-top:6px"><button id="h1" class="big" style="margin-top:0;flex:1"></button><a id="hc" class="big" href="./"><span class="bl">🔥 챌린지</span><small id="hcs" style="display:none;font-size:11px;opacity:.9;margin-top:3px;white-space:nowrap">🏅 메달→특별 외관</small></a></div>
+ <div id="hm" class="ov"><button id="biz"></button><button id="happ" style="position:absolute;left:8px;top:122px;height:40px;padding:0 12px;font-size:16px;z-index:2;background:#d6f2e4;box-shadow:0 3px 0 #8fc8a8;color:#1f5a4a">📲 앱 설치</button><button id="nb">🏘️ 가게 순위</button><button id="nbs">📤 내 가게 자랑</button><button id="nnt">📮 방명록</button><button id="nst">🏙️ 붕어빵 동네</button><button id="nmg">🐣 수습생</button><button id="nms">🏅 메달 상점</button><button id="nrc" style="display:none">🧪 레시피</button><button id="nhd">🏘️ 동네</button><div id="nhm"><button data-go="nst">🏙️ 붕어빵 동네</button><button data-go="nb">🏆 가게 순위</button><button data-go="nbs">📤 내 가게 자랑</button><button data-go="nnt" id="nhn">📮 방명록</button></div><div class="pn"><button id="hpt" aria-label="창 접기">▼</button><div id="hg"></div>
+  <div id="hrow" style="display:flex;gap:8px;margin-top:6px"><button id="h1" class="big" style="margin-top:0;flex:1"></button><a id="hc" class="big" href="./"><span class="bl">🔥 챌린지</span><small id="hcs" style="display:none;font-size:11px;opacity:.9;margin-top:3px;white-space:nowrap">🏅 메달→특별 외관</small></a></div>
   <div class="hmb"><button id="h2">🎨 꾸미기</button><button id="h3">💼 경영</button><button id="h6">🧪 레시피</button><button id="h4">📖 도감</button><button id="h5" style="flex:0 0 52px">⚙️</button></div></div></div>
  <div id="dc" class="ov"><div style="position:absolute;left:10px;top:6px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span id="dcw" class="pill" style="min-width:0"></span><span id="dci" class="pill" style="background:#ffe9a0;color:#5a3a22;min-width:0"></span><button id="dx" style="height:42px;padding:0 14px;font-size:18px;white-space:nowrap;flex-shrink:0">✔ 완료</button></div>
   <div class="pn"><div id="dtabs"></div><div id="dsub"></div><div id="dl"></div><div id="dact"><button id="da1"></button><button id="da3" style="display:none"></button><button id="da2"></button></div><div id="dmsg"></div></div></div>
@@ -200,7 +203,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 <script src="js/news.js?v=198"></script>
 <script src="js/install.js?v=7"></script>
 <script src="js/ads.js?v=3"></script>
-<script src="js/recipe.js?v=13"></script><script src="js/shop.js?v=143"></script>
+<script src="js/recipe.js?v=13"></script><script src="js/shop.js?v=144"></script>
 <script src="js/hide.js?v=1"></script>
 <script type="module" src="js/net.js?v=31"></script>
 <script type="module" src="js/xfer.js?v=4"></script>

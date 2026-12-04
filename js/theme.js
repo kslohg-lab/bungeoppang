@@ -94,6 +94,7 @@ function nightCss(){const h='html[data-th="night"] ';const P=(sel)=>sel.split(',
  P('#hm #hc')+'{flex:0 0 136px!important;filter:hue-rotate(-18deg) saturate(1.25)}',P('#hm #hc img.ei')+'{height:1em!important}',P('#hm .bl')+'{display:flex;align-items:center;gap:4px;white-space:nowrap}',P('#hm .bl img.ei')+'{height:1.05em!important}',
  /* 12/4 방명록 글자 안 보임 → 밝은 칸 안 글자는 진하게 (방명록·구경 화면 칸들) */
  P('.gb,.gb.new,.gb span,.stg button,#vmk button,#vnt,#vrp,#stfd,#vloc,#nhm button,#hnx')+'{color:'+DK+'!important}',P('.gb small')+'{color:#7a5a3a!important;opacity:1!important}',
+ P('#hpt')+'{border:0 solid transparent!important;border-width:8px 13px!important;border-image:url(img/frame/tabGold.webp'+FV+') 66 72 fill / 8px 13px stretch!important;background:none!important;box-shadow:none!important;color:#5a3418!important;line-height:14px!important;height:32px!important;width:70px!important;top:-26px!important}',
  P('#h6 i')+'{top:-10px!important;right:-8px!important;z-index:2}',
  P('button.xb')+'{width:44px!important;height:44px!important;padding:0!important;background:url(img/frame/close.webp'+FV+') center/contain no-repeat!important;box-shadow:none!important;border:0!important;color:transparent!important;font-size:0!important}'].join('\n')}
 /* 테마 고르기 줄 (설정 화면) */
