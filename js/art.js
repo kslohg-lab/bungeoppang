@@ -174,6 +174,7 @@ const MW=205,MH=66,mpos=i=>({x:15+(i%2)*215,y:400+(i>>1)*72});
 const QC={p:'#f0b850',o:'#ecae4a',g:'#e8aa46'};
 /* 🎨 12/4 굽기 화면 퀄리티 (사용자 1순위): 빙 그림 무쇠 틀·나무 진열대·접시·카드·평론가 (img/play) — 그림이 없으면 예전 그림 */
 const PIM={};const pim=k=>{let i=PIM[k];if(!i){i=new Image();i.decoding='async';i.src='img/play/'+k+'.webp?v=1';PIM[k]=i}return i.complete&&i.naturalWidth?i:null};
+const FIM={};const fimg=k=>{let i=FIM[k];if(!i){i=new Image();i.src='img/frame/'+k+'.webp?v=1';FIM[k]=i}return i.complete&&i.naturalWidth?i:null};
 const CRIT=new Image();CRIT.src='img/an_critic.webp?v=1';
 /* 9조각: 모서리 c(원본 px)는 d(화면 px) 크기로, 가운데는 늘려요 */
 function nine(im,x,y,w,h,c,d){const W0=im.naturalWidth,H0=im.naturalHeight,sx=[0,c,W0-c,W0],sy=[0,c,H0-c,H0],dx=[x,x+d,x+w-d,x+w],dy=[y,y+d,y+h-d,y+h];
@@ -249,12 +250,19 @@ const HZ=112,NEAR=240,SLX=[75,225,375],WALK=1.1;
 const dep=d=>({y:HZ+18+(NEAR-HZ-18)*d,k:.34+.66*d});
 const SHIRT=c=>({vip:'#b48aff',reg:'#7ed88a',hurry:'#ff9a6a',group:'#ffd23a',critic:'#3a3a4a'}[c.ty]||['#7ec8ff','#ff9ab0','#9ad870'][(c.an.codePointAt(0))%3]);
 /* 🎄 거리 크리스마스: 지붕 위 눈 · 건물 사이 줄전구 · 인도 트리 2그루 · 가로등 리스 · 눈송이 */
-function xmasStreet(t){for(let i=0;i<9;i++){const w=46+(i*37)%30,h=26+(i*53)%34,x=-10+i*54;cx.fillStyle='#fff';cx.beginPath();cx.moveTo(x-2,HZ+20-h);cx.lineTo(x+w+2,HZ+20-h);cx.lineTo(x+w+2,HZ+23-h);for(let k=0;k<4;k++)cx.quadraticCurveTo(x+w-k*w/4-w/8,HZ+28-h,x+w-(k+1)*w/4,HZ+23-h);cx.closePath();cx.fill()}
+function xmasStreet(t,img){if(!img)for(let i=0;i<9;i++){const w=46+(i*37)%30,h=26+(i*53)%34,x=-10+i*54;cx.fillStyle='#fff';cx.beginPath();cx.moveTo(x-2,HZ+20-h);cx.lineTo(x+w+2,HZ+20-h);cx.lineTo(x+w+2,HZ+23-h);for(let k=0;k<4;k++)cx.quadraticCurveTo(x+w-k*w/4-w/8,HZ+28-h,x+w-(k+1)*w/4,HZ+23-h);cx.closePath();cx.fill()}
  const L=['#ff5a5a','#ffd23a','#6cd88a','#6cc8ff'];for(let i=0;i<22;i++){const u=i/21,x=u*450,y=HZ-6+Math.sin(u*Math.PI*3)*5;cx.fillStyle='rgba(60,50,40,.35)';if(i)cx.fillRect(x-20,y-1,20,1);const c=L[(i+Math.floor(t*2))%4];cx.save();cx.shadowColor=c;cx.shadowBlur=6;cx.fillStyle=c;cx.beginPath();cx.arc(x,y+2,2.6,0,7);cx.fill();cx.restore()}
  for(const [x,k] of [[38,1],[412,.85]]){const b=HZ+66;cx.fillStyle='#7a4a2a';cx.fillRect(x-3*k,b-10*k,6*k,10*k);for(let j=0;j<3;j++){const w=(26-j*7)*k,y=b-10*k-j*12*k;cx.fillStyle=['#2f8a4a','#36a055','#42b462'][j];cx.beginPath();cx.moveTo(x-w,y);cx.lineTo(x+w,y);cx.lineTo(x,y-18*k);cx.closePath();cx.fill()}
   for(let j=0;j<6;j++){const c=L[(j+Math.floor(t*1.5))%4];cx.fillStyle=c;cx.beginPath();cx.arc(x+Math.sin(j*2.1)*12*k,b-14*k-j*5*k,2*k,0,7);cx.fill()}em('⭐',x,b-50*k,12*k)}
  SNOW(cx,t,64,HZ+64,28)}
 function streetBg(o){const t=s.t,lc=BP2.L(run),wea=s.wea.e;
+ /* 12/4 사용자 1순위 퀄리티: 장사 터마다 빙 거리 그림(img/play/st0~3: 골목·공원·학교 앞·놀이공원). 그림이 없으면 예전 그림 */
+ const BI=pim('st'+Math.max(0,Math.min(3,run.up.loc|0)));if(BI){cx.drawImage(BI,0,64,450,266);
+  if(wea==='🌧️'){cx.fillStyle='rgba(60,80,120,.26)';cx.fillRect(0,64,450,266)}else if(wea==='❄️'){const g=cx.createLinearGradient(0,64,0,330);g.addColorStop(0,'rgba(225,235,255,.34)');g.addColorStop(1,'rgba(240,246,255,.12)');cx.fillStyle=g;cx.fillRect(0,64,450,266)}
+  if(window.XMAS())xmasStreet(t,1);
+  const PY=[198,160,212,190][Math.max(0,Math.min(3,run.up.loc|0))];for(let i=0;i<3;i++){const sp=18+i*7,dir=i%2?-1:1,u=m2(t*sp+i*190,560)-55,x=dir>0?u:450-u,y=PY+i*5;const an=BP2.R.an[(i*5+3)%12];
+   cx.globalAlpha=.85;animal(an,x,y-Math.abs(Math.sin(t*8+i))*2,18+i*3,{t,ph:i,mood:'n',shirt:['#c8b0e0','#b0d8c0','#f0c0a0'][i]});cx.globalAlpha=1}
+  queueLine(t);return}
  const sky=cx.createLinearGradient(0,64,0,HZ+20);const sc=wea==='🌧️'?['#9fb0c8','#d6dde8']:wea==='❄️'?['#c8d6e8','#f2f6fb']:['#8fd0ff','#e6f6ff'];sky.addColorStop(0,sc[0]);sky.addColorStop(1,sc[1]);cx.fillStyle=sky;cx.fillRect(0,64,450,HZ-44);
  if(wea==='☀️'){cx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<3;i++){const x=m2(t*6+i*170,560)-60,y=82+i*9;cx.beginPath();cx.ellipse(x,y,26,8,0,0,7);cx.ellipse(x+16,y-5,16,7,0,0,7);cx.fill()}}
  /* 건물 줄 (지평선) */
@@ -272,7 +280,9 @@ function streetBg(o){const t=s.t,lc=BP2.L(run),wea=s.wea.e;
  /* 지나가는 사람들 (꾸밈) */
  for(let i=0;i<3;i++){const sp=18+i*7,dir=i%2?-1:1,u=m2(t*sp+i*190,560)-55,x=dir>0?u:450-u,y=HZ+40+i*7;const an=BP2.R.an[(i*5+3)%12];
   cx.globalAlpha=.8;animal(an,x,y-Math.abs(Math.sin(t*8+i))*2,20+i*3,{t,ph:i,mood:'n',shirt:['#c8b0e0','#b0d8c0','#f0c0a0'][i]});cx.globalAlpha=1}
- /* 줄 서서 기다리는 손님: 세 자리가 다 찼을 때 */
+ queueLine(t)}
+/* 줄 서서 기다리는 손님: 세 자리가 다 찼을 때 */
+function queueLine(t){
  const full=s.cust.every(c=>c&&c.leave<=0);if(full){const n=1+Math.floor(m2(s.t*.15,1)*2);for(let k=0;k<n;k++){const d=.22-k*.08,p=dep(d),x=225+(k?-22:18);animal(BP2.R.an[(s.d*3+k*7)%12],x,p.y+Math.sin(t*3+k)*1.5,62*p.k,{t,ph:k*2,mood:'n',shirt:['#e8c0a0','#b8d0f0'][k]})}
   bub(225,dep(.22).y-34,'줄 서는 중…','rgba(255,255,255,.9)','#7a5a3a')}
 }
@@ -295,7 +305,7 @@ function custStreet(c,i){if(!c)return;const ag=c.ag||0,R=BP2.R;
  const bd={vip:'👑',reg:'⭐',hurry:'⏱️',group:'🚌',critic:'🎩'}[c.ty];if(bd)em(bd,x-sz*.72,y-sz*.58,26*k);
  /* 주문 말풍선: 도착하면 */
  /* 맛이 3개 이상이면 2칸씩 가로로 (말풍선이 길어져 얼굴·옆 손님을 가리지 않게) */
- let obB=0;if(c.leave<=0&&d>.75){const L=[];for(let f=0;f<6;f++)if(c.ord[f]>0)L.push(f);const co=L.length>2?2:1,rows=Math.ceil(L.length/co),bw=co===2?136:104,hb=10+26*rows,bx=Math.max(4,Math.min(446-bw,sx-bw/2)),top=Math.max(72,y-sz*.62-hb-34);obB=top+hb;cx.globalAlpha=Math.min(1,(d-.75)*4);
+ let obB=0;if(c.leave<=0&&d>.75){const L=[];for(let f=0;f<6;f++)if(c.ord[f]>0)L.push(f);const co=L.length>2?2:1,rows=Math.ceil(L.length/co),bw=co===2?136:104,hb=10+26*rows,bx=Math.max(4,Math.min(446-bw,sx-bw/2)),top=Math.max(84,y-sz*.62-hb-34);obB=top+hb;cx.globalAlpha=Math.min(1,(d-.75)*4);
   rr(bx,top,bw,hb,14,'#fff');cx.beginPath();cx.moveTo(sx-10,top+hb);cx.lineTo(sx,top+hb+10);cx.lineTo(sx+10,top+hb);cx.closePath();cx.fillStyle='#fff';cx.fill();
   if(c.ty==='critic')tx('✨만!',bx+bw-16,top-6,12,'#c0392b','center','#fff');
   const cw=bw/co;L.slice(0,6).forEach((f,q)=>{const rm=c.ord[f]-c.got[f],cx0=bx+cw*(q%co)+cw/2,yy=top+18+Math.floor(q/co)*26;if(rm>0){em(BP2.MN(run,f).e,cx0-15,yy,co===2?20:22);tx('×'+rm,cx0+17,yy,co===2?18:20,'#6a3a1a','center','#fff')}else em('✅',cx0,yy,18,.7)});cx.globalAlpha=a}
@@ -342,10 +352,20 @@ function timeBar(){const R=BP2.R,rem=Math.max(0,R.len-s.t),tr=rem/R.len,sec=Math
  /* 12/3 사용자 '10초는 다시 넣되 주문은 보이게' → 맨 위 줄(돈·컷트라인 자리)에만 1.8초 띄워요. 손님·주문 말풍선(76px 아래)은 안 가려요 */
  if(hot&&!ui.w10){ui.w10=1;ui.w10t=s.t;OPT.snd('ready')}
  if(ui.w10t!=null){const k=s.t-ui.w10t;if(k>=0&&k<1.8){const a=Math.min(1,k/.15,(1.8-k)/.3),sc=k<.2?.85+.15*(k/.2):1;cx.save();cx.globalAlpha=a;cx.translate(225,29);cx.scale(sc,sc);rr(-170,-25,340,50,25,'#c2452f');cx.lineWidth=3;cx.strokeStyle='#ffd98a';cx.stroke();tx('⏰ 10초 남았어요!',0,1,26,'#fff6e4','center','#7a1a10');cx.restore()}}
- rr(0,58,450,16,0,'rgba(40,24,14,.55)');rr(0,58,450*tr,16,0,hot?(bl?'#ff3a2a':'#ff8a5a'):s.rushed?'#ff9a4a':'#7ec8ff');
- tx(s.ph==='end'?'🌙 영업 종료':'⏰ 마감까지 '+sec+'초',225,66,hot?16:14,'#fff','center',hot?'#a01a10':'#3a2a1a');
+ /* 12/4 퀄리티: 원목 액자 시간 막대 + 반짝이는 채움 + 자명종 그림 (그림이 없으면 예전 막대) */
+ const PQ=fimg('plaque');
+ if(PQ){const X=40,Y=56,W=404,H=24,ix=X+5,iy=Y+5,iw=W-10,ih=H-10;nine(PQ,X,Y,W,H,60,9);
+  cx.save();cx.beginPath();cx.roundRect(ix,iy,iw,ih,ih/2);cx.clip();cx.fillStyle='#3b2a20';cx.fillRect(ix,iy,iw,ih);
+  const C=hot?(bl?['#ff7a5a','#e0301e']:['#ffb08a','#f0603a']):s.rushed?['#ffc27a','#f08a2a']:tr>.3?['#9be7ff','#3aa8e8']:['#ffe58a','#f0b030'];
+  const g=cx.createLinearGradient(0,iy,0,iy+ih);g.addColorStop(0,C[0]);g.addColorStop(1,C[1]);cx.fillStyle=g;cx.beginPath();cx.roundRect(ix,iy,Math.max(ih,iw*tr),ih,ih/2);cx.fill();
+  cx.fillStyle='rgba(255,255,255,.38)';cx.fillRect(ix,iy+1.5,iw*tr,ih*.32);
+  for(let k=1;k<6;k++){cx.fillStyle='rgba(0,0,0,.18)';cx.fillRect(ix+iw*k/6,iy+2,1.2,ih-4)}cx.restore();
+  const wb=hot?Math.sin(s.t*30)*.18:Math.sin(s.t*3)*.04;cx.save();cx.translate(24,67);cx.rotate(wb);em('⏰',0,0,hot?32:28);cx.restore();
+  tx(s.ph==='end'?'🌙 영업 종료':'마감까지 '+sec+'초',X+W/2,Y+H/2+1,hot?16:14,'#fff','center',hot?'#a01a10':'#3a2a1a')}
+ else{rr(0,58,450,16,0,'rgba(40,24,14,.55)');rr(0,58,450*tr,16,0,hot?(bl?'#ff3a2a':'#ff8a5a'):s.rushed?'#ff9a4a':'#7ec8ff');
+ tx(s.ph==='end'?'🌙 영업 종료':'⏰ 마감까지 '+sec+'초',225,66,hot?16:14,'#fff','center',hot?'#a01a10':'#3a2a1a')}
  /* 콤보: 손님 주문을 가리지 않게 시간 줄 오른쪽 끝에 */
- if(STM&&s.combo>=2){rr(330,58,120,16,0,'#d0501f');tx('🔥 콤보 ×'+s.combo+' +'+Math.round(Math.min(.5,s.combo*.05)*100)+'%',390,66,13,'#fff0a0','center','#7a2a0f')}}
+ if(STM&&s.combo>=2){rr(330,59,112,18,9,'#d0501f');tx('🔥 콤보 ×'+s.combo+' +'+Math.round(Math.min(.5,s.combo*.05)*100)+'%',390,66,13,'#fff0a0','center','#7a2a0f')}}
 /* 화면 전체: o.bg() 배경, o.head() 위쪽 줄, o.mid() 손님 아래 장식, o.sub 시작 배너 둘째 줄 */
 let STM=false;
 function drawPlay(o){STM=!!o.street;const B=BP2,R=B.R,t=performance.now()/1000;cx.save();if(ui.shake>0){const k=ui.shake/.3*4;cx.translate((Math.random()-.5)*k,(Math.random()-.5)*k)}

@@ -5,7 +5,7 @@
    · 레시피 재료는 다른 곳과 안 겹치게 '이모지+ZWJ(‍)' 열쇠를 써요 (예: 🥛 우유 ≠ 🥛‍ 크림치즈)
    그림이 없는 이모지는 그대로 둬요. */
 window.ICON=(()=>{
-const V='?v=3',Z='‍';
+const V='?v=4',Z='‍';
 const M={'🫘':'fl/bean','🍮':'fl/custard','🧀':'fl/cheese','🍠':'fl/potato','🍫':'fl/choco','🌟':'fl/star','⭐':'fl/star',
  '🪙':'ui/coin','🏅':'ui/medal','🎫':'ui/ticket','🏆':'ui/trophy',
  '🎨':'ui/palette','💼':'ui/case','🧪':'ui/flask','📖':'ui/book','⚙️':'ui/gear','⚙':'ui/gear','🔥':'ui/fire',
@@ -16,7 +16,7 @@ const M={'🫘':'fl/bean','🍮':'fl/custard','🧀':'fl/cheese','🍠':'fl/pota
  '🙋':'ui/hand','👥':'ui/people','🏢':'ui/bldg','🏮':'ui/lantern','🌳':'ui/tree','🎄':'ui/xtree','🧑‍🍳':'ui/staff','👩‍🍳':'ui/staff','🧑‍💼':'ui/apron',
  '❤️':'ui/heart','❤':'ui/heart','💖':'ui/pheart','💗':'ui/pheart','💕':'ui/pheart','🌸':'ui/sakura','🚩':'ui/flag','🚌':'ui/bus','👍':'ui/good',
  '🔄':'ui/refresh','🔁':'ui/refresh','🌙':'ui/moon','📐':'ui/ruler','💸':'ui/fly','🔐':'ui/lockkey','🔑':'ui/lockkey','🪑':'ui/chair',
- '📤':'ui/plane','🗺️':'ui/map','🗺':'ui/map','⚠️':'ui/warn','⚠':'ui/warn','❄️':'ui/snow','❄':'ui/snow','🛒':'ui/cart','📋':'ui/clip',
+ '📤':'ui/plane','🗺️':'ui/map','🗺':'ui/map','⚠️':'ui/warn','⚠':'ui/warn','❄️':'ui/snow','⏰':'ui/clock','☀️':'ui/sun','☀':'ui/sun','🌧️':'ui/rain','🌧':'ui/rain','⏱️':'ui/stopw','⏱':'ui/stopw','⌛':'ui/hglass','⏳':'ui/hglass','❄':'ui/snow','🛒':'ui/cart','📋':'ui/clip',
  '🍳':'ui/pan','🎓':'ui/grad','🎩':'ui/tophat','🗑️':'ui/trash','🗑':'ui/trash','🧱':'ui/brick','🔍':'ui/search',
  '🏁':'ui/finish','🏙️':'ui/city','🏙':'ui/city','📮':'ui/mailbox','🔔':'ui/bell','💡':'ui/bulb','📱':'ui/phone','📲':'ui/phone',
  '🙂':'ui/smile','😊':'ui/smile','😡':'ui/angry','😠':'ui/angry','😵':'ui/dizzy','😵‍💫':'ui/dizzy','😍':'ui/love','🥰':'ui/love'};
