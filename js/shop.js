@@ -1237,12 +1237,12 @@ function focusLot(x,r){if(scr==='visit'){vd=null;hPre=0;IS.reset();IS.resetPan()
  /* 오늘 받아 둔 지도에 아직 없으면(오늘 새로 들어온 가게) 그 마을만 한 번 새로 받아요 */lotsLoad(stFocus.tw,false).then(rows=>{if(stFocus&&!rows.some(q=>q.l===x.l&&q.u===r.u))return lotsLoad(stFocus.tw,true)}).then(()=>{if(scr==='street'){stBuild();stUI()}})}
 $('vloc').onclick=e=>{e.stopPropagation();if(!vd)return;snd('tap');locateGo({u:vuid,n:vd.n,nk:vd.nk})};$('str').onclick=()=>{if(stLoad)return;snd('tap');const t=lsJ(LOT_K+'R')||{};if(t.d===dayKey()&&(t.n|0)>=5){toast('🔄 오늘은 새로고침을 다 썼어요 · 내일 다시');return}lsJ(LOT_K+'R',{d:dayKey(),n:(t.d===dayKey()?t.n|0:0)+1});toast('🔄 동네를 새로 불러요');lotsLoad(stTown,true).then(()=>{if(scr==='street')stBuild()});if(!stRows||!stRows.length)loadStreet()};
 /* ⚡ 12/5 VOC '탭에서 끊겨요': ① 레시피 연구소처럼 화면을 다 가리는 창이 열리면 뒤의 가게 그림은 쉬어요 ② 다른 창이 떠 있으면 1초 15번만
-   ③ 기기가 힘들어하면(한 장면 평균 22ms 넘게 2초) 가게 화면은 1초 30번으로 그려요 (손님 움직임 속도는 그대로) */
-let hAcc=0,hLast=0,dtE=.016,slowT=0,lowFps=false;
+   (③ 1초 30번 제한은 손님이 버벅여 보여서 뺐어요 — 대신 그리는 일을 줄여요) */
+let hAcc=0,hLast=0,dtE=.016,slowT=0,lowFps=false,ovT=0,ovC=0;
 const ovOn=()=>{const r=document.getElementById('rcv');if(r&&r.style.display==='block')return 2;for(const e of document.querySelectorAll('.ov'))if(e.id!=='hm'&&e.id!=='dc'&&e.style.display==='block'&&e.offsetParent!==null)return 1;return 0};
 function loop(ts){let dt=Math.min(.05,(ts-last)/1000||0);last=ts;const t=ts/1000;
  if(scr==='home'||scr==='deco'){dtE+=(dt-dtE)*.05;if(dtE>.022){slowT+=dt;if(slowT>2&&!lowFps)lowFps=true}else slowT=Math.max(0,slowT-dt);
-  const ov=ovOn(),gap=ov===2?1e9:ov===1?1/15:(lowFps&&scr==='home')?1/31:0;if(gap&&t-hLast<gap){hAcc=Math.min(.2,hAcc+dt);requestAnimationFrame(loop);return}hLast=t;dt=Math.min(.1,dt+hAcc);hAcc=0}
+  if(t-ovT>.25){ovT=t;ovC=ovOn()}const ov=ovC,gap=ov===2?1e9:ov===1?1/15:0;if(gap&&t-hLast<gap){hAcc=Math.min(.2,hAcc+dt);requestAnimationFrame(loop);return}hLast=t;dt=Math.min(.1,dt+hAcc);hAcc=0}
  if(window.__gal){window.__gal(t);requestAnimationFrame(loop);return}
  if(scr==='game'&&s){if(!paused){acc+=dt;let n=0;while(acc>=B.DT&&n++<4){B.step(s,run,B.DT);acc-=B.DT;drain();if(s.done)break}
   /* 💛 첫 장사는 손님 3명이면 끝 */if(save.f1n&&!(save.days|0)&&!s.f1e&&s.ph==='play'&&(s.served|0)>=3){s.f1e=1;s.t=Math.max(s.t,R.len-.05);toast('🎉 첫 손님 3명 성공! 오늘 장사는 여기까지')}
