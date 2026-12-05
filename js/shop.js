@@ -149,8 +149,10 @@ function starShop(){const coin=Math.max(10000,Math.round(Math.max(0,BIZ.rates(sa
  return[{e:'🪙',n:'코인 주머니',c:5,d:'🪙 '+fmt(coin)+' (자동 영업 2시간치)',buy:()=>{save.coins+=coin;toast('🪙 +'+fmt(coin)+' 받았어요!');bizBtn()}},
   {e:'🎫',n:'강화권 1장',c:15,d:'가구 ★ 강화에 써요',buy:()=>{save.tix=(save.tix|0)+1;toast('🎫 강화권 +1 (지금 '+save.tix+'장)')}},fu('st_rug'),fu('st_lamp'),fu('st_sofa')]}
 function starRw(){const rw=[];SLOTS.forEach(sl=>sl.L.forEach((it,i)=>{if(!it.p&&it.st&&!rw.some(x=>x.n===it.n))rw.push({n:it.n,e:it.e,st:it.st,sl:sl.n,k:sl.k,i,own:save.own[sl.k].includes(i)})}));return rw.sort((a,b)=>a.st-b.st)}
-function starDot(){const b=$('h4');if(!b)return;const n=starRw().filter(x=>!x.own&&save.stars>=x.st).length;b.style.position='relative';b.innerHTML='📖 도감'+(n?'<i style="position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#ff4a3a;color:#fff;font-size:14px;line-height:22px;font-style:normal;box-shadow:0 2px 0 #c02a1a">'+n+'</i>':'')}
-function bizBtn(){starDot();const b=$('biz');if(!b)return;if(save.debt>0){b.className='debt';b.textContent='💸 밀린 돈 '+fmt(Math.ceil(save.debt))}else{const r=BIZ.rates(save,bctx());b.className='';b.textContent='💼 영업 중 '+(r.net>=0?'+':'−')+fmt(Math.abs(Math.round(r.net)))+'/시간'}}
+function starDot(){const b=$('h4');if(!b)return;const n=starRw().filter(x=>!x.own&&save.stars>=x.st).length;b.style.position='relative';const h='📖 도감'+(n?'<i style="position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#ff4a3a;color:#fff;font-size:14px;line-height:22px;font-style:normal;box-shadow:0 2px 0 #c02a1a">'+n+'</i>':'');if(b._h===h)return;b._h=h;b.innerHTML=h}
+/* 12/5 VOC '영업 중·도감 버튼이 떨려요' → 1초마다 글자를 새로 쓰면 이모지 → 그림(ICON) 바꿔치기가 매번 다시 일어나 흔들렸어요. 내용이 바뀔 때만 써요 */
+function setT(b,c,t){if(b._t===t&&b.className===c)return;b._t=t;b.className=c;b.textContent=t}
+function bizBtn(){starDot();const b=$('biz');if(!b)return;if(save.debt>0)setT(b,'debt','💸 밀린 돈 '+fmt(Math.ceil(save.debt)));else{const r=BIZ.rates(save,bctx());setT(b,'','💼 영업 중 '+(r.net>=0?'+':'−')+fmt(Math.abs(Math.round(r.net)))+'/시간')}}
 /* 계절: 14일마다 바뀌어요 (봄→여름→가을→겨울) */
 const seasonOf=d=>Math.floor((d-1)/14)%4,SEAS=['🌸 봄','☀️ 여름','🍂 가을','❄️ 겨울'];
 /* ---------- 실제 날짜 (한국 시간, 모두 같은 날씨·이벤트·목표) ---------- */
