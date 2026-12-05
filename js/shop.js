@@ -614,6 +614,15 @@ const dtabK=()=>{const g=DT()[dtab]||DT()[0];return g.sl?g.sl[Math.min(dsub,g.sl
 /* 꾸미기는 처음부터 방 전체가 아래 판 위에 보이게 (나갈 때 원래 보기로) */
 let dFit0=null;
 function openMedal(from){dMed=true;openDeco(from||'home');dtab=0;dsub=0;const L=SKIN.map((it,i)=>i).filter(i=>SKIN[i].m);prev={k:'skin',id:L.find(i=>!save.own.skin.includes(i))??L[0]};renderDeco()}
+/* 12/5 퀄리티: 벽·바닥은 실제 모습 미리보기(img/dw), 하늘·차양은 색 견본 — 글만 있던 카드에 그림 */
+const AWC2=[['#e8584a','#fff6ec'],['#4a8ae8','#fff6ec'],['#4ab86a','#fff6ec'],['#ff8ab0','#fff0f6'],['#ffcf3a','#fff6ec'],['rb'],['#2a3a7a','#ffd23a'],['#ffb0c8','#fff0f6'],['#d4a020','#fff3c0'],['#6a4ac8','#e8dcff']];
+function slotPic(k,id){const box='display:block;margin:0 auto 2px;width:56px;height:40px;border-radius:9px;border:2px solid #7a5232;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);';
+ if(k==='wall'&&id<23)return '<img src="img/dw/w'+id+'.webp?v=1" alt="" style="'+box+'object-fit:cover">';
+ if(k==='floor'&&id<22)return '<img src="img/dw/f'+id+'.webp?v=1" alt="" style="'+box+'object-fit:cover">';
+ if(k==='sky'&&SKYC[id]){const c=skyCols(id),st=SKY[id]&&/🌙|🌌|🌃/.test(SKY[id].e)?',radial-gradient(circle at 30% 30%,#fff 0 1.2px,transparent 1.6px),radial-gradient(circle at 70% 55%,#fff 0 1px,transparent 1.4px)':'',rb=SKY[id]&&SKY[id].e==='🌈'?'linear-gradient(180deg,#ff9a9a,#ffd27a,#fff59a,#9ae6a8,#9ad0ff,#c6a8ff)':'linear-gradient(180deg,'+c[0]+','+c[1]+')';return '<span style="'+box+'background:'+(st?st.slice(1)+',':'')+rb+'"></span>'}
+ if(k==='awn'&&AWC2[id]){const a=AWC2[id],bg=a[0]==='rb'?'repeating-linear-gradient(90deg,#ff6a6a 0 8px,#ffb04a 8px 16px,#ffe45a 16px 24px,#6ad08a 24px 32px,#5ab0ff 32px 40px,#a07aff 40px 48px)':'repeating-linear-gradient(90deg,'+a[0]+' 0 9px,'+a[1]+' 9px 18px)';
+  return '<span style="'+box+'background:'+bg+';-webkit-mask:radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 0 0/9px 100% repeat-x;mask:radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 0 0/9px 100% repeat-x"></span>'}
+ return ''}
 let dSc0=0;function openDeco(from,room){fun('s5');dSc0=decoScore();if(!dMed)dMed=false;if(dFit0==null){dFit0=IS.fit;IS.fit=true;IS.resetPan();zfK=''}save.dHint=(save.dHint|0)+1;dback=from;dtab=room?DG.length-1:0;dsub=0;prev=null;dsel=null;dpick=null;dghost=null;scr='deco';renderDeco();show('dc')}
 function lockOf(it){if(it.stp)return'🔒 ⭐ 별 상점에서 '+it.stp+'⭐';if(it.xm&&!(window.XMAS&&XMAS()))return'🔒 12월 한정';if(it.f2&&!BIZ.f2Of(save))return'🔒 🏢 2층을 올리면';if(it.from&&Date.now()<it.from){const d=new Date(it.from+9*3600e3);return'🔒 '+(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 공개'}if(it.g>grade())return'🔒 '+GR[it.g].e+' '+GR[it.g].n+' 등급';if(it.st&&save.stars<it.st)return'🔒 ⭐ '+it.st;return null}
 const f0=k=>IS.CK(k)||{n:'',p:0};const placed=k=>allFur().filter(it=>it.k===k).length,spare=k=>(save.inv[k]||0)-placed(k);
@@ -685,7 +694,7 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
   dbtn('da2','✔ 완료','',()=>$('dx').click())}
  else{const sl=SLOTS.find(x=>x.k===tk);
   slOrd(sl).forEach(([it,id])=>{if(dMed?!it.m:it.m&&!save.own[sl.k].includes(id))return;const own=save.own[sl.k].includes(id),eqd=eqG(sl.k)===id,lk=own?null:lockOf(it),free=!it.p&&it.st&&!lk;
-   card(it.img?'<img src="'+(it.img.indexOf('/')>=0?it.img:'img/bg_'+it.img+'.webp')+'" alt="" style="height:38px;display:block;margin:0 auto">':it.e,it.n,eqd?'사용 중':own?'가지고 있어요':lk?lk.replace('🔒 ',''):free?'⭐ 보상':it.m?'🏅'+it.m+(sl.k==='skin'?' · '+skTxt(it):''):'🪙'+fmt(it.p),(prev&&prev.k===sl.k&&prev.id===id?'on':eqd?'eq':'')+(lk?' lk':''),()=>{prev={k:sl.k,id};renderDeco()})});
+   card(it.img?'<img src="'+(it.img.indexOf('/')>=0?it.img:'img/bg_'+it.img+'.webp')+'" alt="" style="height:38px;display:block;margin:0 auto">':slotPic(sl.k,id)||it.e,it.n,eqd?'사용 중':own?'가지고 있어요':lk?lk.replace('🔒 ',''):free?'⭐ 보상':it.m?'🏅'+it.m+(sl.k==='skin'?' · '+skTxt(it):''):'🪙'+fmt(it.p),(prev&&prev.k===sl.k&&prev.id===id?'on':eqd?'eq':'')+(lk?' lk':''),()=>{prev={k:sl.k,id};renderDeco()})});
   const id=prev&&prev.k===sl.k?prev.id:eqG(sl.k),it=sl.L[id],own=save.own[sl.k].includes(id),eqd=eqG(sl.k)===id,lk=own?null:lockOf(it),free=!it.p&&it.st&&!lk;
   if(eqd)dbtn('da1','✅ 사용 중','dis');
   else if(own)dbtn('da1','바꾸기','go',()=>{eqS(sl.k,id);prev=null;store();snd('tap');renderDeco()});
