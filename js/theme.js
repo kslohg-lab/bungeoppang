@@ -87,6 +87,10 @@ function nightCss(){const h='html[data-th="night"] ';const P=(sel)=>sel.split(',
  P('#hm .pn .hmb button,#hm .pn>div>button:not(.big)')+'{border:8px solid transparent!important;padding:0 2px!important;min-width:0;border-image:url(img/frame/frWood.webp'+FV+') 56 fill / 8px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important}',
  /* ✕ 닫기 = 빨간 금테 단추 */
  P('#hm .hmb button')+'{display:flex!important;flex-direction:column;align-items:center;justify-content:center;font-size:12px!important;line-height:1.1;gap:1px;overflow:visible}',P('#hm .hmb button img.ei')+'{height:26px!important;max-width:34px!important;margin:0!important}',
+ /* 12/5 VOC '플립에서 글씨 겹쳐요' → 주황·민트 큰 버튼 글씨가 아래로 내려가 잘리던 것(위아래 틀 두께 줄임) · 경영 탭 글씨가 나무 기둥에 겹치던 것 */
+ P('.big:not(.sm):not(.alt):not(.no),.big.alt,#dact button.go,#rcv #rgo,#rcv .gzb,#rcv #rsv,#rcv #rag')+'{border-width:11px 16px 15px!important;line-height:1.1}',
+ P('#utabs')+'{gap:4px!important}',P('#utabs button')+'{font-size:16px!important;letter-spacing:-.3px;border-width:8px 11px!important}',P('#utabs img.ei,#dtabs img.ei')+'{max-width:1.5em!important;margin:0!important}',
+ P('#dtabs')+'{gap:4px!important}',P('#dtabs button')+'{flex:1 1 auto!important;min-width:max-content!important;font-size:15px!important;letter-spacing:-.4px;border-width:8px 10px!important}',
  P('#set .card')+'{top:40px!important}',P('#up .card')+'{display:flex;flex-direction:column}',P('#up #shl')+'{flex:1 1 0;height:auto!important;min-height:0}',P('#up #ux')+'{flex:0 0 54px}',
  /* 12/4 사용자 '도와주기·챌린지 모양 왜 저래' → 두 버튼 같은 높이, 글이 틀 안에, 챌린지는 빨간 불꽃색으로 구분 */
  P('#hm #h1,#hm #hc')+'{height:62px!important;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:center;line-height:1.1!important;font-size:21px!important;padding:0 4px!important;gap:1px}',
