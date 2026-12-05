@@ -123,9 +123,16 @@ function rx(save,nf){const r=save&&save.rcp;if(!r||!r.sl)return null;const R=BP2
  return o}
 const sigInfo=save=>{const r=save&&save.rcp;if(!r||!r.sig)return null;const x=byId(r,r.sig);if(!x)return null;const tr=trend();let m=PM[x.st]||0;const hot=x.st>=3&&x.ax===tr;if(hot)m+=.05;return{x,m:Math.min(.3,m),hot,tr}};
 /* ---------- 화면 ---------- */
-let api=null,el=null,tab='make',sel={},res=null,firstCb=null,firstMode=false,askDel=0,dsel=0;
+let api=null,el=null,tab='make',sel={},res=null,firstCb=null,firstMode=false,askDel=0,dsel=0,dPut=false,spo=[];
 const dOpen=r=>(r.tries|0)>=5||r.du||r.tst;
-const css=`#rcv{z-index:8}#rcv .rg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:4px 0 6px}#rcv .rg button{height:52px;padding:0;font-size:12px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 #e0c4a0;border-radius:12px}#rcv .rg button b{font-size:21px;font-weight:400}#rcv .rg button.on{background:#ffd76a;box-shadow:0 3px 0 #d9a020}#rcv .rg button:disabled{opacity:.35}
+const css=`#rcv{z-index:8}#rcv .mbd{position:relative;width:100%;max-width:350px;margin:2px auto 0;aspect-ratio:900/480}#rcv .mbd img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#rcv .mbd .bt.pour{animation:rcpour .55s ease-out}#rcv .mbd .mh{position:absolute;left:0;right:0;top:44%;text-align:center;color:#ffe9c2;font-size:15px;opacity:.85}
+#rcv .mbd .pc{position:absolute;width:14.5%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;filter:drop-shadow(0 3px 2px rgba(60,30,10,.45))}#rcv .mbd .pc .ei{width:100%!important;height:100%!important}#rcv .mbd .pc.drop{animation:rcdrop .35s ease-out}
+@keyframes rcpour{0%{clip-path:circle(0% at 40% 45%);opacity:.6}100%{clip-path:circle(80% at 40% 45%);opacity:1}}@keyframes rcdrop{0%{margin-top:-40px;opacity:0}70%{margin-top:4px;opacity:1}100%{margin-top:0}}
+#rcv .mbd.sm{max-width:300px;margin:0 auto}#rcv .rv .pan.bdp{display:block;font-size:inherit;position:relative}#rcv .rv .lid{position:absolute;left:50%;top:0;width:300px;max-width:100%;transform:translateX(-50%);aspect-ratio:900/480;background:url(img/rc/mold.webp?v=1) center/100% 100% no-repeat;transform-origin:50% 0;animation:rclid .6s ease-in forwards;filter:brightness(.82)}@keyframes rclid{0%{transform:translateX(-50%) scaleY(-1) translateY(100%);opacity:0}100%{transform:translateX(-50%) scaleY(1);opacity:.97}}
+#rcv .dr2{display:flex;gap:5px;margin:2px 0}#rcv .dr2 button{flex:1;height:46px;padding:0;font-size:12px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px}#rcv .dr2 button b{font-size:19px;font-weight:400}#rcv .dr2 button.on{background:#ffd76a;box-shadow:0 3px 0 #d9a020}#rcv .dr2 button.lk{opacity:.45}
+#rcv .sum2{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;align-items:center;font-size:13px;min-height:26px;margin:0 0 4px;color:#ffe9c2}#rcv .sum2 span{background:rgba(255,246,228,.12);border-radius:10px;padding:2px 7px}#rcv .sum2 .tt{opacity:.75}#rcv .sum2 button{height:24px;padding:0 9px;font-size:12px;border-radius:10px;box-shadow:none}
+#rcv .rg2{gap:4px!important;margin:2px 0 6px!important}#rcv .rg2 button{position:relative;height:46px!important}#rcv .rg2 button.off{opacity:.45}#rcv .rg2 button i{position:absolute;top:-4px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#e2543a;color:#fff;font-style:normal;font-size:11px;line-height:18px}
+#rcv .rg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:4px 0 6px}#rcv .rg button{height:52px;padding:0;font-size:12px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 #e0c4a0;border-radius:12px}#rcv .rg button b{font-size:21px;font-weight:400}#rcv .rg button.on{background:#ffd76a;box-shadow:0 3px 0 #d9a020}#rcv .rg button:disabled{opacity:.35}
 #rcv .sr{display:flex;align-items:center;gap:8px;background:#fff6e6;border-radius:14px;padding:6px 8px;margin:5px 0;font-size:16px}#rcv .sr .nm{width:74px;text-align:left;line-height:1.1}#rcv .sr .nm b{font-size:22px;font-weight:400;display:block}#rcv .bar{flex:1;height:26px;background:#fff;border-radius:13px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px #ecd6b4}#rcv .bar u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffd76a,#ffb347);border-radius:13px}#rcv .bar s{position:absolute;top:0;bottom:0;width:1px;background:rgba(120,80,40,.18)}#rcv .bar em{position:absolute;right:8px;top:2px;font-style:normal;font-weight:800;font-size:16px;color:#5a3a22}#rcv .sr .pour{width:64px;height:48px;padding:0;font-size:15px;line-height:1.05;border-radius:14px;background:#7ec8ff;color:#fff;box-shadow:0 4px 0 #3f8fd0;touch-action:none;user-select:none;-webkit-user-select:none}#rcv .sr .pour.on{transform:translateY(3px);box-shadow:0 1px 0 #3f8fd0;background:#4fb0ff}#rcv .sr .rs{width:34px;height:34px;padding:0;font-size:15px;box-shadow:0 2px 0 #e0c4a0}
 #rcv .lb{font-size:13px;font-weight:700;text-align:left;margin:4px 2px 2px;opacity:.75}#rcv .dr{display:flex;gap:4px;margin:0 0 4px}#rcv .dr button{flex:1;height:44px;padding:0;font-size:12px;line-height:1.1;border-radius:12px;background:#eaf4ff;box-shadow:0 3px 0 #a9cbe8}#rcv .dr button b{display:block;font-size:17px;font-weight:400}#rcv .dr button.on{background:#7ec8ff;color:#fff;box-shadow:0 3px 0 #3f8fd0}
 #rcv .gz{position:relative;height:30px;border-radius:15px;overflow:hidden;display:flex;margin:12px 6px 4px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}#rcv .gz span{height:100%;font-size:11px;line-height:30px;color:#5a3a22;text-align:center;white-space:nowrap;overflow:hidden}#rcv .gz i{position:absolute;top:-4px;bottom:-4px;width:5px;margin-left:-2px;background:#e8455a;border-radius:3px;box-shadow:0 0 0 2px #fff}#rcv .gzb{height:64px;font-size:22px;margin-top:10px}
@@ -183,8 +190,8 @@ const $$=id=>el.querySelector('#'+id);
 const S=()=>api.save();
 /* 12/3 사용자: 처음 온 사람도 다양하게 → 연구소 잠금(도와주기 3번) 없앰. 속도는 시식권(처음 3장 + 도와주기 1판에 1장)이 조절해요 */
 const locked=()=>false;
-function open(t){const s=S();if(!ensure(s))return;mount();firstMode=false;tab=t||'make';res=null;sel={};askDel=0;api.hide();el.style.display='block';draw()}
-function first(cb){const s=S();if(!ensure(s)){cb&&cb();return}mount();firstMode=true;firstCb=cb;res=null;sel={};el.style.display='block';draw()}
+function open(t){const s=S();if(!ensure(s))return;mount();firstMode=false;tab=t||'make';res=null;sel={};dPut=false;spo=[];askDel=0;api.hide();el.style.display='block';draw()}
+function first(cb){const s=S();if(!ensure(s)){cb&&cb();return}mount();firstMode=true;firstCb=cb;res=null;sel={};dPut=false;spo=[];el.style.display='block';draw()}
 function close(){el.style.display='none';if(firstMode){firstMode=false;const c=firstCb;firstCb=null;c&&c();return}api.home()}
 function draw(){const s=S(),r=s.rcp;$$('rct').style.display=firstMode?'none':'flex';el.querySelectorAll('#rct button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  $$('rcx').style.display=firstMode&&!res?'none':'block';$$('rcx').textContent=firstMode?'나중에 할게요':'닫기';
@@ -196,17 +203,25 @@ function makeH(){const s=S(),r=s.rcp,fm=firstMode||!r.fr;
  if(!fm&&locked())return'<div class="sum" style="text-align:center;font-size:17px;margin-top:20px">🔒 레시피 연구소는<br><b>도와주기를 3번</b> 하면 열려요<br><small>(지금 '+Math.min(3,s.days|0)+'/3) · 그동안 시식권 🎫이 모여요</small></div>'+(window.BPTEST?'<button id="rtst" class="big sm" style="background:#7b3fe4;color:#fff">🧪 테스트 서버: 바로 열기 (반죽까지)</button>':'');
  const pool=poolIdx(),nSel=Object.keys(sel).length,max=fm?3:4;let h='';
  if(res)return resH();
- h+='<div class="ht" style="text-align:center;margin:2px 0;font-size:15px">'+(fm?'재료 <b>2~3가지</b>를 고르고, <b>꾹 눌러서</b> 부어요!':'재료를 최대 <b>4가지</b> 고르고 <b>꾹 눌러</b> 부어요')+'</div>';
- h+='<div class="pnl">';if(!fm){h+=dOpen(r)?'<div class="lb">🍞 반죽</div><div class="dr">'+DO.map((d,i)=>'<button data-dg="'+i+'" class="'+(dsel===i?'on':'')+'"><b>'+d[1]+'</b>'+d[0].replace(' 반죽','')+'</button>').join('')+'</div>':'<div class="ht" style="font-size:13px;opacity:.7;text-align:center;margin:0 0 4px">🔒 🍞 반죽 고르기는 시식 5번 뒤에 열려요 ('+Math.min(5,r.tries|0)+'/5)</div>'}
- h+=(fm?'':'<div class="lb">🥄 속 재료</div>');h+='<div class="rg" style="grid-template-columns:repeat('+(fm?4:5)+',1fr)">'+pool.map(k=>'<button data-k="'+k+'" class="'+((k in sel)?'on':'')+'"'+(!(k in sel)&&nSel>=max?' disabled':'')+'><b>'+I[k][1]+'</b>'+I[k][0]+'</button>').join('')+'</div></div>';
-  const ks=Object.keys(sel).map(Number);let T=0;ks.forEach(k=>T+=sel[k]);
- h+=ks.map(k=>'<div class="sr"><span class="nm"><b>'+I[k][1]+'</b>'+I[k][0]+'</span><div class="bar">'+[10,20,30,40,50].map(x=>'<s style="left:'+(x/GMAX*100)+'%"></s>').join('')+'<u id="rb'+k+'" style="width:'+(sel[k]/GMAX*100)+'%"></u><em id="rg'+k+'">'+sel[k]+'g</em></div><button class="pour" data-pour="'+k+'">꾹<br>붓기</button><button class="rs" data-rs="'+k+'">↺</button></div>').join('');
- if(ks.length)h+='<div id="rtot" style="font-size:14px;opacity:.75;margin:2px 0">속 전체 '+T+'g</div>';
- const can=(fm?ks.length>=2&&ks.length<=3:(ks.length>=1&&r.tk>0))&&ks.every(k=>sel[k]>0);
- h+='<button id="rgo" class="big" style="height:54px"'+(can?'':' disabled')+'>'+(fm?'🍳 구워 보기':'🔥 굽기 시작 (🎫 1장)')+'</button>';
+ /* 🐟 12/5 사용자: 가운데 큰 틀 → 반죽을 누르면 틀에 깔리고 → 속재료를 누를 때마다 한 숟갈(10g)씩 올라가요 → 올라간 재료를 누르면 걷어내요 → 굽기 */
+ const dOk=!fm&&dOpen(r);
+ h+='<div class="ht" style="text-align:center;margin:2px 0;font-size:15px">'+(!dPut?'① <b>반죽</b>을 골라 틀에 부어요':'② 속재료 톡 = <b>한 숟갈</b> · 틀 위 재료 톡 = <b>걷어내기</b>')+'</div>';
+ h+='<div class="dr2">'+DO.map((d,i)=>{const lk=i>0&&!dOk;return'<button data-dg="'+i+'" class="'+(dPut&&dsel===i?'on':'')+(lk?' lk':'')+'"'+(lk?' disabled':'')+'><b>'+(lk?'🔒':d[1])+'</b>'+d[0].replace(' 반죽','')+'</button>'}).join('')+'</div>';
+ if(!fm&&!dOk)h+='<div class="ht" style="font-size:12px;opacity:.7;text-align:center;margin:0 0 2px">🔒 다른 반죽은 시식 5번 뒤에 열려요 ('+Math.min(5,r.tries|0)+'/5)</div>';
+ h+=boardH(true);
+ const ks=Object.keys(sel).map(Number);let T=0;ks.forEach(k=>T+=sel[k]);
+ h+='<div class="sum2">'+(ks.length?ks.map(k=>'<span>'+I[k][1]+' '+I[k][0]+' <b>'+sel[k]+'g</b></span>').join('')+'<span class="tt">속 '+T+'g</span><button id="rclr">↺ 비우기</button>':(dPut?'아래에서 속재료를 골라 톡! 톡!':'반죽을 먼저 골라요'))+'</div>';
+ h+='<div class="rg rg2" style="grid-template-columns:repeat('+(fm?4:5)+',1fr)">'+pool.map(k=>{const n=(sel[k]|0)/SP,off=!dPut||(!(k in sel)&&nSel>=max)||(sel[k]|0)>=GMAX;return'<button data-k="'+k+'" class="'+((k in sel)?'on':'')+(off?' off':'')+'"><b>'+I[k][1]+'</b>'+I[k][0]+(n?'<i>'+n+'</i>':'')+'</button>'}).join('')+'</div>';
+ const can=dPut&&(fm?ks.length>=2&&ks.length<=3:(ks.length>=1&&r.tk>0))&&ks.every(k=>sel[k]>0);
+ h+='<button id="rgo" class="big" style="height:54px"'+(can?'':' disabled')+'>'+(fm?'🍳 뚜껑 닫고 굽기':'🔥 뚜껑 닫고 굽기 (🎫 1장)')+'</button>';
  if(!fm&&r.tk<=0)h+='<div class="ht" style="text-align:center;font-size:14px">🎫 시식권이 없어요 · <b>도와주기 한 판마다 1장</b> 생겨요</div>';
  if(!fm){const si=sigInfo(s);h+='<div class="ht" style="font-size:13px;opacity:.75;text-align:center">'+(r.best?'🏅 최고 맛 점수 <b>'+r.best+'</b>점 · ':'')+'이번 주 유행: <b>'+AXA[trend()]+' 맛</b> 🔥 · 대표 메뉴가 유행 맛이면 붕어빵 값 +5%</div>'}
  return h}
+/* 틀 그림: 빈 무쇠 틀(img/rc/mold) + 반죽(img/rc/d0~4) + 올린 재료 (넣은 순서대로 가운데부터 SPOT 자리) */
+const SP=10,SPOT=[[0.44,0.483],[0.456,0.606],[0.392,0.631],[0.321,0.521],[0.369,0.315],[0.47,0.312],[0.327,0.66],[0.518,0.667],[0.556,0.504],[0.546,0.362],[0.419,0.212],[0.347,0.779],[0.27,0.335],[0.466,0.81],[0.622,0.469],[0.253,0.719],[0.608,0.662],[0.212,0.469],[0.321,0.163],[0.21,0.606],[0.196,0.308],[0.681,0.523],[0.151,0.51],[0.194,0.773],[0.141,0.671],[0.127,0.385],[0.731,0.356],[0.756,0.492],[0.084,0.54],[0.759,0.631]];
+function spoSync(){const c={};spo=spo.filter(k=>{c[k]=(c[k]|0)+1;return(sel[k]|0)>=c[k]*SP});for(const k of Object.keys(sel).map(Number)){let n=Math.round((sel[k]|0)/SP)-(c[k]|0);while(n-->0)spo.push(k)}}
+function boardH(tap,cls){spoSync();const RV='?v=1';return'<div class="mbd'+(cls?' '+cls:'')+'" id="'+(tap?'rmb':'rmb2')+'"><img class="mo" src="img/rc/mold.webp'+RV+'" alt="">'+(dPut?'<img class="bt" src="img/rc/d'+(dsel|0)+'.webp'+RV+'" alt="">':'<div class="mh">'+(tap?'👆 반죽을 골라요':'')+'</div>')+
+ spo.map((k,i)=>{const q=SPOT[i%SPOT.length],rt=((i*47)%40)-20;return'<span class="pc"'+(tap?' data-rm="'+k+'"':'')+' style="left:'+(q[0]*100)+'%;top:'+(q[1]*100)+'%;transform:translate(-50%,-50%) rotate('+rt+'deg)">'+I[k][1]+'</span>'}).join('')+'</div>'}
 function resH(){const x=res,r=x.r,best=x.saved;if(x.anim)return'';let h='<div class="rres'+(r.st>=4?' s'+r.st:'')+'">'+(r.st>=4?'<div class="wow">'+['','','','','오! 좋은데요? 👍','와!! 명작이에요 😍','🌟 전설의 히든 레시피!!'][r.st]+'</div>':'')+'<div class="st">'+(r.st===6?'🌟':SL[r.st])+'</div>';
  if(r.st>=5)h+='<div style="font-size:20px;font-weight:700">'+(r.e||'')+' '+(r.mp||r.hid)+'</div>';
  h+='<div class="pt">'+(r.st>=5?'✨ 명작 레시피!':'맛 점수 <b>'+x.pt+'</b>점'+(x.nb?' <span style="color:#e8455a;font-weight:700">🎉 최고 기록!</span>':' · 최고 '+(S().rcp.best|0)+'점'))+'</div><div style="font-size:14px;opacity:.75">'+gTxt(x.g)+'</div>'+(x.b!=null?'<div style="font-size:14px">'+DO[x.d|0][1]+' '+DO[x.d|0][0]+' · '+BKE[x.b]+' '+BK[x.b]+(r.st<5&&r.bk&&r.bk.want!=null&&!r.bk.ok?' <span style="opacity:.7">(이 맛엔 <b>'+BK[r.bk.want]+'</b>가 어울려요)</span>':r.bk&&r.bk.ok?' 👍':'')+'</div>':'')+'<div class="say">'+x.c+' '+say(r,x.g)+'</div></div>';
@@ -241,7 +256,7 @@ function pourBind(b,k,fm){const st=e=>{e.preventDefault();if(pourT)return;b.clas
 /* 🔥 굽기 타이밍 (12/3 사용자: 기다린다고 타지 않게 → 막대가 왔다갔다, 내가 원하는 때 '꺼내기!') · 5단계 모두 레시피로 고르는 굽기 · 연하게/알맞게/바삭하게 중 이 맛에 어울리는 굽기가 있어요 */
 const GZ=[[.2,0,'#fff8e6'],[.4,1,'#fff0b0'],[.6,2,'#ffd25a'],[.8,3,'#ffa94d'],[1,4,'#c8782e']];
 function gauge(cb){const B=$$('rcb');$$('rcx').style.display='none';el.querySelectorAll('#rct button').forEach(b=>b.disabled=true);let p0=0;
- B.innerHTML='<div class="rv"><div class="pan" id="gzp">🐟</div><div class="stm">♨️ ♨️ ♨️</div><div class="bub" id="gzt">🔥 막대가 왔다갔다! 원하는 굽기에서 꺼내요</div><div class="gz">'+GZ.map((z,i)=>'<span style="width:'+((z[0]-(i?GZ[i-1][0]:0))*100)+'%;background:'+z[2]+(i===4?';color:#fff':'')+'">'+BK[z[1]]+'</span>').join('')+'<i id="gzn" style="left:0%"></i></div><button class="big gzb" id="gzb">🍳 꺼내기!</button></div>';
+ B.innerHTML='<div class="rv"><div class="pan bdp" id="gzp">'+boardH(false,'sm')+'<div class="lid"></div></div><div class="stm">♨️ ♨️ ♨️</div><div class="bub" id="gzt">🔥 막대가 왔다갔다! 원하는 굽기에서 꺼내요</div><div class="gz">'+GZ.map((z,i)=>'<span style="width:'+((z[0]-(i?GZ[i-1][0]:0))*100)+'%;background:'+z[2]+(i===4?';color:#fff':'')+'">'+BK[z[1]]+'</span>').join('')+'<i id="gzn" style="left:0%"></i></div><button class="big gzb" id="gzb">🍳 꺼내기!</button></div>';
  const t0=performance.now(),DUR=1500;let done=false;const fin=()=>{if(done)return;done=true;cancelAnimationFrame(raf);const z=GZ.find(z=>p0<=z[0])||GZ[4],b=z[1];$$('gzt').textContent=BKE[b]+' '+BK[b]+'!';api.snd('buy');const P=$$('gzp');if(P)P.style.animation='none';setTimeout(()=>cb(b),650)};
  let raf=0;const loop=now=>{const f=((now-t0)/DUR)%2;p0=f<1?f:2-f;const n=$$('gzn');if(n)n.style.left=(p0*100)+'%';const P=$$('gzp');if(P)P.style.filter='brightness('+(1.25-p0*.75)+') saturate('+(0.6+p0)+')';raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
  $$('gzb').onclick=e=>{e.stopPropagation();fin()}}
@@ -259,8 +274,10 @@ function reveal(skipBake){const B=$$('rcb'),x=res,r=x.r,tok=++rvTok,fin=r.st===6
  at(t+100,()=>{const P=$$('rvp');if(!P)return;if(r.st>=5){P.innerHTML='✨ <b>명작!</b>';return}const t0=performance.now(),go=now=>{if(tok!==rvTok)return;const k=Math.min(1,(now-t0)/700);P.innerHTML='맛 점수 <b>'+Math.round(x.pt*k)+'</b>점'+(k>=1&&x.nb?' 🎉':'');if(k<1)requestAnimationFrame(go)};requestAnimationFrame(go)});
  at(t+1300,done)}
 function bind(){const s=S(),r=s.rcp,B=$$('rcb'),fm=firstMode||!r.fr,max=fm?3:4;
- B.querySelectorAll('.rg button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k in sel)delete sel[k];else if(Object.keys(sel).length<max)sel[k]=0;api.snd('tap');draw()});
- B.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{dsel=+b.dataset.dg;api.snd('tap');draw()});
+ B.querySelectorAll('.rg2 button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(!dPut){api.toast('🍞 먼저 반죽을 골라 틀에 부어요');api.snd('no');return}if(!(k in sel)&&Object.keys(sel).length>=max){api.toast('속재료는 '+max+'가지까지 넣을 수 있어요');api.snd('no');return}if((sel[k]|0)>=GMAX){api.toast(I[k][0]+'은(는) '+GMAX+'g까지 넣을 수 있어요');api.snd('no');return}sel[k]=(sel[k]|0)+SP;spo.push(k);api.snd('tap');draw();const m=$$('rmb');const p=m&&m.querySelectorAll('.pc');if(p&&p.length)p[p.length-1].classList.add('drop')});
+ B.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const k=+b.dataset.rm;sel[k]=(sel[k]|0)-SP;if(sel[k]<=0)delete sel[k];const ix=spo.lastIndexOf(k);if(ix>=0)spo.splice(ix,1);api.snd('ui');draw()});
+ {const c=$$('rclr');if(c)c.onclick=()=>{sel={};spo=[];api.snd('ui');draw()}}
+ B.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{const was=dPut;dsel=+b.dataset.dg;dPut=true;api.snd(was?'tap':'buy');draw();if(!was){const m=$$('rmb'),t=m&&m.querySelector('.bt');if(t)t.classList.add('pour')}});
  B.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{sel[+b.dataset.rs]=0;api.snd('tap');draw()});
  B.querySelectorAll('[data-pour]').forEach(b=>pourBind(b,+b.dataset.pour,fm));
  const go=$$('rgo');if(go)go.onclick=()=>{const g={};for(const k of Object.keys(sel))if(sel[k]>0)g[k]=Math.round(sel[k]);if(!keys(g).length)return;if(!fm){if(r.tk<=0)return;r.tk--}
@@ -276,7 +293,7 @@ function bind(){const s=S(),r=s.rcp,B=$$('rcb'),fm=firstMode||!r.fr,max=fm?3:4;
   res.saved=n;api.store();api.snd('coins');draw()};
  const tb=$$('rtst');if(tb)tb.onclick=()=>{r.tst=1;r.tk=TK_MAX;api.store();api.toast('🧪 테스트: 연구소·반죽을 바로 열었어요');draw()};
  const ag=$$('ragn');if(ag)ag.onclick=()=>{res=null;draw()};
- const ra=$$('rag');if(ra)ra.onclick=()=>{if(firstMode){firstMode=false;el.style.display='none';const c=firstCb;firstCb=null;api.toast('🏪 '+(byId(r,r.sig)||{n:''}).n+' · 도와주기에서 손님이 주문해요!');c&&c();return}res=null;sel={};draw()};
+ const ra=$$('rag');if(ra)ra.onclick=()=>{if(firstMode){firstMode=false;el.style.display='none';const c=firstCb;firstCb=null;api.toast('🏪 '+(byId(r,r.sig)||{n:''}).n+' · 도와주기에서 손님이 주문해요!');c&&c();return}res=null;sel={};dPut=false;spo=[];draw()};
  const rl=$$('rli');if(rl)rl.onclick=()=>{tab='list';res=null;draw()};
  B.querySelectorAll('[data-sig]').forEach(b=>b.onclick=()=>{setSig(s,+b.dataset.sig);api.store();api.snd('win');api.toast('👑 대표 메뉴를 바꿨어요');draw()});
  B.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const id=+b.dataset.sl,f=b.dataset.f;if(r.sl[f]===id)delete r.sl[f];else r.sl[f]=id;api.store();api.snd('tap');draw()});
