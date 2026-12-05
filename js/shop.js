@@ -25,20 +25,20 @@ const SKY=[{n:'맑은 낮',e:'☀️',p:0,g:0},{n:'노을',e:'🌇',p:3000,g:0},
 const TOP=[{n:'없음',e:'➖',p:0,g:0},{n:'잉어 깃발 줄',e:'🎏',p:2000,g:0},{n:'풍선 아치',e:'🎈',p:6500,g:1},{n:'대형 붕어 조형물',e:'🐟',p:24000,g:2},{n:'LED 전광판',e:'🪧',p:60000,g:3},{n:'황금 왕관 장식',e:'👑',p:200000,g:4},{n:'불꽃놀이',e:'🎆',p:450000,g:5}];
 const MSH=[{n:'붕어 틀',e:'🐟',p:0,g:0},{n:'동그라미 틀',e:'⚪',p:800,g:0},{n:'네모 틀',e:'🟧',p:1500,g:0},{n:'세모 틀',e:'🔺',p:2600,g:1},{n:'하트 틀',e:'💗',p:6000,g:1},{n:'별 틀',e:'⭐',p:14000,g:2},{n:'곰돌이 틀',e:'🐻',p:38000,g:3},{n:'구름 틀',e:'☁️',p:90000,g:4},{n:'왕관 틀',e:'👑',p:240000,g:5}];
 /* 🏠 외관 스킨: 붕어빵 거리에서 보이는 가게 겉모습 (그림은 street.js) */
-const MS2=1796050800000,MS3=1798729200000; /* 2026-12-01 · 2027-01-01 00:00 한국 시간 */
+const MS2=1796050800000,MS3=1798729200000; /* 12/5 사용자: 12월·1월 세트 값은 효과가 아니라 '10~30대 여성 인기' 순서로 → 100·150·200·250·300 (북극곰·코코아 머그 300 … 나무집 계열 100) · 효과(a·h)는 그대로 · 이미 산 것은 그대로 */ /* 2026-12-01 · 2027-01-01 00:00 한국 시간 */
 const SKIN=[{n:'기본 가게',e:'🏪',p:0,g:0},{n:'벽돌집',e:'🧱',p:60000,g:1,img:'img/sk/c1.webp'},{n:'통나무 오두막',e:'🪵',p:150000,g:2,img:'img/sk/c2.webp'},{n:'한옥',e:'🏯',p:350000,g:3,img:'img/sk/c3.webp'},{n:'카페 테라스',e:'☕',p:700000,g:4,img:'img/sk/c4.webp'},{n:'과자집',e:'🍭',p:1300000,g:5,img:'img/sk/c5.webp'},{n:'성',e:'🏰',p:2500000,g:6,img:'img/sk/c6.webp'},
  /* 🏅 메달 스킨: 메달로만 사요 (그림 img/sk, 싼 것 → 비싼 것) */
  {n:'분홍 비늘 집',e:'🏅',p:0,g:0,m:30,img:'img/sk/m1.webp',a:2,h:0},{n:'숲속 트리하우스',e:'🏅',p:0,g:0,m:30,img:'img/sk/m2.webp',a:0,h:3},{n:'붕어 기차',e:'🏅',p:0,g:0,m:30,img:'img/sk/m3.webp',a:0,h:3},{n:'눈 오는 오두막',e:'🏅',p:0,g:0,m:30,img:'img/sk/m4.webp',a:2,h:0},{n:'진저브레드 하우스',e:'🏅',p:0,g:0,m:30,img:'img/sk/m5.webp',a:0,h:3},{n:'붕어 목조 주막',e:'🏅',p:0,g:0,m:50,img:'img/sk/m6.webp',a:0,h:4},{n:'벚꽃 한옥',e:'🏅',p:0,g:0,m:50,img:'img/sk/m7.webp',a:3,h:0},{n:'붕어 버섯 집',e:'🏅',p:0,g:0,m:50,img:'img/sk/m8.webp',a:0,h:4},{n:'우주 돔 가게',e:'🏅',p:0,g:0,m:50,img:'img/sk/m9.webp',a:3,h:0},{n:'붕어 지붕 집',e:'🏅',p:0,g:0,m:80,img:'img/sk/m10.webp',a:0,h:6},{n:'하얀 붕어 집',e:'🏅',p:0,g:0,m:80,img:'img/sk/m11.webp',a:4,h:0},{n:'눈 덮인 붕어 오두막',e:'🏅',p:0,g:0,m:80,img:'img/sk/m12.webp',a:4,h:0},{n:'붕어 등대',e:'🏅',p:0,g:0,m:80,img:'img/sk/m13.webp',a:0,h:6},{n:'붕어 잠수함',e:'🏅',p:0,g:0,m:120,img:'img/sk/m14.webp',a:0,h:8},{n:'벚꽃 붕어 가게',e:'🏅',p:0,g:0,m:120,img:'img/sk/m15.webp',a:5,h:0},{n:'왕관 붕어 집',e:'🏅',p:0,g:0,m:120,img:'img/sk/m16.webp',a:0,h:8},{n:'분홍 고양이 집',e:'🏅',p:0,g:0,m:120,img:'img/sk/m17.webp',a:5,h:0},{n:'황금 붕어 궁전',e:'🏅',p:0,g:0,m:150,img:'img/sk/m18.webp',a:6,h:5},{n:'고양이 얼굴 집',e:'🏅',p:0,g:0,m:150,img:'img/sk/m19.webp',a:6,h:5},{n:'꼬리 붕어빵 집',e:'🏅',p:0,g:0,m:150,img:'img/sk/m20.webp',a:6,h:5},
  /* 🏅 2차 (12월 1일 0시 공개 · from = 그 시각 ms, 그 전엔 미리보기만) */
- {n:'분홍 지붕 작은 집',e:'🏅',p:0,g:0,m:30,img:'img/sk/m21.webp',a:2,h:0,from:MS2},{n:'빨간 기와 가게',e:'🏅',p:0,g:0,m:30,img:'img/sk/m22.webp',a:0,h:3,from:MS2},
- {n:'아이싱 쿠키 집',e:'🏅',p:0,g:0,m:50,img:'img/sk/m23.webp',a:3,h:0,from:MS2},{n:'비늘 지붕 통나무집',e:'🏅',p:0,g:0,m:50,img:'img/sk/m24.webp',a:0,h:4,from:MS2},
- {n:'아치 지붕 카라반',e:'🏅',p:0,g:0,m:80,img:'img/sk/m25.webp',a:4,h:0,from:MS2},{n:'분홍 마차 가게',e:'🏅',p:0,g:0,m:80,img:'img/sk/m26.webp',a:0,h:6,from:MS2},
- {n:'이층 붕어 간판 집',e:'🏅',p:0,g:0,m:120,img:'img/sk/m27.webp',a:0,h:8,from:MS2},{n:'눈 내린 크리스마스 집',e:'🏅',p:0,g:0,m:150,img:'img/sk/m28.webp',a:6,h:5,from:MS2},
+ {n:'분홍 지붕 작은 집',e:'🏅',p:0,g:0,m:200,img:'img/sk/m21.webp',a:2,h:0,from:MS2},{n:'빨간 기와 가게',e:'🏅',p:0,g:0,m:100,img:'img/sk/m22.webp',a:0,h:3,from:MS2},
+ {n:'아이싱 쿠키 집',e:'🏅',p:0,g:0,m:250,img:'img/sk/m23.webp',a:3,h:0,from:MS2},{n:'비늘 지붕 통나무집',e:'🏅',p:0,g:0,m:100,img:'img/sk/m24.webp',a:0,h:4,from:MS2},
+ {n:'아치 지붕 카라반',e:'🏅',p:0,g:0,m:150,img:'img/sk/m25.webp',a:4,h:0,from:MS2},{n:'분홍 마차 가게',e:'🏅',p:0,g:0,m:200,img:'img/sk/m26.webp',a:0,h:6,from:MS2},
+ {n:'이층 붕어 간판 집',e:'🏅',p:0,g:0,m:100,img:'img/sk/m27.webp',a:0,h:8,from:MS2},{n:'눈 내린 크리스마스 집',e:'🏅',p:0,g:0,m:150,img:'img/sk/m28.webp',a:6,h:5,from:MS2},
  /* 🏅 3차 (1월) */
- {n:'귤 가게',e:'🏅',p:0,g:0,m:30,img:'img/sk/m31.webp',a:2,h:0,from:MS3},{n:'북극곰 가게',e:'🏅',p:0,g:0,m:30,img:'img/sk/m32.webp',a:0,h:3,from:MS3},
- {n:'코코아 머그 가게',e:'🏅',p:0,g:0,m:50,img:'img/sk/m34.webp',a:3,h:0,from:MS3},{n:'이글루 가게',e:'🏅',p:0,g:0,m:50,img:'img/sk/m30.webp',a:0,h:4,from:MS3},
- {n:'복주머니 가게',e:'🏅',p:0,g:0,m:80,img:'img/sk/m36.webp',a:4,h:0,from:MS3},{n:'군고구마 가게',e:'🏅',p:0,g:0,m:80,img:'img/sk/m35.webp',a:0,h:6,from:MS3},
- {n:'얼음 성',e:'🏅',p:0,g:0,m:120,img:'img/sk/m33.webp',a:0,h:8,from:MS3},{n:'설날 한옥 떡집',e:'🏅',p:0,g:0,m:150,img:'img/sk/m29.webp',a:6,h:5,from:MS3},
+ {n:'귤 가게',e:'🏅',p:0,g:0,m:250,img:'img/sk/m31.webp',a:2,h:0,from:MS3},{n:'북극곰 가게',e:'🏅',p:0,g:0,m:300,img:'img/sk/m32.webp',a:0,h:3,from:MS3},
+ {n:'코코아 머그 가게',e:'🏅',p:0,g:0,m:300,img:'img/sk/m34.webp',a:3,h:0,from:MS3},{n:'이글루 가게',e:'🏅',p:0,g:0,m:200,img:'img/sk/m30.webp',a:0,h:4,from:MS3},
+ {n:'복주머니 가게',e:'🏅',p:0,g:0,m:150,img:'img/sk/m36.webp',a:4,h:0,from:MS3},{n:'군고구마 가게',e:'🏅',p:0,g:0,m:100,img:'img/sk/m35.webp',a:0,h:6,from:MS3},
+ {n:'얼음 성',e:'🏅',p:0,g:0,m:250,img:'img/sk/m33.webp',a:0,h:8,from:MS3},{n:'설날 한옥 떡집',e:'🏅',p:0,g:0,m:150,img:'img/sk/m29.webp',a:6,h:5,from:MS3},
  /* ⭐ 11/19 별 300개 */{n:'별 왕관 가게',e:'👑',p:0,g:0,st:300,img:'img/sk/s1.webp'}];
 const SLOTS=[{k:'skin',n:'외관',L:SKIN},{k:'sign',n:'간판',L:SIGN},{k:'shape',n:'틀 모양',L:MSH},{k:'top',n:'지붕 장식',L:TOP},{k:'awn',n:'차양',L:AWN},{k:'wall',n:'벽',L:WALL},{k:'floor',n:'바닥',L:FLOOR},{k:'sL',n:'왼쪽 장식',L:SIDE},{k:'sR',n:'오른쪽 장식',L:SIDE},{k:'mas',n:'마스코트',L:MAS},{k:'lit',n:'조명',L:LIT},{k:'sky',n:'하늘',L:SKY}];
 const GR=[{n:'노점',e:'🛒',at:0},{n:'골목 가게',e:'🏠',at:60},{n:'동네 맛집',e:'🍴',at:250},{n:'줄 서는 가게',e:'🚶',at:700},{n:'소문난 명가',e:'🏮',at:1500},{n:'전국구 맛집',e:'🌏',at:3000},{n:'전설의 가게',e:'👑',at:6000}];
@@ -937,9 +937,9 @@ function renderShop(top){[0,1].forEach(i=>$('sp'+i).className=i===spTab?'on':'')
  else{h+='<div class="tip" style="text-align:center;font-size:14px;margin:2px 0 8px">🏅 메달은 🔥 챌린지·꾸미기 순위로 모여요 · 누르면 내 가게에 입혀 봐요</div>';
   MG.forEach((g,ti)=>{const sl=SLOTS.find(x=>x.k===g.sl[0]);if(!sl)return;const its=sl.L.map((it,id)=>[it,id]).filter(([it])=>it.m);if(!its.length)return;
    h+='<p class="ht" style="margin:10px 0 4px"><b>'+g.n+'</b></p><div class="gr3">';
-   its.forEach(([it,id])=>{const own=save.own[sl.k].includes(id),eqd=eqG(sl.k)===id,pic=it.img?'<img src="'+(it.img.indexOf('/')>=0?it.img:'img/bg_'+it.img+'.webp')+'" alt="" style="height:'+(sl.k==='skin'?52:38)+'px;display:block;margin:0 auto">':slotPic(sl.k,id)||it.e;
+   its.forEach(([it,id])=>{const own=save.own[sl.k].includes(id),eqd=eqG(sl.k)===id,lk=own?null:lockOf(it),pic=it.img?'<img src="'+(it.img.indexOf('/')>=0?it.img:'img/bg_'+it.img+'.webp')+'" alt="" style="height:'+(sl.k==='skin'?52:38)+'px;display:block;margin:0 auto">':slotPic(sl.k,id)||it.e;
     const go=act(()=>{snd('tap');openMedal('sp',ti,sl.k,id)});
-    h+='<div class="uc'+(eqd?' hot':'')+'" data-sa="'+go+'" style="cursor:pointer"><div class="av" style="min-height:52px;display:flex;align-items:center;justify-content:center">'+pic+'</div><div class="nm">'+it.n+'</div><button class="ub'+(eqd?' done':own||md>=it.m?'':' no')+'" data-sa="'+go+'">'+(eqd?'✅ 사용 중':own?'👕 입히기':'🏅 '+it.m)+'</button></div>'});
+    h+='<div class="uc'+(eqd?' hot':'')+(lk?' lk':'')+'" data-sa="'+go+'" style="cursor:pointer"><div class="av" style="min-height:52px;display:flex;align-items:center;justify-content:center">'+pic+'</div><div class="nm">'+it.n+'</div><button class="ub'+(eqd?' done':lk?' no':own||md>=it.m?'':' no')+'" data-sa="'+go+'">'+(eqd?'✅ 사용 중':own?'👕 입히기':lk?lk:'🏅 '+it.m)+'</button></div>'});
    h+='</div>'})}
  h+='<button class="more" data-sa="'+act(()=>{snd('tap');openDeco('home')})+'" style="display:block;margin:14px auto 4px;font-size:15px">🪙 코인으로 사는 가구는 🎨 꾸미기에서 ›</button>';
  L.innerHTML=h;L.querySelectorAll('[data-sa]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const f=acts[+e.dataset.sa];if(f)f()});L.scrollTop=sy}
