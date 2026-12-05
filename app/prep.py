@@ -126,3 +126,44 @@ if os.path.exists(gs):
     print('google-services.json 넣음 (앱 구글 로그인 켜짐)')
 else:
     print('⚠️ google-services.json 없음 → 앱 구글 로그인은 아직 안 돼요')
+
+# 🔤 12/5 VOC '플립에서 글씨가 겹쳐요' → 폰 설정 글자 크기를 키워도 앱 글씨는 100% 그대로
+#    (게임 창은 크기가 정해진 틀이라, 글씨만 커지면 버튼 밖으로 넘쳐요)
+ma = None
+for root, _, files in os.walk(os.path.join(AND, 'app/src/main/java')):
+    if 'MainActivity.java' in files:
+        ma = os.path.join(root, 'MainActivity.java')
+assert ma, 'MainActivity.java를 못 찾았어요'
+m = re.search(r'^package\s+([\w.]+);', open(ma, encoding='utf-8').read(), re.M)
+assert m, 'MainActivity 패키지 줄을 못 찾았어요'
+open(ma, 'w', encoding='utf-8').write('''package %s;
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        fixTextZoom();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        fixTextZoom();
+    }
+
+    /* 폰 글자 크기 설정과 상관없이 글씨 100%% */
+    private void fixTextZoom() {
+        try {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().getSettings().setTextZoom(100);
+            }
+        } catch (Exception e) {
+            // 실패해도 앱은 그대로 켜져요
+        }
+    }
+}
+''' % m.group(1))
+print('글자 크기 100% 고정:', ma)

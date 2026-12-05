@@ -1,6 +1,6 @@
 {
   "name": "bungeoppang-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "붕어빵 가게 안드로이드 앱 포장 (사이트를 그대로 불러와요)",
   "dependencies": {
