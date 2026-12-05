@@ -255,7 +255,11 @@ function paint(cv,flow){const x=cv.getContext('2d');x.clearRect(0,0,RCW,RCH);if(
    /* 짤주머니 */x.translate(hx,tipY);x.rotate(Math.sin(t*3)*.06);x.fillStyle='#fff6e6';x.strokeStyle='#8a6a4a';x.lineWidth=4;x.beginPath();x.moveTo(-9,0);x.lineTo(9,0);x.lineTo(46,-120);x.quadraticCurveTo(0,-150,-46,-120);x.closePath();x.fill();x.stroke();x.fillStyle=F[1];x.globalAlpha=.55;x.beginPath();x.moveTo(-6,-6);x.lineTo(6,-6);x.lineTo(30,-80);x.lineTo(-30,-80);x.closePath();x.fill();x.globalAlpha=1;x.fillStyle='#d8d8de';x.strokeStyle='#6a6a72';x.beginPath();x.moveTo(-9,0);x.lineTo(9,0);x.lineTo(5,14);x.lineTo(-5,14);x.closePath();x.fill();x.stroke()}
   else{for(let i=0;i<7;i++){const ph=(t*1.6+i/7)%1,fx=hx+(rcRnd(i)-.5)*60,fy=hy-120+ph*120;x.globalAlpha=1-ph*.6;if(F[0]==='c')piece(x,head.k,[fx,fy,rcRnd(i+3)],F);else{x.fillStyle=F[1];x.beginPath();x.arc(fx,fy,3,0,7);x.fill()}}
    x.globalAlpha=1;x.translate(hx,hy-140);x.fillStyle='#d9b07a';x.strokeStyle='#7a5232';x.lineWidth=4;x.beginPath();x.ellipse(0,0,42,18,-.25,0,7);x.fill();x.stroke();x.fillStyle=F[1];x.beginPath();x.ellipse(0,-3,32,10,-.25,0,7);x.fill()}
-  x.restore()}}
+  x.restore();
+  /* 지금 짜는 양: 짤주머니 옆에 크게 (12/5 사용자 '채울 때 그램 수가 안 보여') */
+  {const g=Math.floor(sel[head.k]||0),txt=I[head.k][0]+' '+g+'g',full=g>=GMAX;x.save();x.font='bold 40px Jua,"Noto Sans KR",sans-serif';const tw=x.measureText(txt).width+44,bx=Math.max(8,Math.min(RCW-tw-8,head.x+60)),by=Math.max(8,head.y-150);
+   x.fillStyle='rgba(40,24,14,.82)';x.beginPath();x.roundRect(bx,by,tw,58,29);x.fill();x.fillStyle=full?'#ff9a7a':'#ffe08a';x.textBaseline='middle';x.fillText(txt,bx+22,by+30);
+   x.fillStyle='rgba(255,255,255,.25)';x.fillRect(bx+22,by+50,tw-44,5);x.fillStyle=full?'#ff7a5a':'#ffd23a';x.fillRect(bx+22,by+50,(tw-44)*Math.min(1,g/GMAX),5);x.restore()}}}
 function boardH(tap,cls){return'<div class="mbd'+(cls?' '+cls:'')+'"><img class="mo" src="img/rc/mold.webp?v=1" alt=""><canvas class="rcc" id="'+(tap?'rmb':'rmb2')+'" width="'+RCW+'" height="'+RCH+'"></canvas>'+(dPut?'':'<div class="mh">'+(tap?'👆 반죽을 골라요':'')+'</div>')+'</div>'}
 const SP=10;
 function resH(){const x=res,r=x.r,best=x.saved;if(x.anim)return'';let h='<div class="rres'+(r.st>=4?' s'+r.st:'')+'">'+(r.st>=4?'<div class="wow">'+['','','','','오! 좋은데요? 👍','와!! 명작이에요 😍','🌟 전설의 히든 레시피!!'][r.st]+'</div>':'')+'<div class="st">'+(r.st===6?'🌟':SL[r.st])+'</div>';
