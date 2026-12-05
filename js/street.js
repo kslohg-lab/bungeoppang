@@ -84,7 +84,13 @@ const IMC={};function skImg(src){let im=IMC[src];if(!im){im=new Image();im.src=s
 function imgBld(Q,ori,d,t,st){const big=RM(d)>4,S=size(RM(d)),Wd=big?S.w:1.9,D=big?S.d:1.6,im=skImg(st.img);if(!im)return cart(Q,ori,d,t,SK[0]);
  /* 11/18 '삐뚤삐뚤' VOC: 그림마다 투명 여백이 달라서 → 그림의 실제 모양(trim)만 잘라, 칸 가운데 같은 기준선(바닥 마름모 아래 꼭짓점)에 맞춰 놓아요. 크기는 가게 크기만큼만 살짝 */
  const tr=trim(im),c=Q(Wd/2,1.45),sf=[.8,.86,.92,.98,1.04,1.1,1.16,1.2][Math.max(0,Math.min(7,RM(d)-4))],w=T*2.95*sf,h=w*tr.h/tr.w,yb=c.y+w*.26;
- cx.save();cx.translate(c.x,0);if(ori==='R')cx.scale(-1,1);cx.drawImage(im,tr.x,tr.y,tr.w,tr.h,-w/2,yb-h,w,h);cx.restore();return{Wd,D,h:h*.8}}
+ cx.save();cx.translate(c.x,0);if(ori==='R')cx.scale(-1,1);cx.drawImage(im,tr.x,tr.y,tr.w,tr.h,-w/2,yb-h,w,h);cx.restore();signName(im,tr,c.x,yb,w,h,ori,d);return{Wd,D,h:h*.8}}
+/* 🪧 12/5 간판에 가게 이름: 빈 간판이 있는 외관 그림만 [가운데 x·y, 간판 길이(그림 가로 비율), 높이(세로 비율), 기울기] · 간판이 작게 보이면(멀리서) 안 써요 */
+const SIGNP={'img/sk/d0.webp':[.77,.13,.4,.1,.42],'img/sk/c1.webp':[.304,.423,.17,.06,.38],'img/sk/c2.webp':[.29,.459,.17,.06,.4],'img/sk/c3.webp':[.254,.497,.14,.05,.38],'img/sk/c4.webp':[.265,.434,.17,.06,.42],'img/sk/c5.webp':[.262,.522,.2,.07,.4],'img/sk/c6.webp':[.609,.575,.17,.05,-.36]};
+function signName(im,tr,X,yb,w,h,ori,d){const key=Object.keys(SIGNP).find(k=>im.src.indexOf(k)>=0),q=key&&SIGNP[key],nm=d&&d.n;if(!q||!nm)return;const iw=im.naturalWidth,ih=im.naturalHeight,fl=ori==='R'?-1:1;
+ const px=X+fl*(-w/2+((q[0]*iw-tr.x)/tr.w)*w),py=yb-h+((q[1]*ih-tr.y)/tr.h)*h,sw=q[2]*iw/tr.w*w,sh=q[3]*ih/tr.h*h;if(sw<26)return;
+ cx.save();cx.translate(px,py);cx.rotate(q[4]*fl);cx.font='bold 10px "Jua","Noto Sans KR",sans-serif';const mw=cx.measureText(nm).width||1,fs=Math.max(6,Math.min(sh*.82,10*sw*.86/mw));
+ cx.font='bold '+fs+'px "Jua","Noto Sans KR",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#5a3a22';cx.fillText(nm,0,fs*.06);cx.restore()}
 /* 그림의 보이는 부분(알파) 범위 — 한 번만 재서 기억 */
 const TRIM=new Map();function trim(im){let r=TRIM.get(im.src);if(r)return r;const w=im.naturalWidth,h=im.naturalHeight;r={x:0,y:0,w,h};
  try{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
