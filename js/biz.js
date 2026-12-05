@@ -59,8 +59,12 @@ const STCAP={5:8,6:12,7:16,8:22,9:30,10:40,11:50},CHCAP={5:.15,6:.18,7:.21,8:.25
 const F2ROOM=[{n:5,p:10000000},{n:6,p:15000000},{n:7,p:25000000},{n:8,p:40000000},{n:9,p:60000000},{n:10,p:90000000},{n:11,p:130000000}],
  F2CH={5:.02,6:.03,7:.04,8:.05,9:.06,10:.08,11:.10},F2MUL={5:.05,6:.07,7:.09,8:.11,9:.13,10:.16,11:.20};
 const f2Of=save=>{const v=save.f2|0;return v>=5&&v<=11?v:0},f2Next=save=>{const v=f2Of(save);return(save.room|0)>=11?F2ROOM.find(q=>q.n===(v?v+1:5))||null:null};
+/* 🏢🏢 12/5 사용자 '3층 확장 · 가격은 더 비싸게': 2층 11×11이면 3층. 가격 2층의 2배 · 매력/손님 보너스는 2층의 절반 */
+const F3ROOM=F2ROOM.map(q=>({n:q.n,p:q.p*2})),F3CH={5:.01,6:.015,7:.02,8:.025,9:.03,10:.04,11:.05},F3MUL={5:.03,6:.035,7:.045,8:.055,9:.065,10:.08,11:.10};
+const f3Of=save=>{const v=save.f3|0;return f2Of(save)>=11&&v>=5&&v<=11?v:0},f3Next=save=>{const v=f3Of(save);return f2Of(save)>=11?F3ROOM.find(q=>q.n===(v?v+1:5))||null:null};
+function buyF3(save){const q=f3Next(save);if(!q||save.coins<q.p)return false;save.coins-=q.p;save.f3=q.n;if(!Array.isArray(save.fur3))save.fur3=[];return true}
 function buyF2(save){const q=f2Next(save);if(!q||save.coins<q.p)return false;save.coins-=q.p;save.f2=q.n;if(!Array.isArray(save.fur2))save.fur2=[];return true}
-const rmOf=save=>Math.min(11,Math.max(5,save.room|0)),XCAP=save=>rmOf(save)>=11&&f2Of(save)>=11?30:0,capOf=(save,k)=>(k==='bake2'||k==='serve2'?(f2Of(save)?STCAP[f2Of(save)]:0):STCAP[rmOf(save)])+XCAP(save),charmCap=save=>CHCAP[rmOf(save)]+(F2CH[f2Of(save)]||0);
+const rmOf=save=>Math.min(11,Math.max(5,save.room|0)),XCAP=save=>rmOf(save)>=11&&f2Of(save)>=11?30:0,capOf=(save,k)=>(k==='bake2'||k==='serve2'?(f2Of(save)?STCAP[f2Of(save)]:0):STCAP[rmOf(save)])+XCAP(save),charmCap=save=>CHCAP[rmOf(save)]+(F2CH[f2Of(save)]||0)+(F3CH[f3Of(save)]||0);
 /* 예전(5.7.2까지) 알바 값 → 차액 돌려주기(ec2) */
 const OLD_SCOST=[2000,6000,15000,36000,80000,170000,350000,700000,700000,1100000,1500000,2000000,2600000,3300000,4200000,5200000,6500000,8000000,10000000,12500000];
 while(OLD_SCOST.length<50){const c=OLD_SCOST[OLD_SCOST.length-1]*1.1,m=c>=1e8?1e6:1e5;OLD_SCOST.push(Math.round(c/m)*m)}
@@ -108,7 +112,7 @@ const owned=save=>Array.isArray(save.bought)&&save.bought.includes(save.room|0);
 const rentOf=save=>owned(save)?0:place(save).rent;
 function rates(save,ctx){ctx=ctx||{};const s=useSt(save),lv=ctx.lv||1,debt=save.debt>0?.5:1;
  const loc=R.loc[(save.up&&save.up.loc)|0]||R.loc[0];
- const co=cafeOn(save),pb=prB(save),pd=prD(save),em=evMul(save,ctx.ms||Date.now(),ctx.noEv),zm=ctx.noZ?{a:1,p:1,pk:0}:zMul(save,ctx.ms||Date.now()),arrive=zm.a*5*(1+.05*(lv-1))*(1+.15*(s.promo|0))*loc.sp*place(save).mul*(1+(F2MUL[f2Of(save)]||0))*(1+(ctx.charm||0))*(co?1.1:1)*pb.a*(ctx.noRt?1:rtMul(save))*em.a;
+ const co=cafeOn(save),pb=prB(save),pd=prD(save),em=evMul(save,ctx.ms||Date.now(),ctx.noEv),zm=ctx.noZ?{a:1,p:1,pk:0}:zMul(save,ctx.ms||Date.now()),arrive=zm.a*5*(1+.05*(lv-1))*(1+.15*(s.promo|0))*loc.sp*place(save).mul*(1+(F2MUL[f2Of(save)]||0)+(F3MUL[f3Of(save)]||0))*(1+(ctx.charm||0))*(co?1.1:1)*pb.a*(ctx.noRt?1:rtMul(save))*em.a;
  const bake=4+2.5*((s.bake|0)+(s.bake2|0))*debt,serve=4+2.5*((s.serve|0)+(s.serve2|0))*debt;
  const cust=Math.min(arrive,bake,serve);
  const nu=Math.max(1,Math.min(save.nfUse||1,save.nf||1));let p=0,c=0;for(let f=0;f<nu;f++){p+=B.price(save,f);c+=R.menu[f].c}p/=nu;c/=nu;
@@ -191,5 +195,5 @@ function settle(save,ms,ctx){if(!(save.lt>0)){save.lt=ms;return null}
  const L=ledger(save,ms);L.cust+=g.cust;L.drk=(L.drk||0)+g.drk;L.rev+=g.rev;L.mat+=g.mat;L.tax+=g.tax;L.rent+=g.rent;L.wage+=g.wage;L.zr=(L.zr||0)+g.zr;L.h+=dt;g.whole=whole;g.custWhole=wc;return g}
 function hire(save,k){const c=hireCost(save,k);if(c==null||!canHire(save,k)||lvOf(save,k)>=capOf(save,k)||save.coins<c)return false;save.coins-=c;st(save)[k]=lvOf(save,k)+1;if(save.su)delete save.su[k];return true}
 function buyPlace(save){const p=place(save);if(!p.buy||owned(save)||save.coins<p.buy)return false;save.coins-=p.buy;if(!Array.isArray(save.bought))save.bought=[];save.bought.push(save.room|0);return true}
-return{XCAP,ZONES,ZK,zoneOf,zHelp,zKey,dayInc,zPeak,zMul,zMoveCost,zMove,rt,rtMul,rtAdd,rtHelp,rtDaily,EVS,evNew,evMul,evCost,evChoose,evHelp,evCheck,GRP_NEED,PRICE,prB,prD,setPrice,ING,ING_MUL,ingLv,ingCost,buyIng,dPrice,SET_COST,buySet,DRINKS,DK,MACHINE,BEAN,cafe,cafeOn,myDrinks,beanMul,beanCost,buyMachine,buyDrink,buyBean,canHire,CAP_H,TAX,STAFF,SMAX,SCOST,WAGE,STCAP,CHCAP,capOf,charmCap,ec2,F2ROOM,F2CH,F2MUL,f2Of,f2Next,buyF2,PLACE,st,lvOf,useOf,setUse,useSt,hireCost,wageOf,place,owned,rentOf,rates,settle,ledger,hire,buyPlace,dayKey,rcpMul,rcpTrend,RCP_P}})();
+return{XCAP,ZONES,ZK,zoneOf,zHelp,zKey,dayInc,zPeak,zMul,zMoveCost,zMove,rt,rtMul,rtAdd,rtHelp,rtDaily,EVS,evNew,evMul,evCost,evChoose,evHelp,evCheck,GRP_NEED,PRICE,prB,prD,setPrice,ING,ING_MUL,ingLv,ingCost,buyIng,dPrice,SET_COST,buySet,DRINKS,DK,MACHINE,BEAN,cafe,cafeOn,myDrinks,beanMul,beanCost,buyMachine,buyDrink,buyBean,canHire,CAP_H,TAX,STAFF,SMAX,SCOST,WAGE,STCAP,CHCAP,capOf,charmCap,ec2,F2ROOM,F2CH,F2MUL,f2Of,f2Next,buyF2,F3ROOM,F3CH,F3MUL,f3Of,f3Next,buyF3,PLACE,st,lvOf,useOf,setUse,useSt,hireCost,wageOf,place,owned,rentOf,rates,settle,ledger,hire,buyPlace,dayKey,rcpMul,rcpTrend,RCP_P}})();
 if(typeof module!=='undefined')module.exports=BIZ;

@@ -5,7 +5,12 @@ const SHARE=(()=>{
 const F='"Jua","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif',E='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const IM=k=>{const i=window.ART_IMG&&window.ART_IMG[k];return i&&i.complete&&i.naturalWidth?i:null};
 function rr(c,x,y,w,h,r,f){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill()}
-function tx(c,t,x,y,z,col,al='center',st=null,sw=0){c.font='bold '+z+'px '+F;c.textAlign=al;c.textBaseline='middle';if(st){c.lineWidth=sw||z/6;c.strokeStyle=st;c.lineJoin='round';c.strokeText(t,x,y)}c.fillStyle=col;c.fillText(t,x,y)}
+/* 12/5 퀄리티: 글 속 이모지는 그림 아이콘으로 (ICON.split) — 그림이 없으면 예전처럼 글자 */
+function tx(c,t,x,y,z,col,al='center',st=null,sw=0){c.font='bold '+z+'px '+F;c.textBaseline='middle';const P=window.ICON&&ICON.split(t);
+ if(!P){c.textAlign=al;if(st){c.lineWidth=sw||z/6;c.strokeStyle=st;c.lineJoin='round';c.strokeText(t,x,y)}c.fillStyle=col;c.fillText(t,x,y);return}
+ const isz=z*1.08,ws=P.map(q=>q.i?isz*q.i.naturalWidth/q.i.naturalHeight+z*.08:c.measureText(q.t).width),tw=ws.reduce((a,b)=>a+b,0);let cx=al==='center'?x-tw/2:al==='right'?x-tw:x;c.textAlign='left';
+ P.forEach((q,k)=>{if(q.i){const w=ws[k]-z*.08;c.drawImage(q.i,cx+z*.04,y-isz/2,w,isz)}else{if(st){c.lineWidth=sw||z/6;c.strokeStyle=st;c.lineJoin='round';c.strokeText(q.t,cx,y)}c.fillStyle=col;c.fillText(q.t,cx,y)}cx+=ws[k]})}
+setTimeout(()=>{try{['🔥','🏆','🙂','🏪','✨','❤️','🐟','💪'].forEach(e=>window.ICON&&ICON.img(e))}catch(e){}},1200);
 function em(c,e,x,y,z){c.font=z+'px '+E;c.textAlign='center';c.textBaseline='middle';c.fillText(e,x,y)}
 function base(c,W,H,top,bot){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bot);c.fillStyle=g;c.fillRect(0,0,W,H);
  c.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<18;i++){c.beginPath();c.arc((i*173)%W,(i*311)%H,10+(i*7)%22,0,7);c.fill()}}
@@ -20,7 +25,7 @@ function challenge(o){const W=1080,H=1350,cv=document.createElement('canvas');cv
  tx(c,o.stage+'단계',W/2,440,170,'#ff7a2a','center','#7a3410',14);
  tx(c,o.rank?'🏆 이번 주 '+o.rank:'이번 주 도전 중!',W/2,575,58,'#c0601a');
  tx(c,'누적 순수익 '+String(o.net).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'원',W/2,650,36,'#8a6a4a');
- rr(c,170,700,W-340,90,45,'#5a3a22');tx(c,'내 기록을 넘어 봐! 😎',W/2,745,46,'#fff6d0');
+ rr(c,170,700,W-340,90,45,'#5a3a22');tx(c,'내 기록을 넘어 봐! 💪',W/2,745,46,'#fff6d0');
  chars(c,['🐱','🐰','cook','🐶','🦊'],1190,340,W);
  foot(c,W,H,o.url);return cv}
 function shop(o){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');

@@ -11,6 +11,9 @@ const I=[['팥앙금','🫘',[7,3,0,6,2],'#8a3b3b'],['슈크림','🍮',[7,1,0,9
  ['꿀','🍯',[9,1,0,6,4],'#f0a020'],['옥수수','🌽',[4,3,2,5,2],'#f5c842'],['버터','🧈',[1,6,3,6,3],'#f3dc7a'],['크림치즈','🥛',[3,3,3,8,2],'#f4efe4'],
  ['소금','🧂',[0,0,10,0,0],'#cfd8dc'],['시나몬','🟤',[1,1,0,0,10],'#8b5a2b'],['흑임자','⚫',[2,9,1,2,4],'#333333'],['바나나','🍌',[6,2,0,8,4],'#f7d83c'],
  ['연유','🥫',[9,2,0,8,1],'#f6ead0'],['호두','🌰',[1,8,1,1,2],'#9a6a3a'],['마시멜로','☁️',[8,0,0,6,2],'#fbe7f0'],['카라멜','🍬',[9,3,1,5,4],'#c47a2c']];
+/* 🎨 12/3 그림: 재료·반죽 그림은 icons.js의 '이모지+ZWJ' 열쇠 (화면 글은 저절로 그림으로 바뀌어요) */
+const ZJ='\u200d';for(const x of I)x[1]+=ZJ;
+const NE=e=>e&&window.ICON&&!/\u200d$/.test(e)&&ICON.has(e+ZJ)?e+ZJ:e;
 const N=I.length,G=[5,10,15,20,25,30,35,40,45,50],GMAX=60;
 const AX=['단맛','고소함','짠맛','촉촉함','향'],AXA=['달콤한','고소한','짭짤한','촉촉한','향긋한'];
 const K=Object.fromEntries(I.map((x,i)=>[x[0],i]));
@@ -18,6 +21,7 @@ const K=Object.fromEntries(I.map((x,i)=>[x[0],i]));
    반죽은 맛을 살짝 옮기고(재료 맛의 절반만큼) 재료와 궁합이 있어요 · 굽기는 이 맛에 어울리는 정도가 있어요 */
 const DO=[['기본 반죽','🍞',[0,0,0,0,0],''],['찹쌀 반죽','🍡',[0,1,0,2,0],'쫀득한'],['쌀가루 반죽','🍙',[-1,1,0,-1,0],'바삭하고 담백한'],['초코 반죽','🟫',[1,0,0,0,2],'초코 향'],['녹차 반죽','🟩',[-1,0,0,0,2],'녹차 향']];
 /* 굽기 5단계 (12/3 사용자: 설익음·탔어요는 빼고 전부 '레시피로 고르는' 굽기) */
+for(const d of DO)d[1]+=ZJ;
 const BK=['촉촉하게','연하게','알맞게','바삭하게','바짝'],BKE=['🤍','🌕','🟡','🟠','🟤'];
 /* 재료마다 좋아하는 굽기(0 촉촉하게 ~ 4 바짝) → 넣은 그램만큼 섞고, 반죽이 살짝 끌어당겨요 (쌀가루는 바삭 쪽, 초코는 촉촉 쪽, 찹쌀은 알맞게 쪽) */
 const BP=[2,0,2,4,1,2,1,3,2,3,3,0,3,3,3,1,1,4,0,4];
@@ -68,9 +72,17 @@ function rate(g,o){const {P,T,ks}=profile(g);if(!ks.length)return{st:0,sc:0};con
   if(d<=20){hint=Object.assign({h:'near',d},dirH(t.g));continue}
   const m=subOf(t.g);if(m>=0&&!(hint&&hint.h==='near')){const v=I[m][2];hint={h:'miss',ax:v.indexOf(Math.max(...v))}}
   const tk=keys(t.g);if(!hint&&ks.length===tk.length+1&&tk.every(k=>g[k]&&Math.abs(g[k]-t.g[k])<=15))hint={h:'extra'}}
- let st=stars(sc);if(ruin)st=Math.min(st,2);return{st,sc,P,worst,hint,bk}}
+ let st=stars(sc);if(ruin)st=Math.min(st,2);return{st,sc,P,worst,hint,bk,d:dd}}
 const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<11172&&c%28?a:b)};
-function say(r){ if(r.hint&&r.hint.h==='dough')return'거의 명작인데… 반죽이 아쉬워요. '+DO[r.hint.want][3]+' 반죽이면 딱일 텐데!';if(r.hint&&r.hint.h==='bake')return'거의 명작인데… 굽기가 아쉬워요. '+BKE[r.hint.want]+' '+BK[r.hint.want]+' 구워 보세요!';
+/* 12/3 사용자 '가장 촉촉하게 구워도 촉촉했으면이 떠요' → 촉촉함은 속 재료 맛이라 굽기와 상관없어요. 말을 '속 재료'로 바꾸고, 넣을 재료·줄일 재료를 콕 집어 알려 줘요 */
+function tipOf(w,g,d){if(!w||!g||typeof w[0]!=='number')return'';const a=w[0],ks=keys(g),P0=profile(g).P[a],max=firstMode?3:4;
+ /* 실제로 해 보고 고르기: 재료 하나 더 넣기(15g) · 넣은 재료 ±10g 중 점수는 안 떨어지면서 이 맛이 가장 많이 맞춰지는 것 */
+ const base=rate(g,{d}).sc,dist=P=>P<RG[a][0]?RG[a][0]-P:P>RG[a][1]?P-RG[a][1]:0,D0=dist(P0);let best=null;
+ const tryG=(g2,txt)=>{const D=dist(profile(g2).P[a]);if(D>D0-.15)return;const sc=rate(g2,{d}).sc;if(sc<base)return;const v=(D0-D)*10+(sc-base)*.2;if(!best||v>best.v)best={v,txt}};
+ if(ks.length<max)for(const k of poolIdx())if(!g[k])tryG(Object.assign({},g,{[k]:15}),' → '+jo(I[k][0],'을','를')+' 조금 넣어 봐요');
+ for(const k of ks){tryG(Object.assign({},g,{[k]:Math.min(GMAX,g[k]+10)}),' → '+jo(I[k][0],'을','를')+' 더 넣어 봐요');if(g[k]>10)tryG(Object.assign({},g,{[k]:g[k]-10}),' → '+jo(I[k][0],'을','를')+' 조금 줄여 봐요')}
+ return best?best.txt:''}
+function say(r,g){ if(r.hint&&r.hint.h==='dough')return'거의 명작인데… 반죽이 아쉬워요. '+DO[r.hint.want][3]+' 반죽이면 딱일 텐데!';if(r.hint&&r.hint.h==='bake')return'거의 명작인데… 굽기가 아쉬워요. '+BKE[r.hint.want]+' '+BK[r.hint.want]+' 구워 보세요!';
  if(r.cap)return'오… 이거 뭔가 될 것 같아요! ✨ 연구소가 열리면 양을 더 맞춰 봐요';if(r.st===6)return'…!! 이건 전설의 맛이에요 🌟';if(r.st===5)return'이건 명작이에요!! 😍';const h=r.hint;
  if(h&&(h.h==='hnear'))return'🌟 전설의 냄새가… '+jo(I[h.k][0],'을','를')+' 아주 조금만 '+(h.dir<0?'줄여 봐요':'늘려 봐요');
  if(h&&h.h==='hmiss')return'🌟 뭔가 특별한 게 될 것 같아요… '+AXA[h.ax]+' 게 하나 더 있으면!';
@@ -78,8 +90,8 @@ function say(r){ if(r.hint&&r.hint.h==='dough')return'거의 명작인데… 반
  if(h&&h.h==='miss'&&r.sc>=55)return'맛있는데… 뭔가 '+AXA[h.ax]+' 게 하나 빠진 느낌이에요';
  if(h&&h.h==='extra'&&r.sc>=55)return'좋은데 뭔가 하나가 방해해요 🤔';
  const w=r.worst;if(w&&w[0]==='few')return'속이 너무 적어요 🥲';if(w&&w[0]==='many')return'속이 터졌어요! 💥 너무 많아요';
- if(r.st>=4)return'오, 이거 괜찮은데요? 👍 '+(w?['단맛','고소함','짠맛','촉촉함','향'][w[0]]+(w[1]<0?'만 조금 더 있으면…':'만 조금 덜하면…'):'');
- if(w)return w[1]<0?['조금 더 달면 좋겠어요','조금 더 고소하면 좋겠어요','살짝 짭짤하면 더 맛있겠어요','좀 퍽퍽해요. 촉촉했으면…','향이 심심해요'][w[0]]:['너무 달아요!','고소한 맛이 너무 세요','짜요! 🥵','너무 질척해요','향이 너무 세요'][w[0]];
+ if(r.st>=4)return'오, 이거 괜찮은데요? 👍 '+(w&&typeof w[0]==='number'?['단맛','고소함','짠맛','속 촉촉함','향'][w[0]]+(w[1]<0?'만 조금 더 있으면…':'만 조금 덜하면…')+tipOf(w,g,r.d):'');
+ if(w)return(w[1]<0?['조금 더 달면 좋겠어요','조금 더 고소하면 좋겠어요','살짝 짭짤하면 더 맛있겠어요','속 재료가 좀 퍽퍽해요','향이 심심해요'][w[0]]:['너무 달아요!','고소한 맛이 너무 세요','짜요! 🥵','속 재료가 너무 질척해요','향이 너무 세요'][w[0]])+tipOf(w,g,r.d);
  return r.st>=3?'맛있어요! 😋 잘 어울리는 재료 짝을 찾으면 더 좋아져요':'음… 😐'}
 const SL=['','⭐','⭐⭐','⭐⭐⭐','⭐⭐⭐⭐','⭐⭐⭐⭐⭐','🌟'];
 /* 💯 맛 점수(0~100): 별 아래에 보여 주고 최고 기록을 남겨요 (명작·히든은 '명작'으로) */
@@ -100,9 +112,14 @@ const byId=(r,id)=>r.L.find(x=>x.id===id);
 function setSig(save,id){const r=save.rcp,x=byId(r,id);if(!x)return;r.sig=id;r.sg={st:x.st,ax:x.ax}}
 function tick(save){const r=ensure(save);if(!r)return null;if(r.tk>=TK_MAX)return{full:1,tk:r.tk};r.tk++;return{tk:r.tk}}
 /* 도와주기 칸: 기본 맛 대신 내 레시피 (가게 도와주기 run에만 넣어요) */
+/* 12/3 사용자 '모양이 같으면 주문을 알아볼 수 없잖아' → 내 메뉴 그림이 다른 칸(기본 맛·다른 내 메뉴)과 겹치지 않게:
+   명작 그림 → 넣은 재료 그림(많이 넣은 순) → 남는 그림 순으로, 아직 안 쓴 것을 골라요 */
+const SPARE=['🍡','🧁','🍩','🥐','🍪','🎂','🍰','🥮'];
 function rx(save,nf){const r=save&&save.rcp;if(!r||!r.sl)return null;const R=BP2.R;let o=null;
- for(const f of Object.keys(r.sl)){const fi=+f;if(!(fi<nf))continue;const x=byId(r,r.sl[f]);if(!x)continue;const b=R.menu[fi],n=keys(x.g).length,p=Math.round(b.p*SLM[x.st]);
-  (o=o||{})[fi]=Object.assign({},b,{n:x.n,e:x.e||I[mainK(x.g)][1],col:I[mainK(x.g)][3],p,c:Math.round(p*.3),t:b.t*(1+.04*(n-2)),w:Math.max(.025,b.w*(1-.08*(n-2))),rcp:x.id})}
+ const used=new Set(),pic=e=>(window.ICON&&ICON.src(e))||String(e).replace(/\u200d$/,'');for(let i=0;i<nf;i++){const id=r.sl[i];if(!(id&&byId(r,id)))used.add(pic(R.menu[i].e))}
+ const pick=x=>{const c=[NE(x.e),...keys(x.g).sort((a,b)=>x.g[b]-x.g[a]).map(k=>I[k][1]),...SPARE].filter(Boolean);const e=c.find(v=>!used.has(pic(v)))||c[0];used.add(pic(e));return e};
+ for(const f of Object.keys(r.sl).sort((a,b)=>a-b)){const fi=+f;if(!(fi<nf))continue;const x=byId(r,r.sl[f]);if(!x)continue;const b=R.menu[fi],n=keys(x.g).length,p=Math.round(b.p*SLM[x.st]);
+  (o=o||{})[fi]=Object.assign({},b,{n:x.n,e:pick(x),col:I[mainK(x.g)][3],p,c:Math.round(p*.3),t:b.t*(1+.04*(n-2)),w:Math.max(.025,b.w*(1-.08*(n-2))),rcp:x.id})}
  return o}
 const sigInfo=save=>{const r=save&&save.rcp;if(!r||!r.sig)return null;const x=byId(r,r.sig);if(!x)return null;const tr=trend();let m=PM[x.st]||0;const hot=x.st>=3&&x.ax===tr;if(hot)m+=.05;return{x,m:Math.min(.3,m),hot,tr}};
 /* ---------- 화면 ---------- */
@@ -125,9 +142,40 @@ const css=`#rcv{z-index:8}#rcv .rg{display:grid;grid-template-columns:repeat(5,1
 #rcv .rres .say{background:#fff;border-radius:14px;padding:8px 10px;margin-top:6px;text-align:left}
 #rcv .ml{background:#fff6e6;border-radius:14px;padding:8px 10px;margin:6px 0;text-align:left;font-size:15px;line-height:1.45}#rcv .ml.sig{background:#ffe9a8;border:2px solid #f0b030}#rcv .ml .bt{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}#rcv .ml .bt button{height:36px;padding:0 10px;font-size:14px;box-shadow:0 3px 0 #e0c4a0}
 #rcv .dx{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}#rcv .dx div{background:#fff6e6;border-radius:12px;padding:8px;font-size:15px}#rcv .dx div.got{background:#ffe9a8}
-#rcv input{height:46px;font-size:20px;margin:6px 0}#rcv .tk{display:inline-block;background:#fff0c0;border-radius:14px;padding:3px 10px;font-size:15px}`;
+#rcv input{height:46px;font-size:20px;margin:6px 0}#rcv .tk{display:inline-block;background:#fff0c0;border-radius:14px;padding:3px 10px;font-size:15px}
+/* 🏮 12/3 사용자 '시안 D(겨울밤 포장마차)로' — 밤하늘 남색 바탕 · 크림색 판 · 등불처럼 빛나는 선택 */
+#rcv{background:rgba(10,12,28,.55)}
+#rcv .card{background:radial-gradient(ellipse at 50% 0%,#3b4a7a 0%,#222b4d 45%,#171d35 100%);color:#ffe9c2;box-shadow:0 0 0 3px #2c3560,0 10px 30px rgba(0,0,0,.45);overflow:hidden}
+#rcv .lamp{display:flex;justify-content:space-around;height:14px;margin:-4px 6px 2px;background:radial-gradient(ellipse 60% 120% at 50% -40%,transparent 58%,#6b5a4a 60%,transparent 63%)}
+#rcv .lamp i{width:9px;height:9px;border-radius:50%;margin-top:3px;background:#ffcf6b;box-shadow:0 0 8px #ffcf6b,0 0 16px rgba(255,190,90,.55);animation:rcvlp 2.4s ease-in-out infinite}#rcv .lamp i:nth-child(2n){background:#ff9f6b;box-shadow:0 0 8px #ff9f6b,0 0 16px rgba(255,140,90,.5);animation-delay:1.2s}
+@keyframes rcvlp{50%{opacity:.6}}
+#rcv h2{color:#fff6e4;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#rcv .sign{display:inline-block;background:#c2452f;color:#fff6e4;border-radius:12px 12px 5px 5px;padding:3px 16px;letter-spacing:1px;box-shadow:0 4px 0 #8a2a1c,0 0 22px rgba(255,140,90,.35)}
+#rcv .tk{background:rgba(255,246,228,.1);border:1px solid rgba(255,217,138,.55);color:#ffe3a8;font-size:14px}
+#rcv .rtabs button{background:transparent;color:#ffe3a8;box-shadow:inset 0 0 0 1.5px rgba(255,217,138,.45);height:40px;font-size:17px}#rcv .rtabs button.on{background:#ffd98a;color:#3b2a20;box-shadow:0 3px 0 #b77a1f}
+#rcv .ht{color:#d9dcf0}#rcv .ht b{color:#ffd98a}
+#rcv .pnl{background:#fbecd0;border-radius:20px;padding:8px 10px 6px;margin:4px 0 8px;color:#3b2a20;box-shadow:0 5px 0 #a8773a,0 0 34px rgba(255,190,90,.16)}
+#rcv .pnl .lb{opacity:1;color:#6b4a30;margin-top:2px}#rcv .pnl .ht{color:#6b4a30}#rcv .pnl .ht b{color:#a8341f}
+#rcv .rg button{background:#fff6e4;color:#3b2a20;box-shadow:0 3px 0 #c99a52}#rcv .rg button.on{background:#ffd98a;box-shadow:0 3px 0 #b77a1f,0 0 14px rgba(255,190,90,.75)}
+#rcv .dr button{background:#fff6e4;color:#3b2a20;box-shadow:0 3px 0 #c99a52}#rcv .dr button.on{background:#3b2a20;color:#ffd98a;box-shadow:0 3px 0 #1e140e}
+#rcv .sr{background:rgba(255,246,228,.08);border:1px solid rgba(255,217,138,.35);color:#ffe9c2}
+#rcv .bar{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px rgba(255,217,138,.3)}#rcv .bar u{background:linear-gradient(90deg,#ffd98a,#ff9f6b);box-shadow:0 0 10px rgba(255,190,90,.7)}#rcv .bar s{background:rgba(255,255,255,.14)}#rcv .bar em{color:#fff6e4;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#rcv .sr .pour{background:#ffd98a;color:#3b2a20;box-shadow:0 4px 0 #b77a1f}#rcv .sr .pour.on{background:#ffbf5a;box-shadow:0 1px 0 #b77a1f,0 0 16px rgba(255,190,90,.8)}
+#rcv .sr .rs{background:rgba(255,246,228,.14);color:#ffe3a8;box-shadow:none}
+#rcv #rtot{color:#c9cbe0}
+#rcv #rgo,#rcv .gzb,#rcv #rsv,#rcv #rag{background:linear-gradient(180deg,#ff8a5c,#e2543a);color:#fff6e4;box-shadow:0 5px 0 #a8341f,0 0 26px rgba(255,120,80,.4)}#rcv #rgo:disabled{background:#4a4f6e;color:#9aa0c0;box-shadow:0 4px 0 #2c3050}
+#rcv #rcx,#rcv #ragn,#rcv #rli{background:transparent;color:#ffe3a8;box-shadow:inset 0 0 0 1.5px rgba(255,217,138,.45)}
+#rcv .sum{background:rgba(255,246,228,.1);color:#ffe9c2;border:1px solid rgba(255,217,138,.3)}#rcv .sum b{color:#ffd98a}
+#rcv .rv .bub{background:#fbecd0;color:#3b2a20}#rcv .rv small{color:#c9cbe0}#rcv .rv .pt{color:#ffe9c2}#rcv .rv .pt b{color:#ffd98a}
+#rcv .rres{background:#fbecd0;color:#3b2a20;box-shadow:0 5px 0 #a8773a}#rcv .rres .say{background:#fff8ea}
+#rcv .rv.f4{background:radial-gradient(circle at 50% 60%,rgba(255,217,138,.55) 0,rgba(255,217,138,0) 70%)}
+#rcv .ml{background:#fbecd0;color:#3b2a20}#rcv .ml.sig{background:#ffe3a0;border-color:#ffbf5a;box-shadow:0 0 16px rgba(255,190,90,.5)}#rcv .ml .bt button{background:#fff6e4;box-shadow:0 3px 0 #c99a52}
+#rcv .dx div{background:rgba(255,246,228,.1);color:#d9dcf0;border:1px dashed rgba(255,217,138,.35)}#rcv .dx div.got{background:#fbecd0;color:#3b2a20;border:0;box-shadow:0 0 14px rgba(255,190,90,.45)}
+#rcv input{background:#fff6e4;color:#3b2a20;border:0;border-radius:14px}
+#rcv #rcb::-webkit-scrollbar{width:0}
+#rcv .rg button b img.ei{height:30px!important}#rcv .sr .nm b img.ei{height:28px!important}#rcv .dr button b img.ei{height:24px!important}#rcv .rv .pan img.ei{height:80px!important}`;
 function mount(){if(el)return el;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
- el=document.createElement('div');el.id='rcv';el.className='ov sh';el.innerHTML='<div class="card" style="top:14px;height:772px;padding:12px;display:flex;flex-direction:column"><h2 id="rch" style="margin:0 0 4px;font-size:25px"></h2><div id="rct" class="rtabs" style="margin-bottom:6px"><button data-t="make">🍳 만들기</button><button data-t="list">📋 내 메뉴</button><button data-t="dex">📖 도감</button></div><div id="rcb" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch"></div><button id="rcx" class="big sm" style="height:48px;margin-top:6px">닫기</button></div>';
+ el=document.createElement('div');el.id='rcv';el.className='ov sh';el.innerHTML='<div class="card" style="top:14px;height:772px;padding:12px;display:flex;flex-direction:column"><div class="lamp"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h2 id="rch" style="margin:0 0 4px;font-size:25px"></h2><div id="rct" class="rtabs" style="margin-bottom:6px"><button data-t="make">🍳 만들기</button><button data-t="list">📋 내 메뉴</button><button data-t="dex">📖 도감</button></div><div id="rcb" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch"></div><button id="rcx" class="big sm" style="height:48px;margin-top:6px">닫기</button></div>';
  (document.getElementById('box')||document.body).appendChild(el);
  el.querySelectorAll('#rct button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;res=null;askDel=0;draw();api.snd('tap')});
  el.querySelector('#rcx').onclick=()=>close();return el}
@@ -140,7 +188,7 @@ function first(cb){const s=S();if(!ensure(s)){cb&&cb();return}mount();firstMode=
 function close(){el.style.display='none';if(firstMode){firstMode=false;const c=firstCb;firstCb=null;c&&c();return}api.home()}
 function draw(){const s=S(),r=s.rcp;$$('rct').style.display=firstMode?'none':'flex';el.querySelectorAll('#rct button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  $$('rcx').style.display=firstMode&&!res?'none':'block';$$('rcx').textContent=firstMode?'나중에 할게요':'닫기';
- $$('rch').innerHTML=firstMode?'🍳 우리 가게 첫 메뉴!':'🧪 레시피 연구소 <span class="tk">🎫 '+r.tk+'/'+TK_MAX+'</span>'+(window.BPTEST?' <button id="rtk" style="height:28px;padding:0 8px;font-size:12px;background:#7b3fe4;color:#fff;box-shadow:none">🧪 🎫·반죽</button>':'');{const b=$$('rtk');if(b)b.onclick=()=>{r.tk=TK_MAX;r.tst=1;api.store();api.toast('🧪 테스트: 시식권 10장 · 반죽 열기');draw()}}
+ $$('rch').innerHTML=firstMode?'<span class="sign">우리 가게 첫 메뉴!</span>':'<span class="sign">레시피 연구소</span> <span class="tk">🎫 '+r.tk+'/'+TK_MAX+'</span>'+(window.BPTEST?' <button id="rtk" style="height:28px;padding:0 8px;font-size:12px;background:#7b3fe4;color:#fff;box-shadow:none">🧪 🎫·반죽</button>':'');{const b=$$('rtk');if(b)b.onclick=()=>{r.tk=TK_MAX;r.tst=1;api.store();api.toast('🧪 테스트: 시식권 10장 · 반죽 열기');draw()}}
  const B=$$('rcb');if(firstMode||tab==='make')B.innerHTML=makeH();else if(tab==='list')B.innerHTML=listH();else B.innerHTML=dexH();bind()}
 /* 첫 메뉴: 익숙한 재료 8가지 중 2~3가지 */
 function poolIdx(){return firstMode||(!S().rcp.fr)?['팥앙금','슈크림','고구마','모짜렐라','초코','버터','꿀','딸기잼'].map(n=>K[n]):I.map((x,i)=>i)}
@@ -149,8 +197,8 @@ function makeH(){const s=S(),r=s.rcp,fm=firstMode||!r.fr;
  const pool=poolIdx(),nSel=Object.keys(sel).length,max=fm?3:4;let h='';
  if(res)return resH();
  h+='<div class="ht" style="text-align:center;margin:2px 0;font-size:15px">'+(fm?'재료 <b>2~3가지</b>를 고르고, <b>꾹 눌러서</b> 부어요!':'재료를 최대 <b>4가지</b> 고르고 <b>꾹 눌러</b> 부어요')+'</div>';
- if(!fm){h+=dOpen(r)?'<div class="lb">🍞 반죽</div><div class="dr">'+DO.map((d,i)=>'<button data-dg="'+i+'" class="'+(dsel===i?'on':'')+'"><b>'+d[1]+'</b>'+d[0].replace(' 반죽','')+'</button>').join('')+'</div>':'<div class="ht" style="font-size:13px;opacity:.7;text-align:center;margin:0 0 4px">🔒 🍞 반죽 고르기는 시식 5번 뒤에 열려요 ('+Math.min(5,r.tries|0)+'/5)</div>'}
- h+=(fm?'':'<div class="lb">🥄 속 재료</div>');h+='<div class="rg" style="grid-template-columns:repeat('+(fm?4:5)+',1fr)">'+pool.map(k=>'<button data-k="'+k+'" class="'+((k in sel)?'on':'')+'"'+(!(k in sel)&&nSel>=max?' disabled':'')+'><b>'+I[k][1]+'</b>'+I[k][0]+'</button>').join('')+'</div>';
+ h+='<div class="pnl">';if(!fm){h+=dOpen(r)?'<div class="lb">🍞 반죽</div><div class="dr">'+DO.map((d,i)=>'<button data-dg="'+i+'" class="'+(dsel===i?'on':'')+'"><b>'+d[1]+'</b>'+d[0].replace(' 반죽','')+'</button>').join('')+'</div>':'<div class="ht" style="font-size:13px;opacity:.7;text-align:center;margin:0 0 4px">🔒 🍞 반죽 고르기는 시식 5번 뒤에 열려요 ('+Math.min(5,r.tries|0)+'/5)</div>'}
+ h+=(fm?'':'<div class="lb">🥄 속 재료</div>');h+='<div class="rg" style="grid-template-columns:repeat('+(fm?4:5)+',1fr)">'+pool.map(k=>'<button data-k="'+k+'" class="'+((k in sel)?'on':'')+'"'+(!(k in sel)&&nSel>=max?' disabled':'')+'><b>'+I[k][1]+'</b>'+I[k][0]+'</button>').join('')+'</div></div>';
   const ks=Object.keys(sel).map(Number);let T=0;ks.forEach(k=>T+=sel[k]);
  h+=ks.map(k=>'<div class="sr"><span class="nm"><b>'+I[k][1]+'</b>'+I[k][0]+'</span><div class="bar">'+[10,20,30,40,50].map(x=>'<s style="left:'+(x/GMAX*100)+'%"></s>').join('')+'<u id="rb'+k+'" style="width:'+(sel[k]/GMAX*100)+'%"></u><em id="rg'+k+'">'+sel[k]+'g</em></div><button class="pour" data-pour="'+k+'">꾹<br>붓기</button><button class="rs" data-rs="'+k+'">↺</button></div>').join('');
  if(ks.length)h+='<div id="rtot" style="font-size:14px;opacity:.75;margin:2px 0">속 전체 '+T+'g</div>';
@@ -161,7 +209,7 @@ function makeH(){const s=S(),r=s.rcp,fm=firstMode||!r.fr;
  return h}
 function resH(){const x=res,r=x.r,best=x.saved;if(x.anim)return'';let h='<div class="rres'+(r.st>=4?' s'+r.st:'')+'">'+(r.st>=4?'<div class="wow">'+['','','','','오! 좋은데요? 👍','와!! 명작이에요 😍','🌟 전설의 히든 레시피!!'][r.st]+'</div>':'')+'<div class="st">'+(r.st===6?'🌟':SL[r.st])+'</div>';
  if(r.st>=5)h+='<div style="font-size:20px;font-weight:700">'+(r.e||'')+' '+(r.mp||r.hid)+'</div>';
- h+='<div class="pt">'+(r.st>=5?'✨ 명작 레시피!':'맛 점수 <b>'+x.pt+'</b>점'+(x.nb?' <span style="color:#e8455a;font-weight:700">🎉 최고 기록!</span>':' · 최고 '+(S().rcp.best|0)+'점'))+'</div><div style="font-size:14px;opacity:.75">'+gTxt(x.g)+'</div>'+(x.b!=null?'<div style="font-size:14px">'+DO[x.d|0][1]+' '+DO[x.d|0][0]+' · '+BKE[x.b]+' '+BK[x.b]+(r.st<5&&r.bk&&r.bk.want!=null&&!r.bk.ok?' <span style="opacity:.7">(이 맛엔 <b>'+BK[r.bk.want]+'</b>가 어울려요)</span>':r.bk&&r.bk.ok?' 👍':'')+'</div>':'')+'<div class="say">'+x.c+' '+say(r)+'</div></div>';
+ h+='<div class="pt">'+(r.st>=5?'✨ 명작 레시피!':'맛 점수 <b>'+x.pt+'</b>점'+(x.nb?' <span style="color:#e8455a;font-weight:700">🎉 최고 기록!</span>':' · 최고 '+(S().rcp.best|0)+'점'))+'</div><div style="font-size:14px;opacity:.75">'+gTxt(x.g)+'</div>'+(x.b!=null?'<div style="font-size:14px">'+DO[x.d|0][1]+' '+DO[x.d|0][0]+' · '+BKE[x.b]+' '+BK[x.b]+(r.st<5&&r.bk&&r.bk.want!=null&&!r.bk.ok?' <span style="opacity:.7">(이 맛엔 <b>'+BK[r.bk.want]+'</b>가 어울려요)</span>':r.bk&&r.bk.ok?' 👍':'')+'</div>':'')+'<div class="say">'+x.c+' '+say(r,x.g)+'</div></div>';
  if(best)return h+'<div class="sum" style="text-align:center">📋 <b>'+best+'</b> 내 메뉴에 올렸어요!</div><button id="rag" class="big">'+(firstMode?'🏪 이 메뉴로 장사 시작!':'🍳 또 만들기')+'</button>'+(firstMode?'':'<button id="rli" class="big sm">📋 내 메뉴 보기</button>');
  const fm=firstMode;h+='<input id="rnm" maxlength="12" value="'+autoName(x.g,r,x.d).replace(/"/g,'')+'" placeholder="메뉴 이름">';
  h+='<button id="rsv" class="big">'+(fm?'📋 이 이름으로 메뉴 만들기':'📋 내 메뉴에 올리기')+'</button>'+(fm?'':'<button id="ragn" class="big sm">↩️ 양 다시 조절하기</button>');
@@ -171,7 +219,7 @@ function listH(){const s=S(),r=s.rcp,si=sigInfo(s);let h='';
  const nf=Math.max(1,Math.min(s.nfUse||1,s.nf||1));
  if(!r.L.length)h+='<div class="ht" style="text-align:center">아직 메뉴가 없어요. 🍳 만들기에서 만들어 봐요!</div>';
  r.L.slice().sort((a,b)=>b.st-a.st||b.t-a.t).forEach(x=>{const sl=Object.keys(r.sl).filter(f=>r.sl[f]===x.id).map(f=>+f);
-  h+='<div class="ml'+(r.sig===x.id?' sig':'')+(x.st>=5?' g5':x.st===4?' g4':'')+'"><b>'+(x.e||I[mainK(x.g)][1])+' '+x.n+'</b> '+sTxt(x.st)+(x.st<5&&x.pt?' <small>'+x.pt+'점</small>':'')+(r.sig===x.id?' 👑':'')+(sl.length?' · 🙋 '+sl.map(f=>(f+1)+'번 칸').join(','):'')+'<br><small>'+gTxt(x.g)+(x.d?' · '+DO[x.d][1]+DO[x.d][0]:'')+(x.b!=null?' · '+BK[x.b]:'')+' · '+(AXA[x.ax]?AXA[x.ax]+' 맛':'기본 맛')+'</small>'+
+  h+='<div class="ml'+(r.sig===x.id?' sig':'')+(x.st>=5?' g5':x.st===4?' g4':'')+'"><b>'+NE(x.e||I[mainK(x.g)][1])+' '+x.n+'</b> '+sTxt(x.st)+(x.st<5&&x.pt?' <small>'+x.pt+'점</small>':'')+(r.sig===x.id?' 👑':'')+(sl.length?' · 🙋 '+sl.map(f=>(f+1)+'번 칸').join(','):'')+'<br><small>'+gTxt(x.g)+(x.d?' · '+DO[x.d][1]+DO[x.d][0]:'')+(x.b!=null?' · '+BK[x.b]:'')+' · '+(AXA[x.ax]?AXA[x.ax]+' 맛':'기본 맛')+'</small>'+
    '<div class="bt">'+(r.sig!==x.id?'<button data-sig="'+x.id+'">👑 대표로</button>':'')+Array.from({length:nf},(_,f)=>'<button data-sl="'+x.id+'" data-f="'+f+'">'+(sl.includes(f)?'✔ ':'')+'🙋 '+(f+1)+'번 칸</button>').join('')+(r.sig!==x.id?'<button data-del="'+x.id+'">'+(askDel===x.id?'정말 지울까요?':'🗑️')+'</button>':'')+'</div></div>'});
  h+='<div class="ht" style="font-size:13px;opacity:.7;text-align:center">🙋 칸: 도와주기 아래 맛 버튼 자리에 내 메뉴가 나와요 (그 칸 원래 맛 값 기준 ⭐3 ×1.0 · ⭐4 ×1.1 · ⭐5 ×1.2 · 🌟 ×1.3) · 다시 누르면 원래 맛으로</div>';
  return h}
