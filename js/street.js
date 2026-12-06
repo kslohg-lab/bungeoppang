@@ -180,8 +180,8 @@ function scene(t,list,o={}){cam();const g=cx.createLinearGradient(0,0,0,800);g.a
  const byL=new Map();list.forEach((it,k)=>{if(it&&it.lid!=null&&!byL.has(it.lid))byL.set(it.lid,k)});const IX=LOTS.map(l=>byL.has(l.id)?byL.get(l.id):-1),all=IX.map(k=>k>=0?list[k]:null);
  /* 🟫 빈 땅: 살짝만 보이는 점선 칸 · 누르면 여기로 이사 (o.pick = 고른 칸 id는 노랗게) */
  if(T>=22)LOTS.forEach((l,i)=>{if(all[i])return;const gx=l.o==='F'?l.a0+l.L/2:l.fx-1.6,gy=l.o==='F'?l.fx-1.6:l.a0-l.L/2;if(!vis(gx,gy))return;
-  const pts=l.o==='F'?[P(l.a0+.3,l.fx-3.1),P(l.a0+l.L-.3,l.fx-3.1),P(l.a0+l.L-.3,l.fx-.25),P(l.a0+.3,l.fx-.25)]:[P(l.fx-3.1,l.a0-l.L+.3),P(l.fx-.25,l.a0-l.L+.3),P(l.fx-.25,l.a0-.3),P(l.fx-3.1,l.a0-.3)],pk=o.pick===l.id;
-  cx.save();cx.setLineDash([5,4]);poly(pts,pk?'rgba(255,214,90,.55)':'rgba(255,255,255,.16)',pk?'#e8a020':'rgba(255,255,255,.6)',pk?2.5:1.4);cx.restore();
+  const pts=l.o==='F'?[P(l.a0+.3,l.fx-3.1),P(l.a0+l.L-.3,l.fx-3.1),P(l.a0+l.L-.3,l.fx-.25),P(l.a0+.3,l.fx-.25)]:[P(l.fx-3.1,l.a0-l.L+.3),P(l.fx-.25,l.a0-l.L+.3),P(l.fx-.25,l.a0-.3),P(l.fx-3.1,l.a0-.3)],pk=o.pick===l.id,gl=!pk&&o.glow&&l.z==='alley',ga=gl?(.3+.22*Math.sin(t*4+i*.7)).toFixed(2):0;
+  /* 🎁 7일 선물 2일째: 고를 수 있는 골목 빈 칸이 반짝반짝 */cx.save();cx.setLineDash(gl?[]:[5,4]);poly(pts,pk?'rgba(255,214,90,.55)':gl?'rgba(255,214,90,'+ga+')':'rgba(255,255,255,.16)',pk?'#e8a020':gl?'#ffcf40':'rgba(255,255,255,.6)',pk?2.5:gl?2.2:1.4);cx.restore();
   hits.push({lot:l.id,zone:l.z,empty:1,z:l.cx+l.cy,poly:pts,x0:Math.min(...pts.map(p=>p.x)),x1:Math.max(...pts.map(p=>p.x)),y0:Math.min(...pts.map(p=>p.y)),y1:Math.max(...pts.map(p=>p.y))})});
  const PL=all.map((it,i)=>{const l=LOTS[i];if(!l||!it)return null;{const c=P(l.cx,l.cy);if(c.x<-300||c.x>W+300||c.y<-260||c.y>1060)return{l,Q:null,bb:{x0:-9e9,x1:-9e9,y0:-9e9,y1:-9e9}}}const S=size(RM(it.d)),w=RM(it.d)<=4?1.9:S.w,pad=(l.L-w)/2,ox=l.o==='F'?l.a0+pad:l.fx,oy=l.o==='F'?l.fx-.15:l.a0-pad,Q=l.o==='F'?mk('F',ox,oy):mk('R',ox-.15,oy);return{l,Q,bb:est(Q,it.d)}});
  const mi=all.findIndex(it=>it&&it.me),mb=mi>=0&&PL[mi]?PL[mi].bb:null,mz=mb?PL[mi].l.cx+PL[mi].l.cy:0;
