@@ -755,7 +755,9 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
   msg=it.m&&(it.a||it.h)?(prev&&!eqd?'미리 보는 중 · ':'')+'효과: '+(it.a?'손님 +'+it.a+'%':'')+(it.a&&it.h?' · ':'')+(it.h?'도와주기 수익 +'+it.h+'%':'')+' (쓰면 100% · 갖고만 있어도 30%) · 지금 합계 '+(t=>'👥+'+t.a+'% 🙋+'+t.h+'%')(skSum())+' / 최대 👥'+SKCAP.a+'% 🙋'+SKCAP.h+'%':prev&&!eqd?'미리 보는 중 · '+(it.m?'🏅 메달 전용':'매력 +'+charmOf(it)):sl.n+' 고르기'}
  $('dmsg').textContent=msg;L.scrollLeft=sl0}
 /* 가게 바닥을 톡: 가구 고르기 / 놓기 */
-function decoTap(x,y){if(dtabK()!=='fur'||y>H-DPH||y<56)return;const n=RMN(),{gx,gy}=IS.toTile(x,y);
+/* 🏠 마루 윗면은 한 단 위에 그려져요 → 손가락 아래 칸이 마루면 그 칸으로 */
+const deckTile=(x,y)=>{const t=IS.toTile(x,y+IS.deckH());return FUR().some(o=>IS.isDeck(o)&&o.x===t.gx&&o.y===t.gy)?t:IS.toTile(x,y)};
+function decoTap(x,y){if(dtabK()!=='fur'||y>H-DPH||y<56)return;const n=RMN(),{gx,gy}=deckTile(x,y);
  /* 🖼️ 벽 장식: 벽 칸을 톡 = 고르기 / 걸기 / 옮기기 */
  {const ws=IS.wallAt(x,y,n),wpk=dpick&&IS.WK[dpick],wsl=dsel&&IS.WK[dsel.k];
   if(ws){const it=IS.wallItemAt(FUR(),ws);
@@ -765,7 +767,11 @@ function decoTap(x,y){if(dtabK()!=='fur'||y>H-DPH||y<56)return;const n=RMN(),{gx
   if(wpk){toast('🖼️ 초록 테두리 벽 칸을 톡 하세요');snd('no');return}
   if(wsl&&!ws){dsel=null;renderDeco();return}}
  if(!IS.inRoom(gx,gy,n)){dsel=null;renderDeco();return}
- const it=IS.occAt(FUR(),gx,gy);
+ let it=IS.occAt(FUR(),gx,gy);
+ /* 🏠 12/6 VOC '마루 위에 가구가 안 놔져요': 마루는 바닥 층 — 가구를 사거나 옮기는 중이면 마루 칸도 빈 칸처럼, 마루를 놓는 중이면 마루 없는 가구 칸에도 깔 수 있게 */
+ {const dk=k=>!!(IS.FK[k]&&IS.FK[k].deck),onDeck=FUR().some(o=>IS.isDeck(o)&&o.x===gx&&o.y===gy);
+  if(it&&IS.isDeck(it)&&((dpick&&!dk(dpick))||(!dpick&&dsel&&!IS.isDeck(dsel)&&dsel!==it)))it=null;
+  else if(it&&!IS.isDeck(it)&&dpick&&dk(dpick)&&!onDeck)it=null}
  /* 고른 가구를 한 번 더 톡 = 돌리기 */
  if(it){if(dsel===it){if(IS.FK[it.k].rot){const nd=IS.nextRot(FUR(),it,n);if(nd==null){toast('🚧 돌릴 자리가 없어요 (2칸 가구)');snd('no')}else{it.d=nd;store();snd('tap')}}else toast('이 가구는 돌릴 수 없어요')}else{dsel=it;dpick=null;snd('tap');if(it.f1)toast('💛 우리 가게 첫 가구 · '+f1Date(it.f1))}renderDeco();return}
  if(IS.isCounter(gx,gy)){toast('여기는 카운터예요');snd('no');return}
@@ -790,10 +796,10 @@ cv.addEventListener('pointerdown',e=>{if(!panScr())return;e.preventDefault();con
  if(pts.size===2){const [a,b]=[...pts.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y)};drg=null;pinAcc=1;return}
  if(pts.size===1){drg={id:e.pointerId,x:p.x,y:p.y,lx:p.x,ly:p.y,mv:false};
   /* 🖐️ 꾸미기: 놓인 가구를 누른 채 끌면 옮겨요 */
-  if(scr==='deco'&&dtabK()==='fur'&&!dpick){const t=IS.toTile(p.x,p.y),it=IS.occAt(FUR(),t.gx,t.gy);if(it){drg.fur=it;drg.ox=t.gx-it.x;drg.oy=t.gy-it.y}}}});
+  if(scr==='deco'&&dtabK()==='fur'&&!dpick){const t=deckTile(p.x,p.y),it=IS.occAt(FUR(),t.gx,t.gy);if(it){drg.fur=it;drg.ox=t.gx-it.x;drg.oy=t.gy-it.y}}}});
 cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=cvPt(e);pts.set(e.pointerId,p);
  if(pin&&pts.size>=2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>10&&pin.d>10)zoomBy(d/pin.d);pin.d=d;return}
- if(!drg||e.pointerId!==drg.id)return;if(!drg.mv&&Math.hypot(p.x-drg.x,p.y-drg.y)>9)drg.mv=true;if(drg.mv){if(drg.fur){const t=IS.toTile(p.x,p.y),f=drg.fur,gx=t.gx-drg.ox,gy=t.gy-drg.oy;dsel=f;dghost={x:gx,y:gy,k:f.k,d:f.d,ok:IS.okPlace(FUR(),gx,gy,f.k,f,RMN())}}else if(scr==='street')SV.drag(p.x-drg.lx,p.y-drg.ly);else if(IS.canPan())IS.pan(p.x-drg.lx,p.y-drg.ly)}drg.lx=p.x;drg.ly=p.y});
+ if(!drg||e.pointerId!==drg.id)return;if(!drg.mv&&Math.hypot(p.x-drg.x,p.y-drg.y)>9)drg.mv=true;if(drg.mv){if(drg.fur){const t=deckTile(p.x,p.y),f=drg.fur,gx=t.gx-drg.ox,gy=t.gy-drg.oy;dsel=f;dghost={x:gx,y:gy,k:f.k,d:f.d,ok:IS.okPlace(FUR(),gx,gy,f.k,f,RMN())}}else if(scr==='street')SV.drag(p.x-drg.lx,p.y-drg.ly);else if(IS.canPan())IS.pan(p.x-drg.lx,p.y-drg.ly)}drg.lx=p.x;drg.ly=p.y});
 const endDrg=(e,ok)=>{pts.delete(e.pointerId);if(pts.size<2)pin=null;if(!drg||e.pointerId!==drg.id)return;const d=drg;drg=null;if(d.fur&&d.mv){const g=dghost;dghost=null;if(ok&&g&&(g.x!==d.fur.x||g.y!==d.fur.y)){if(g.ok){const bs0=IS.blockedSeats(FUR(),RMN());d.fur.x=g.x;d.fur.y=g.y;store();snd('place');IS.bounce(d.fur);if(IS.blockedSeats(FUR(),RMN())>bs0)setTimeout(()=>toast('⚠️ 손님이 갈 수 없는 의자가 생겼어요'),350)}else{toast(IS.fitAt(FUR(),d.fur.k,g.x,g.y,d.fur.d,d.fur,RMN())?'🚧 여기 놓으면 손님 길이 막혀요':'🚧 여기엔 놓을 수 없어요');snd('no')}}renderDeco();return}if(ok&&!d.mv&&scr==='home'&&$('hm').style.display==='block'&&d.y<64&&(d.x<300||!save.hudT)){snd('tap');gradeCard();return}if(ok&&!d.mv&&scr==='home'&&$('hm').style.display==='block'&&tipHit(d.x,d.y))return;/* 🪜 11/19 VOC: 계단(1층)·구멍(2층)을 누르면 층 바꾸기 */if(ok&&!d.mv&&scr==='home'&&$('hm').style.display==='block'&&BIZ.f2Of(save)&&IS.stairHit(d.x,d.y)){$('flb').onclick();return}
   if(ok&&!d.mv&&scr==='home'&&$('hm').style.display==='block'&&!F2V&&IS.junkHit(d.x,d.y)){snd('tap');return}if(ok&&!d.mv&&scr==='deco')decoTap(d.x,d.y);if(ok&&!d.mv&&scr==='street')stTap(d.x,d.y)};
 cv.addEventListener('pointerup',e=>endDrg(e,true));cv.addEventListener('pointercancel',e=>endDrg(e,false));
@@ -1329,7 +1335,7 @@ addEventListener('pagehide',()=>{bizTick(false);store();pauseGame()});
 let rfdT=Date.now()-300e3; /* 11/11 남은 차액은 한 번에 (클라우드 규칙 +1억 허용 · 1억 넘게 남으면 5분 뒤 나머지) */
 function rfdTick(){const r=save.rfd;if(!r||!(r.l>0)||!save.name)return;if(Date.now()-rfdT<300e3)return;rfdT=Date.now();const a=Math.min(95e6,r.l);save.coins+=a;r.l-=a;if(r.l<=0){delete save.rfd;toast('💸 알바 값 차액을 모두 돌려받았어요! 총 '+fmt(r.t)+'🪙')}else toast('💸 알바 값 차액 +'+fmt(a)+'🪙 · 남은 '+fmt(r.l)+' (5분 뒤)');if(window.JUICE)JUICE.confetti(40);store();if(scr==='home')bizBtn()}
 setInterval(()=>{if(document.hidden)return;if(save.upP&&Date.now()-save.upP>30*60e3){save.upP=Date.now();syncShop()}bizTick(false);rfdTick();lkTick();if(scr==='home'){bizBtn();hmLay();if(EXT)boxBg()}if(++bizN%5===0)store()},1000);
-window.__shop={IS,thumbOf:k=>thumbOf(k),openStreet:zk=>openStreet(zk),pk7:()=>{stPk7=true;openStreet('alley')},tipPts:()=>{const r=$('cv').getBoundingClientRect(),k=r.width/W;return tipPos().slice(0,save.tipN).map((q,i)=>tipGot(i)?null:IS.iso(q.x,q.y)).filter(Boolean).map(p=>[r.left+p.x*k,r.top+(p.y-20)*k])},tipMake:()=>tipMake(),tipTake:(i,a)=>tipTake(i,a),decoWkReward:()=>decoWkReward(),gradeCard:()=>gradeCard(),mgCard:()=>mgCard(),mgr:()=>mgr(),mgCount:(a,b,c)=>mgCount(a,b,c),freeN:()=>freeN(),openDeco:a=>openDeco(a),lockOf:i=>lockOf(i),decoScore:()=>decoScore(),setF2V:v=>setF2V(v),setFL:k=>setFL(k),buildF3:()=>buildF3(),FLNOW:()=>FLNOW(),get vFL(){return vFL},get vF2(){return vF2},payload:()=>shopPayload(),look:()=>look(null),eqS:(k,i)=>eqS(k,i),eqG:k=>eqG(k),visit:(u,f,p)=>visit(u,f,p),goldIdx:()=>goldIdx(),SV:()=>SV,stTap:(x,y)=>stTap(x,y),get stHits(){return stHits},get stList(){return stList},CF,startCafe,finishCafe,BIZ,bctx,bizTick,openLed,openUp,awayCard,IS,animal,fish2,bakeCol,em,tx,rr,cx,B,get save(){return save},set save(v){save=v},get run(){return run},get s(){return s},get scr(){return scr},startDay,tap,drain,finishDay,toHome,goalsFor,grade,charmBonus,SLOTS,GR};
+window.__shop={IS,thumbOf:k=>thumbOf(k),openDeco:()=>openDeco(),decoTap:(x,y)=>decoTap(x,y),setPick:k=>{dpick=k;dsel=null},setSel:it=>{dsel=it;dpick=null},openStreet:zk=>openStreet(zk),pk7:()=>{stPk7=true;openStreet('alley')},tipPts:()=>{const r=$('cv').getBoundingClientRect(),k=r.width/W;return tipPos().slice(0,save.tipN).map((q,i)=>tipGot(i)?null:IS.iso(q.x,q.y)).filter(Boolean).map(p=>[r.left+p.x*k,r.top+(p.y-20)*k])},tipMake:()=>tipMake(),tipTake:(i,a)=>tipTake(i,a),decoWkReward:()=>decoWkReward(),gradeCard:()=>gradeCard(),mgCard:()=>mgCard(),mgr:()=>mgr(),mgCount:(a,b,c)=>mgCount(a,b,c),freeN:()=>freeN(),openDeco:a=>openDeco(a),lockOf:i=>lockOf(i),decoScore:()=>decoScore(),setF2V:v=>setF2V(v),setFL:k=>setFL(k),buildF3:()=>buildF3(),FLNOW:()=>FLNOW(),get vFL(){return vFL},get vF2(){return vF2},payload:()=>shopPayload(),look:()=>look(null),eqS:(k,i)=>eqS(k,i),eqG:k=>eqG(k),visit:(u,f,p)=>visit(u,f,p),goldIdx:()=>goldIdx(),SV:()=>SV,stTap:(x,y)=>stTap(x,y),get stHits(){return stHits},get stList(){return stList},CF,startCafe,finishCafe,BIZ,bctx,bizTick,openLed,openUp,awayCard,IS,animal,fish2,bakeCol,em,tx,rr,cx,B,get save(){return save},set save(v){save=v},get run(){return run},get s(){return s},get scr(){return scr},startDay,tap,drain,finishDay,toHome,goalsFor,grade,charmBonus,SLOTS,GR};
 $('nms').onclick=()=>{au();snd('tap');openMedal('home')};
 /* 🚪 11/10 입구를 3시로 옮긴 뒤 처음: 문·길을 막는 가구는 보관함으로 (★은 그대로 보관) */
 if(!save.d4){save.d4=1;const n=stClr();store();if(n&&save.name)setTimeout(()=>bzShow('🪜','계단이 입구 옆으로 옮겨졌어요!','<p style="text-align:center;margin:0">이제 계단이 <b>입구 바로 옆</b>에 있어서<br>가구 때문에 2층 길이 막히지 않아요.<br><br>새 계단 자리에 있던 가구 <b>'+n+'개</b>는 📦 보관함에 넣어 뒀어요.</p>','🎨 꾸미러 가기',()=>openDeco('home')),2200)}
