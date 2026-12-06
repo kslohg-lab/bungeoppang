@@ -672,11 +672,13 @@ function vilGround(look){const nt=look.night||DUSK(look),Lc=iso(0,N),Rc=iso(N,0)
  if(gp){cx.save();cx.fillStyle=gp;cx.translate(OX%384,OY%384);cx.fillRect(-OX%384-10,hz-OY%384,W+20,900);cx.restore();const g=cx.createLinearGradient(0,hz,0,hz+40);g.addColorStop(0,'rgba(20,28,60,.55)');g.addColorStop(1,'rgba(20,28,60,0)');cx.fillStyle=g;cx.fillRect(0,hz,W,40)}
  const sp=vpat('stone');if(sp&&!FL){cx.save();cx.fillStyle=sp;poly([iso(N,0),iso(N+4,0),iso(N+4,1.15),iso(N,1.15)],null);cx.fill();cx.strokeStyle='rgba(90,70,50,.45)';cx.lineWidth=1.5;cx.stroke();cx.restore()}
  if(nt){cx.fillStyle='rgba(18,24,58,.38)';cx.fillRect(0,hz,W,900)}}
+/* ✨ 12/5 주변 효과용 가게 상자 (방 마름모 + 벽 높이) */
+function roomBox(){const a=iso(0,0),r=iso(N,0),l=iso(0,N),b=iso(N,N);return{x:(l.x+r.x)/2,base:b.y,h:b.y-(a.y-WH),w:r.x-l.x}}
 function vilBack(look){for(const [k,x,y,w] of VBACK(N).sort((a,b)=>(a[1]+a[2])-(b[1]+b[2])))vprop(k,x,y,w)}
 function vilFront(L){for(const [k,x,y,w] of VFRONT(N))L.push({z:x+y+.5,f:()=>vprop(k,x,y,w)})}
 /* ---------- 전체 ---------- */
 function draw(t,look,items,o={}){FL=look.f2v?1:0;ST=look.st?1:0;JK=o.junk&&!FL?1:0;CAFE=look.cafe?1:0;MGI=look.mg&&window.ART_IMG&&window.ART_IMG[look.mg]&&window.ART_IMG[look.mg].naturalWidth?look.mg:null;const VL=!!o.vil&&!FL&&!(look.bg&&look.bg.im);VW=VL?310:420;layout(look.n,o.top||64,o.bottom||520,o.fit);
- drawSky(look,t);drawGround(look,t);if(VL){vilGround(look);vilBack(look)}drawWalls(look,t,items);drawWallItems(items,t,o);drawFloor(look,t,o.edit,items);
+ drawSky(look,t);drawGround(look,t);if(VL){vilGround(look);vilBack(look)}/* ✨ 주변 효과: 가게 뒤쪽 */if(o.fxB)o.fxB(roomBox());drawWalls(look,t,items);drawWallItems(items,t,o);drawFloor(look,t,o.edit,items);
  const L=[];for(const it of items)if(FK[it.k]&&inRoom(it.x,it.y))L.push({z:(()=>{const C=cells(it);return C.reduce((a,q)=>a+q.x+q.y,0)/C.length})()+1+(FK[it.k].flat?-.9:0),f:()=>drawB(it,t,o.sel===it)});
  if((FL||ST)&&o.stTag)L.push({z:N+40,f:stairTag});
  if(FL)L.push({z:N,f:stairRail});else{if(ST)L.push({z:N,f:stairUp});
@@ -696,4 +698,4 @@ function draw(t,look,items,o={}){FL=look.f2v?1:0;ST=look.st?1:0;JK=o.junk&&!FL?1
 function tick(dt,items,rate){if(FL){step2(dt,items);return}step(dt,items,rate);petStep(dt,items)}
 return{isStair:(x,y,n)=>isSt(x,y,n),STT,wallMotif,isWide,cells,occAt,fitAt,nextRot,fixWide,fixDoor,seatCount,imgReady:k=>WK[k]?(!WIMG.has(k)||!!wImg(k)):!FK[k]||FK[k].noimg||!(FK[k].emo||FIMG[k])||!!fuImg(k),WFUR,WK,CK,wallSlots,wallAt:(x,y,n)=>wallAt(x,y,n),wallItemAt,isWallAt,bounce,get cust(){return cust},qLine:it=>qLine(it),FUR,FK,SETS,SET_BONUS,thumb,ROOM,draw,pan(dx,dy){PAN.x+=dx;PAN.y+=dy},resetPan(){PAN={x:0,y:0}},canPan:()=>CAN,get fit(){return FIT},set fit(v){FIT=!!v;if(!FIT&&ZM<=LFT+.5)ZM=Math.max(FIX,LFT*1.3)},
  /* 핀치 확대·축소: f배. atMin = 더 줄일 수 없음(한눈에 보기) */
- zoom(f){const cur=CAN?TW:LFT;let z=Math.max(30,Math.min(ZMAX,cur*f));FIT=false;const k=Math.max(z,LFT)/cur;PAN.x*=k;PAN.y*=k;ZM=z;return{atMin:z<=LFT+.5}},stairHit,junkHit(x,y){for(const j of junk){const p=iso(j.x,j.y),yy=p.y-(j.on?TW*.3:0);if(Math.hypot(x-p.x,y-yy)<Math.max(26,TW*.3)){junk=junk.filter(q=>q!==j);fx.push({e:'✨',x:p.x,y:yy-10,l:1});return true}}return false},get junk(){return junk},get cl(){return cl},tick,setPop(p){POP=Math.max(.6,Math.min(2.6,+p||1))},reset,setFloor(f,st,up){FL=f?1:0;ST=st?1:0;UP2=up||0},toTile,inRoom,isPath,isCounter,canPlace,okPlace,blockedSeats,mainRoute,iso:(a,b)=>iso(a,b),get N(){return N}}};
+ zoom(f){const cur=CAN?TW:LFT;let z=Math.max(30,Math.min(ZMAX,cur*f));FIT=false;const k=Math.max(z,LFT)/cur;PAN.x*=k;PAN.y*=k;ZM=z;return{atMin:z<=LFT+.5}},stairHit,junkHit(x,y){for(const j of junk){const p=iso(j.x,j.y),yy=p.y-(j.on?TW*.3:0);if(Math.hypot(x-p.x,y-yy)<Math.max(26,TW*.3)){junk=junk.filter(q=>q!==j);fx.push({e:'✨',x:p.x,y:yy-10,l:1});return true}}return false},get junk(){return junk},get cl(){return cl},tick,setPop(p){POP=Math.max(.6,Math.min(2.6,+p||1))},reset,setFloor(f,st,up){FL=f?1:0;ST=st?1:0;UP2=up||0},toTile,inRoom,isPath,isCounter,canPlace,okPlace,blockedSeats,mainRoute,iso:(a,b)=>iso(a,b),get N(){return N},get box(){return roomBox()}}};

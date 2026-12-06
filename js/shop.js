@@ -25,26 +25,28 @@ const SKY=[{n:'맑은 낮',e:'☀️',p:0,g:0},{n:'노을',e:'🌇',p:3000,g:0},
 const TOP=[{n:'없음',e:'➖',p:0,g:0},{n:'잉어 깃발 줄',e:'🎏',p:2000,g:0},{n:'풍선 아치',e:'🎈',p:6500,g:1},{n:'대형 붕어 조형물',e:'🐟',p:24000,g:2},{n:'LED 전광판',e:'🪧',p:60000,g:3},{n:'황금 왕관 장식',e:'👑',p:200000,g:4},{n:'불꽃놀이',e:'🎆',p:450000,g:5}];
 const MSH=[{n:'붕어 틀',e:'🐟',p:0,g:0},{n:'동그라미 틀',e:'⚪',p:800,g:0},{n:'네모 틀',e:'🟧',p:1500,g:0},{n:'세모 틀',e:'🔺',p:2600,g:1},{n:'하트 틀',e:'💗',p:6000,g:1},{n:'별 틀',e:'⭐',p:14000,g:2},{n:'곰돌이 틀',e:'🐻',p:38000,g:3},{n:'구름 틀',e:'☁️',p:90000,g:4},{n:'왕관 틀',e:'👑',p:240000,g:5}];
 /* 🏠 외관 스킨: 붕어빵 거리에서 보이는 가게 겉모습 (그림은 street.js) */
-const MS2=1796050800000,MS3=1798729200000; /* 2026-12-01 · 2027-01-01 00:00 한국 시간 */
+const MS2=1796050800000,MS3=1798729200000; /* 12/5 사용자: 12월·1월 세트 값은 효과가 아니라 '10~30대 여성 인기' 순서로 → 100·150·200·250·300 (북극곰·코코아 머그 300 … 나무집 계열 100) · 효과(a·h)는 그대로 · 이미 산 것은 그대로 */ /* 2026-12-01 · 2027-01-01 00:00 한국 시간 */
 const SKIN=[{n:'기본 가게',e:'🏪',p:0,g:0},{n:'벽돌집',e:'🧱',p:60000,g:1,img:'img/sk/c1.webp'},{n:'통나무 오두막',e:'🪵',p:150000,g:2,img:'img/sk/c2.webp'},{n:'한옥',e:'🏯',p:350000,g:3,img:'img/sk/c3.webp'},{n:'카페 테라스',e:'☕',p:700000,g:4,img:'img/sk/c4.webp'},{n:'과자집',e:'🍭',p:1300000,g:5,img:'img/sk/c5.webp'},{n:'성',e:'🏰',p:2500000,g:6,img:'img/sk/c6.webp'},
  /* 🏅 메달 스킨: 메달로만 사요 (그림 img/sk, 싼 것 → 비싼 것) */
  {n:'분홍 비늘 집',e:'🏅',p:0,g:0,m:30,img:'img/sk/m1.webp',a:2,h:0},{n:'숲속 트리하우스',e:'🏅',p:0,g:0,m:30,img:'img/sk/m2.webp',a:0,h:3},{n:'붕어 기차',e:'🏅',p:0,g:0,m:30,img:'img/sk/m3.webp',a:0,h:3},{n:'눈 오는 오두막',e:'🏅',p:0,g:0,m:30,img:'img/sk/m4.webp',a:2,h:0},{n:'진저브레드 하우스',e:'🏅',p:0,g:0,m:30,img:'img/sk/m5.webp',a:0,h:3},{n:'붕어 목조 주막',e:'🏅',p:0,g:0,m:50,img:'img/sk/m6.webp',a:0,h:4},{n:'벚꽃 한옥',e:'🏅',p:0,g:0,m:50,img:'img/sk/m7.webp',a:3,h:0},{n:'붕어 버섯 집',e:'🏅',p:0,g:0,m:50,img:'img/sk/m8.webp',a:0,h:4},{n:'우주 돔 가게',e:'🏅',p:0,g:0,m:50,img:'img/sk/m9.webp',a:3,h:0},{n:'붕어 지붕 집',e:'🏅',p:0,g:0,m:80,img:'img/sk/m10.webp',a:0,h:6},{n:'하얀 붕어 집',e:'🏅',p:0,g:0,m:80,img:'img/sk/m11.webp',a:4,h:0},{n:'눈 덮인 붕어 오두막',e:'🏅',p:0,g:0,m:80,img:'img/sk/m12.webp',a:4,h:0},{n:'붕어 등대',e:'🏅',p:0,g:0,m:80,img:'img/sk/m13.webp',a:0,h:6},{n:'붕어 잠수함',e:'🏅',p:0,g:0,m:120,img:'img/sk/m14.webp',a:0,h:8},{n:'벚꽃 붕어 가게',e:'🏅',p:0,g:0,m:120,img:'img/sk/m15.webp',a:5,h:0},{n:'왕관 붕어 집',e:'🏅',p:0,g:0,m:120,img:'img/sk/m16.webp',a:0,h:8},{n:'분홍 고양이 집',e:'🏅',p:0,g:0,m:120,img:'img/sk/m17.webp',a:5,h:0},{n:'황금 붕어 궁전',e:'🏅',p:0,g:0,m:150,img:'img/sk/m18.webp',a:6,h:5},{n:'고양이 얼굴 집',e:'🏅',p:0,g:0,m:150,img:'img/sk/m19.webp',a:6,h:5},{n:'꼬리 붕어빵 집',e:'🏅',p:0,g:0,m:150,img:'img/sk/m20.webp',a:6,h:5},
  /* 🏅 2차 (12월 1일 0시 공개 · from = 그 시각 ms, 그 전엔 미리보기만) */
- {n:'분홍 지붕 작은 집',e:'🏅',p:0,g:0,m:30,img:'img/sk/m21.webp',a:2,h:0,from:MS2},{n:'빨간 기와 가게',e:'🏅',p:0,g:0,m:30,img:'img/sk/m22.webp',a:0,h:3,from:MS2},
- {n:'아이싱 쿠키 집',e:'🏅',p:0,g:0,m:50,img:'img/sk/m23.webp',a:3,h:0,from:MS2},{n:'비늘 지붕 통나무집',e:'🏅',p:0,g:0,m:50,img:'img/sk/m24.webp',a:0,h:4,from:MS2},
- {n:'아치 지붕 카라반',e:'🏅',p:0,g:0,m:80,img:'img/sk/m25.webp',a:4,h:0,from:MS2},{n:'분홍 마차 가게',e:'🏅',p:0,g:0,m:80,img:'img/sk/m26.webp',a:0,h:6,from:MS2},
- {n:'이층 붕어 간판 집',e:'🏅',p:0,g:0,m:120,img:'img/sk/m27.webp',a:0,h:8,from:MS2},{n:'눈 내린 크리스마스 집',e:'🏅',p:0,g:0,m:150,img:'img/sk/m28.webp',a:6,h:5,from:MS2},
+ {n:'분홍 지붕 작은 집',e:'🏅',p:0,g:0,m:200,img:'img/sk/m21.webp',a:2,h:0,from:MS2},{n:'빨간 기와 가게',e:'🏅',p:0,g:0,m:100,img:'img/sk/m22.webp',a:0,h:3,from:MS2},
+ {n:'아이싱 쿠키 집',e:'🏅',p:0,g:0,m:250,img:'img/sk/m23.webp',a:3,h:0,from:MS2},{n:'비늘 지붕 통나무집',e:'🏅',p:0,g:0,m:100,img:'img/sk/m24.webp',a:0,h:4,from:MS2},
+ {n:'아치 지붕 카라반',e:'🏅',p:0,g:0,m:150,img:'img/sk/m25.webp',a:4,h:0,from:MS2},{n:'분홍 마차 가게',e:'🏅',p:0,g:0,m:200,img:'img/sk/m26.webp',a:0,h:6,from:MS2},
+ {n:'이층 붕어 간판 집',e:'🏅',p:0,g:0,m:100,img:'img/sk/m27.webp',a:0,h:8,from:MS2},{n:'눈 내린 크리스마스 집',e:'🏅',p:0,g:0,m:150,img:'img/sk/m28.webp',a:6,h:5,from:MS2},
  /* 🏅 3차 (1월) */
- {n:'귤 가게',e:'🏅',p:0,g:0,m:30,img:'img/sk/m31.webp',a:2,h:0,from:MS3},{n:'북극곰 가게',e:'🏅',p:0,g:0,m:30,img:'img/sk/m32.webp',a:0,h:3,from:MS3},
- {n:'코코아 머그 가게',e:'🏅',p:0,g:0,m:50,img:'img/sk/m34.webp',a:3,h:0,from:MS3},{n:'이글루 가게',e:'🏅',p:0,g:0,m:50,img:'img/sk/m30.webp',a:0,h:4,from:MS3},
- {n:'복주머니 가게',e:'🏅',p:0,g:0,m:80,img:'img/sk/m36.webp',a:4,h:0,from:MS3},{n:'군고구마 가게',e:'🏅',p:0,g:0,m:80,img:'img/sk/m35.webp',a:0,h:6,from:MS3},
- {n:'얼음 성',e:'🏅',p:0,g:0,m:120,img:'img/sk/m33.webp',a:0,h:8,from:MS3},{n:'설날 한옥 떡집',e:'🏅',p:0,g:0,m:150,img:'img/sk/m29.webp',a:6,h:5,from:MS3},
+ {n:'귤 가게',e:'🏅',p:0,g:0,m:250,img:'img/sk/m31.webp',a:2,h:0,from:MS3},{n:'북극곰 가게',e:'🏅',p:0,g:0,m:300,img:'img/sk/m32.webp',a:0,h:3,from:MS3},
+ {n:'코코아 머그 가게',e:'🏅',p:0,g:0,m:300,img:'img/sk/m34.webp',a:3,h:0,from:MS3},{n:'이글루 가게',e:'🏅',p:0,g:0,m:200,img:'img/sk/m30.webp',a:0,h:4,from:MS3},
+ {n:'복주머니 가게',e:'🏅',p:0,g:0,m:150,img:'img/sk/m36.webp',a:4,h:0,from:MS3},{n:'군고구마 가게',e:'🏅',p:0,g:0,m:100,img:'img/sk/m35.webp',a:0,h:6,from:MS3},
+ {n:'얼음 성',e:'🏅',p:0,g:0,m:250,img:'img/sk/m33.webp',a:0,h:8,from:MS3},{n:'설날 한옥 떡집',e:'🏅',p:0,g:0,m:150,img:'img/sk/m29.webp',a:6,h:5,from:MS3},
  /* ⭐ 11/19 별 300개 */{n:'별 왕관 가게',e:'👑',p:0,g:0,st:300,img:'img/sk/s1.webp'}];
-const SLOTS=[{k:'skin',n:'외관',L:SKIN},{k:'sign',n:'간판',L:SIGN},{k:'shape',n:'틀 모양',L:MSH},{k:'top',n:'지붕 장식',L:TOP},{k:'awn',n:'차양',L:AWN},{k:'wall',n:'벽',L:WALL},{k:'floor',n:'바닥',L:FLOOR},{k:'sL',n:'왼쪽 장식',L:SIDE},{k:'sR',n:'오른쪽 장식',L:SIDE},{k:'mas',n:'마스코트',L:MAS},{k:'lit',n:'조명',L:LIT},{k:'sky',n:'하늘',L:SKY}];
+/* ✨ 12/5 가게 주변 효과 (메달 · 보이기만) — fx = js/fx.js 종류 번호 · win = 겨울(12~2월)에만 팔아요 · from = 그날부터 */
+const FXL=[{n:'효과 없음',e:'🚫',p:0,g:0,off:1},{n:'붕어 비눗방울',e:'🫧',p:0,g:0,m:300,img:'img/fx/t_1.webp',fx:1},{n:'하트 퐁퐁',e:'💗',p:0,g:0,m:250,img:'img/fx/t_2.webp',fx:2},{n:'반짝이 가루',e:'✨',p:0,g:0,m:200,img:'img/fx/t_3.webp',fx:3},{n:'함박눈',e:'❄️',p:0,g:0,m:200,img:'img/fx/t_4.webp',fx:4,win:1},{n:'팔랑 나비',e:'🦋',p:0,g:0,m:150,img:'img/fx/t_5.webp',fx:5},{n:'벚꽃잎',e:'🌸',p:0,g:0,m:250,img:'img/fx/t_6.webp',fx:6,from:1803826800000}];
+const SLOTS=[{k:'skin',n:'외관',L:SKIN},{k:'sign',n:'간판',L:SIGN},{k:'shape',n:'틀 모양',L:MSH},{k:'top',n:'지붕 장식',L:TOP},{k:'awn',n:'차양',L:AWN},{k:'wall',n:'벽',L:WALL},{k:'floor',n:'바닥',L:FLOOR},{k:'sL',n:'왼쪽 장식',L:SIDE},{k:'sR',n:'오른쪽 장식',L:SIDE},{k:'mas',n:'마스코트',L:MAS},{k:'lit',n:'조명',L:LIT},{k:'sky',n:'하늘',L:SKY},{k:'fx',n:'주변 효과',L:FXL}];
 const GR=[{n:'노점',e:'🛒',at:0},{n:'골목 가게',e:'🏠',at:60},{n:'동네 맛집',e:'🍴',at:250},{n:'줄 서는 가게',e:'🚶',at:700},{n:'소문난 명가',e:'🏮',at:1500},{n:'전국구 맛집',e:'🌏',at:3000},{n:'전설의 가게',e:'👑',at:6000}];
 const charmOf=it=>{const v=it.p>0?it.p:(it.st?it.st*1500:0);return v>0?Math.floor(Math.log2(v/200+1)):0};
 /* ---------- 저장 ---------- */
-const DEF=()=>({v:1,name:'',seed:(Math.random()*4294967296)>>>0,coins:0,day:1,up:{mold:0,speed:0,auto:1,pat:0,deco:0,loc:0},autoG:1,nf:1,nfUse:1,fu:[0,0,0,0,0,0],served:0,days:0,stars:0,dex:{},dexS:{},dexAll:0,own:{skin:[0],shape:[0],top:[0],sign:[0],awn:[0],wall:[0],floor:[0],sL:[0],sR:[0],mas:[0],lit:[0],sky:[0]},eq:{skin:0,shape:0,top:0,sign:0,awn:0,wall:0,floor:0,sL:0,sR:0,mas:0,lit:0,sky:0},avg:0,bestNet:0,bestCombo:0,snd:true,fur:null,inv:{},room:5,r5:1,st:{bake:1,serve:1,promo:0},bought:[]});
+const DEF=()=>({v:1,name:'',seed:(Math.random()*4294967296)>>>0,coins:0,day:1,up:{mold:0,speed:0,auto:1,pat:0,deco:0,loc:0},autoG:1,nf:1,nfUse:1,fu:[0,0,0,0,0,0],served:0,days:0,stars:0,dex:{},dexS:{},dexAll:0,own:{skin:[0],shape:[0],top:[0],sign:[0],awn:[0],wall:[0],floor:[0],sL:[0],sR:[0],mas:[0],lit:[0],sky:[0],fx:[0]},eq:{skin:0,shape:0,top:0,sign:0,awn:0,wall:0,floor:0,sL:0,sR:0,mas:0,lit:0,sky:0,fx:0},avg:0,bestNet:0,bestCombo:0,snd:true,fur:null,inv:{},room:5,r5:1,st:{bake:1,serve:1,promo:0},bought:[]});
 let save=DEF();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object'){if(Array.isArray(o.fur))o.fur=o.fur.filter(f=>!f.pend);save=Object.assign(DEF(),o);save.up=Object.assign(DEF().up,o.up);save.own=Object.assign(DEF().own,o.own);if(!save.st||typeof save.st!=='object')save.st=DEF().st;if(!Array.isArray(save.bought))save.bought=[];save.eq=Object.assign(DEF().eq,o.eq);if(!save.dex)save.dex={};if(!Array.isArray(save.fu))save.fu=[0,0,0,0,0,0];if(!save.inv||typeof save.inv!=='object')save.inv={};if(!(save.room>=4))save.room=4;if(!o.r5){/* 📐 11/8 모든 가게 +1칸 */save.room=Math.min(11,save.room+1);save.bought=save.bought.map(x=>(x|0)+1);save.r5=1}if(!save.dexS)save.dexS={}
  /* 🤖 12/2 사용자: 자동 반죽기는 처음부터. 이미 산 가게는 5,000코인을 한 번 돌려줘요 (autoG 표시로 두 번 안 받아요) */
  if(!o.autoG){const paid=((o.up&&o.up.auto)|0)>0;save.up.auto=1;save.autoG=1;if(paid)save.coins=(save.coins|0)+5000;setTimeout(()=>{try{store();if(paid)toast('🤖 자동 반죽기가 이제 기본이에요! 산 값 🪙5,000을 돌려드렸어요')}catch(e){}},1800)}
@@ -104,7 +106,7 @@ const shopLv=()=>Math.min(40,1+Math.floor(Math.sqrt(decoScore()/20)));
 /* ---------- 상태 ---------- */
 let scr='home',paused=false,acc=0,last=0,run=null,s=null,ui={ft:[],pa:[],rb:0,ma:[],tp:[],fly:[],coin:[],shake:0,hud:0},prev=null,dtab=0,goals=[],bg=null;
 const walk=[0,1,2,3].map(i=>({off:i*131,sp:22+i*7,an:R.an[(i*3+1)%12]}));
-const show=n=>{['hm','dc','up','res','pause','set','col','nm','rk','vs','led','stv','gbv','fdv'].forEach(i=>$(i).style.display=i===n?'block':'none');$('home2').style.display=scr==='game'||scr==='cafe'?'block':'none';$('toast').classList.toggle('top',scr==='game'||scr==='cafe')};
+const show=n=>{['hm','dc','up','res','pause','set','col','sp','nm','rk','vs','led','stv','gbv','fdv'].forEach(i=>$(i).style.display=i===n?'block':'none');$('home2').style.display=scr==='game'||scr==='cafe'?'block':'none';$('toast').classList.toggle('top',scr==='game'||scr==='cafe')};
 function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1800)}
 const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 function ask(btn,label,fn){if(btn.dataset.a!=='1'){btn.dataset.a='1';btn.dataset.o=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.dataset.a==='1'){btn.dataset.a='0';btn.textContent=btn.dataset.o}},3000)}else{btn.dataset.a='0';btn.textContent=btn.dataset.o;fn()}}
@@ -149,8 +151,10 @@ function starShop(){const coin=Math.max(10000,Math.round(Math.max(0,BIZ.rates(sa
  return[{e:'🪙',n:'코인 주머니',c:5,d:'🪙 '+fmt(coin)+' (자동 영업 2시간치)',buy:()=>{save.coins+=coin;toast('🪙 +'+fmt(coin)+' 받았어요!');bizBtn()}},
   {e:'🎫',n:'강화권 1장',c:15,d:'가구 ★ 강화에 써요',buy:()=>{save.tix=(save.tix|0)+1;toast('🎫 강화권 +1 (지금 '+save.tix+'장)')}},fu('st_rug'),fu('st_lamp'),fu('st_sofa')]}
 function starRw(){const rw=[];SLOTS.forEach(sl=>sl.L.forEach((it,i)=>{if(!it.p&&it.st&&!rw.some(x=>x.n===it.n))rw.push({n:it.n,e:it.e,st:it.st,sl:sl.n,k:sl.k,i,own:save.own[sl.k].includes(i)})}));return rw.sort((a,b)=>a.st-b.st)}
-function starDot(){const b=$('h4');if(!b)return;const n=starRw().filter(x=>!x.own&&save.stars>=x.st).length;b.style.position='relative';b.innerHTML='📖 도감'+(n?'<i style="position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#ff4a3a;color:#fff;font-size:14px;line-height:22px;font-style:normal;box-shadow:0 2px 0 #c02a1a">'+n+'</i>':'')}
-function bizBtn(){starDot();const b=$('biz');if(!b)return;if(save.debt>0){b.className='debt';b.textContent='💸 밀린 돈 '+fmt(Math.ceil(save.debt))}else{const r=BIZ.rates(save,bctx());b.className='';b.textContent='💼 영업 중 '+(r.net>=0?'+':'−')+fmt(Math.abs(Math.round(r.net)))+'/시간'}}
+function starDot(){const b=$('h4');if(!b)return;const n=starRw().filter(x=>!x.own&&save.stars>=x.st).length;b.style.position='relative';const h='📖 도감'+(n?'<i style="position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#ff4a3a;color:#fff;font-size:14px;line-height:22px;font-style:normal;box-shadow:0 2px 0 #c02a1a">'+n+'</i>':'');if(b._h===h)return;b._h=h;b.innerHTML=h}
+/* 12/5 VOC '영업 중·도감 버튼이 떨려요' → 1초마다 글자를 새로 쓰면 이모지 → 그림(ICON) 바꿔치기가 매번 다시 일어나 흔들렸어요. 내용이 바뀔 때만 써요 */
+function setT(b,c,t){if(b._t===t&&b.className===c)return;b._t=t;b.className=c;b.textContent=t}
+function bizBtn(){starDot();const b=$('biz');if(!b)return;if(save.debt>0)setT(b,'debt','💸 밀린 돈 '+fmt(Math.ceil(save.debt)));else{const r=BIZ.rates(save,bctx());setT(b,'','💼 영업 중 '+(r.net>=0?'+':'−')+fmt(Math.abs(Math.round(r.net)))+'/시간')}}
 /* 계절: 14일마다 바뀌어요 (봄→여름→가을→겨울) */
 const seasonOf=d=>Math.floor((d-1)/14)%4,SEAS=['🌸 봄','☀️ 여름','🍂 가을','❄️ 겨울'];
 /* ---------- 실제 날짜 (한국 시간, 모두 같은 날씨·이벤트·목표) ---------- */
@@ -278,13 +282,15 @@ const skyNt=k=>k===2||k===6||!!(SKY[k]&&SKY[k].nt);
 function skyBg(k){const s=SKY[k];if(!s||!s.img)return null;let im=window.ART_IMG&&ART_IMG['bg_'+s.img];if(!im&&typeof ART_LOAD==='function'){ART_LOAD({['bg_'+s.img]:'img/bg_'+s.img+'.webp'});im=ART_IMG['bg_'+s.img]}return{im,gr:s.gr,hf:s.hf}}
 function skyCols(k){let c=SKYC[k]||SKYC[0];if(k===0){const se=seasonNow();if(se===2)c=['#8fcdff','#e6f4ff'];else if(se===3)c=['#b8cde4','#eef4fb'];else if(se===0)c=['#b6e0ff','#f4f9ff']}return c}
 function look(pv){const sk=id_('sky',pv),wi=id_('wall',pv);return{g:grade(),cafe:BIZ.cafeOn(save),xmas:window.XMAS&&XMAS(),staff:BIZ.useSt(save),f2v:F2V,st:BIZ.f2Of(save)>0,n:F2V?(pv&&pv.k==='room2'?pv.id:UPN()):pv&&pv.k==='room'?pv.id:save.room,wall:{c:(WALL[wi]||WALL[0]).c,id:wi},floor:id_('floor',pv),sky:skyCols(sk),sk0:!sk,bg:skyBg(sk),night:skyNt(sk),mg:mgKey(),awn:id_('awn',pv),sign:id_('sign',pv),name:nm(),top:id_('top',pv),lit:id_('lit',pv),sL:SIDE[id_('sL',pv)]||SIDE[0],sR:SIDE[id_('sR',pv)]||SIDE[0],mas:MAS[id_('mas',pv)]||MAS[0]}}
+/* ✨ 주변 효과: 집·구경 화면은 가게가 화면보다 크게 보일 때가 많아서 '보이는 화면' 기준 (뒤쪽은 지붕 뒤 하늘, 앞쪽은 양옆) */
+const HB={x:225,base:470,h:380,w:380},VB={x:225,base:580,h:440,w:400};
 function drawHome(t,deco){
  cx.fillStyle='#4a3426';cx.fillRect(0,0,W,H);
- if(deco&&dtabK()==='skin'){SV.preview(t,myD(prev),0,H-DPH+30);return}
+ if(deco&&(dtabK()==='skin'||dtabK()==='fx')){SV.preview(t,myD(prev),0,H-DPH+30);return}
  if(deco){const lk=look(prev);lk.staff={};IS.draw(t,lk,FUR(),{top:56,bottom:H-DPH,edit:dtabK()==='fur',sel:dsel,ghost:dghost,noCust:true,wedit:dtabK()==='fur'&&(FCAT[fcat].k==='wall'||!!(dpick&&IS.WK[dpick])||!!(dsel&&IS.WK[dsel.k]))});
   if(F2V){rr(W/2-46,62,92,30,15,'rgba(255,241,196,.95)');tx('🏢 '+FLN(),W/2,77,16,'#5a3a22','center')}
   if(dtabK()==='shape'){const sid=id_('shape',prev);rr(W-150,64,138,108,18,'rgba(255,248,236,.95)');bread(W-81,110,.9,'#e8a840',{shp:sid});tx(MSH[sid].n,W-81,154,14,'#5a3a22','center','#fff')}}
- else{IS.draw(t,look(null),FUR(),{top:64,bottom:518,junk:!F2V,stTag:true,vil:1});if(F2V){rr(W/2-46,176,92,30,15,'rgba(255,241,196,.95)');tx('🏢 '+FLN(),W/2,191,16,'#5a3a22','center')}const g=cx.createLinearGradient(0,470,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(30,18,10,.55)');cx.fillStyle=g;cx.fillRect(0,470,W,330);hud();
+ else{const fk=eqG('fx')|0;IS.draw(t,look(null),FUR(),{top:64,bottom:518,junk:!F2V,stTag:true,vil:1,fxB:fk?()=>SFX.draw(cx,t,fk,HB,{n:lowFps?5:9,sc:.6,edge:1}):null});if(fk)SFX.draw(cx,t,fk,HB,{front:true,n:lowFps?5:9,sc:.6,edge:1});if(F2V){rr(W/2-46,176,92,30,15,'rgba(255,241,196,.95)');tx('🏢 '+FLN(),W/2,191,16,'#5a3a22','center')}const g=cx.createLinearGradient(0,470,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(30,18,10,.55)');cx.fillStyle=g;cx.fillRect(0,470,W,330);hud();
   if(scr==='home'){if(bizPop>0&&t-bizT>2.5){bizFl.push({v:bizPop,t});bizPop=0;bizT=t}bizFl=bizFl.filter(f=>t-f.t<1.8);bizFl.forEach(f=>{const u=(t-f.t)/1.8;cx.globalAlpha=1-u*u;tx('+'+fmt(f.v)+' 🪙',16,(INSTALL.standalone()?132:180)-u*12,18,'#fff6c0','left','#5a3a22');cx.globalAlpha=1})}else bizPop=0}}
 function gradeFloorBase(){return['#b8b4ac','#d2a46a','#c89a64','#6fbf5a','#8a867c','#9a968e','#9a80d8','#e8b8c8','#b88350','#9cc8e8','#c89a64','#b898d8','#d8b058','#f2dc8a','#a8dcc0','#c8b4e8','#d8c6a8','#9cc8f0','#e8b4c4','#5a3420','#d8c8a8'][save.eq.floor]||'#b8b4ac'}
 
@@ -323,7 +329,7 @@ function adBind(){const b=$('adx');if(!b)return;b.onclick=async()=>{if(b.disable
  else{b.disabled=false;b.style.opacity=1;b.innerHTML='📺 못 받았어요 · 다시 누르기<br><small>광고를 끝까지 보면 받아요</small>'}}}
 /* ---------- ✨ 버튼은 하나씩 열려요 (처음엔 꼭 필요한 것만) ----------
    새로 가게를 연 사람만(save.d0). 예전부터 하던 사람은 다 열려 있어요. 열리면 'NEW' 표시 + 알림 */
-const UNL=[{id:'nst',e:'🏙️',n:'붕어빵 동네',ok:a=>a.days>=1||a.age>=1},{id:'nb',e:'🏘️',n:'가게 순위',ok:a=>a.days>=1||a.age>=1},{id:'h4',e:'📖',n:'도감',ok:a=>a.days>=1},{id:'nbs',e:'📤',n:'내 가게 자랑',ok:a=>a.days>=2||a.age>=1},{id:'nnt',e:'📮',n:'방명록',ok:a=>a.age>=1},{id:'nms',e:'🏅',n:'메달 상점',ok:a=>a.age>=1||(window.MEDAL&&MEDAL.get().n>0)}];
+const UNL=[{id:'nst',e:'🏙️',n:'붕어빵 동네',ok:a=>a.days>=1||a.age>=1},{id:'nb',e:'🏘️',n:'가게 순위',ok:a=>a.days>=1||a.age>=1},{id:'h4',e:'📖',n:'도감',ok:a=>a.days>=1},{id:'nbs',e:'📤',n:'내 가게 자랑',ok:a=>a.days>=2||a.age>=1},{id:'nnt',e:'📮',n:'방명록',ok:a=>a.age>=1},{id:'h7',e:'🛍️',n:'상점',ok:a=>a.days>=1||(window.MEDAL&&MEDAL.get().n>0)}];
 function unlockUI(){const fresh=save.d0>0,a={days:save.days|0,age:fresh?dayKey()-save.d0:99};if(!Array.isArray(save.unl))save.unl=[];const nw=[];
  for(const u of UNL){const el=$(u.id);if(!el)continue;const on=!fresh||u.ok(a);el.classList.toggle('lk0',!on);
   if(on&&fresh&&!save.unl.includes(u.id)){save.unl.push(u.id);nw.push(u);el.classList.add('nw0');el.addEventListener('click',()=>el.classList.remove('nw0'),{once:true})}}
@@ -387,8 +393,38 @@ function cbCard(){if(!cbCan())return false;const g=save.cbP.g,r=CBR(g),c=cbCoin(
  bzShow('🎁','다시 와 줘서 고마워요!','<div style="text-align:center"><p style="margin:0 0 6px;font-size:17px">'+g+'일 만이에요! 직원들이 기다렸어요 🐟</p><p style="margin:6px 0 0;font-size:19px">돌아온 선물: <b style="color:#e8642a">'+txt+'</b></p><p class="ht" style="margin:6px 0 0">'+(g>=7?'일주일 넘게 쉬었으니 더 크게 준비했어요':'7일 넘게 쉬다 오면 더 큰 선물이에요')+'</p></div>',
   '🎁 받기',()=>{if(!cbCan())return;save.coins+=c;save.tix=(save.tix|0)+r.x;if(r.m&&window.MEDAL&&MEDAL.add)MEDAL.add(r.m);save.cbD=dayKey();delete save.cbP;store();snd('fanfare');if(window.JUICE)JUICE.confetti(120);toast('🎁 '+txt+' 받았어요!');renderHome();bizBtn();popNext()});return true}
 /* 홈에 들어올 때 선물 창 차례: 돌아온 선물 → 크리스마스 달력 → 출석 */
-const popAny=()=>cbCard()||(advCan()&&advCard())||attCard();
-const popNext=()=>setTimeout(()=>{if(scr==='home'&&$('bz').style.display!=='block')popAny()},700);
+/* ---------- 🎁 12/6 새 가게 7일 선물 (B안 '둘째 날 다시 올 이유', 사용자 '7일차까지 한꺼번에') ----------
+   새로 연 가게만(첫날 흐름을 마친 가게 · 이미 연 지 2일 안 된 가게도). 날짜가 바뀌면 다음 칸 하나 — 하루 빠져도 끊기지 않고 이어져요.
+   1 첫 가구(첫날) · 2 🗺️ 동네 자리 고르기 · 3 가구 상자 · 4 🎫 강화권 2 · 5 🏅 메달 20 · 6 큰 가구 상자 · 7 🦋 팔랑 나비(주변 효과, 영구)
+   기존 가게는 받지 않아요. 7일째 나비는 보이기만 하는 효과라 수입·순위와 상관없어요. */
+const N7=[{e:'🪑',n:'첫 가구'},{e:'🗺️',n:'동네 자리'},{e:'🎁',n:'가구 상자'},{e:'🎫',n:'강화권 2장'},{e:'🏅',n:'메달 20개'},{e:'🎀',n:'큰 상자'},{e:'🦋',n:'팔랑 나비'}];
+const N7T=['','🗺️ 동네에 우리 가게 자리 고르기','🎁 귀여운 가구 3종 중 하나','🎫 가구 ★을 올리는 강화권 2장','🏅 메달 20개 (상점에서 외관·효과)','🎀 멋진 가구 3종 중 하나','🦋 가게 둘레에 나비가 날아요 (영구)'];
+const N7B1=['bean_p','d_lolli','tank'],N7B2=['st_sofa','carousel','fountain'];
+const n7=()=>{if(!save.n7&&save.name&&save.f1done&&save.d0&&dayKey()-save.d0<=2)save.n7={g:1,last:save.d0,t:Date.now()};return save.n7||null};
+const n7Can=()=>{const N=n7();return!!N&&N.g<7&&dayKey()>N.last};
+function n7Board(hl){const N=n7()||{g:1};return'<div class="n7b">'+N7.map((x,i)=>{const d=i+1,done=d<=N.g&&!(hl&&d===hl),cur=hl===d,nx=!hl&&d===N.g+1;return'<div class="n7t'+(done?' n7k':cur?' n7c':nx?' n7n':'')+'"><b>'+(done?'✅':x.e)+'</b><span>'+d+'일</span><small>'+x.n+'</small>'+(nx?'<i>내일</i>':'')+'</div>'}).join('')+'</div>'}
+function n7Line(){const N=n7();if(!N)return'';if(n7Can())return'<div class="evl" id="n7l" style="background:#fff0d8">🎁 <b>7일 선물 '+(N.g+1)+'일째</b> · 오늘 선물 받기 ›</div>';
+ if(N.g>=2&&!N.pk)return'<div class="evl" id="n7l" style="background:#e9f6e2">🗺️ <b>동네에 우리 가게 자리 고르기</b> ›</div>';
+ if(N.g<7)return'<div class="evl" id="n7l" style="background:#f3ecff">🎁 7일 선물 '+N.g+'/7 · 내일: '+N7T[N.g]+'</div>';return''}
+function n7Card(){if(!n7Can())return false;const N=n7(),d=N.g+1;
+ bzShow('🎁','새 가게 7일 선물 · '+d+'일째!','<div style="text-align:center">'+n7Board(d)+'<p style="margin:10px 0 0;font-size:18px">오늘 선물: <b style="color:#e8642a">'+N7T[d-1]+'</b></p>'+(d<7?'<p class="ht" style="margin:6px 0 0">내일은 '+N7T[d]+'</p>':'<p class="ht" style="margin:6px 0 0">마지막 선물이에요! 7일 동안 고마워요 💛</p>')+'</div>','🎁 받기',()=>n7Claim(d));return true}
+function n7Claim(d){const N=n7();if(!N||N.g+1!==d||!n7Can())return;N.g=d;N.last=dayKey();store();snd('fanfare');if(window.JUICE)JUICE.confetti(d===7?150:90);renderHome();
+ if(d===2){bzShow('🗺️','동네에 우리 가게 자리를 골라요','<p style="text-align:center;margin:0">동네 지도에서 <b style="color:#e8a020">반짝이는 빈 칸</b>을 누르면<br>그 자리에 우리 가게가 생겨요<br><small style="opacity:.8">골목은 무료 · 옆집 이웃도 구경해 봐요</small></p>','🗺️ 지도 열기',n7Pick,'나중에',popNext);return}
+ if(d===3||d===6){n7Box(d===3?N7B1:N7B2,d===3?'🎁 가구 상자!':'🎀 큰 가구 상자!');return}
+ if(d===4){save.tix=(save.tix|0)+2;store();bzShow('🎫','강화권 2장!','<p style="text-align:center;margin:0">꾸미기에서 가구를 고르고 <b>★ 올리기</b>를 누르면<br>코인 없이 한 단계 올라가요 (가게 매력 ↑)</p>','🎨 꾸미기',()=>openDeco('home'),'좋아요',popNext);return}
+ if(d===5){if(window.MEDAL&&MEDAL.add)MEDAL.add(20);bzShow('🏅','메달 20개!','<p style="text-align:center;margin:0">메달은 <b>🛍️ 상점</b>에서<br>예쁜 외관·벽지·<b>✨ 주변 효과</b>를 사는 데 써요<br><small style="opacity:.8">🔥 챌린지와 꾸미기 순위로도 모여요</small></p>','🛍️ 상점 보기',()=>openShop(1),'좋아요',popNext);return}
+ if(d===7){save.own.fx=save.own.fx||[0];if(!save.own.fx.includes(5))save.own.fx.push(5);if(!(save.eq.fx|0))save.eq.fx=5;store();try{syncShop()}catch(e){}if(window.SFX)SFX.pre(5);
+  bzShow('🦋','팔랑 나비가 날아왔어요!','<p style="text-align:center;margin:0">이제 우리 가게 둘레에 <b>나비</b>가 날아요<br>동네 지도에서 이웃들도 볼 수 있어요<br><small style="opacity:.8">🛍️ 상점 › 메달 상점에서 다른 효과로 바꿀 수 있어요</small></p>','🗺️ 동네에서 보기',()=>{stFocus=myLot()?{tw:myTown(),l:myLot()}:null;openStreet()},'좋아요',popNext);return}
+ popNext()}
+function n7Box(L,title){const it=L.map(k=>IS.CK(k));f1Pick(title,'우리 가게에 둘 가구를 <b>하나</b> 골라요',it.map(f=>({img:'img/fu/'+f.k+'.webp?v=1',n:f.n})),i=>{const k=L[i];save.inv[k]=(save.inv[k]|0)+1;store();toast('📦 '+it[i].n+' — 보관함에 넣었어요');
+  bzShow('📦',it[i].n+'!','<p style="text-align:center;margin:0">지금 가게에 놓아 볼까요?<br><small style="opacity:.8">꾸미기 › 📦 내 가구에도 있어요</small></p>','🎨 바로 놓기',()=>{openDeco('home');dpick=k;dsel=null;renderDeco()},'나중에',popNext)})}
+/* 🗺️ 2일째: 동네 지도 고르기 모드 — 골목 빈 칸이 반짝, 누르면 무료로 옮겨요(stMove) */
+let stPk7=false;
+function n7Pick(){if(!window.NET||NET.off||!NET.lotMove){toast('📶 인터넷이 연결되면 동네 자리를 고를 수 있어요 · 첫 화면에서 다시 할 수 있어요');return}stPk7=true;const ml=myLot();stFocus=ml?{tw:myTown(),l:ml}:null;openStreet('alley');toast('✨ 반짝이는 빈 칸을 눌러 자리를 골라요')}
+function n7Picked(){const N=save.n7;if(!stPk7&&!(N&&N.g>=2&&!N.pk))return;stPk7=false;if(N&&!N.pk){N.pk=1;store();setTimeout(()=>{snd('fanfare');if(window.JUICE)JUICE.confetti(120);bzShow('🏡','여기가 우리 가게 자리예요!','<p style="text-align:center;margin:0">이웃 가게를 눌러 <b>구경</b>하고 💖 좋아요를 남겨 봐요<br><small style="opacity:.8">이웃도 우리 가게를 구경하러 와요</small></p>','좋아요!')},600)}}
+/* 12/6 새 가게는 7일 선물을 맨 먼저 (가장 중요한 '다시 올 이유') */
+const popAny=()=>n7Card()||cbCard()||(advCan()&&advCard())||attCard();
+const popNext=()=>setTimeout(()=>{if(scr==='home'&&$('bz').style.display!=='block'&&!f1Busy()&&![...document.querySelectorAll('.ov')].some(o=>o.id!=='hm'&&o.style.display==='block'))popAny()},700);
 /* ---------- 📅 오늘의 사건 ---------- */
 const grpTxt=g=>!g?'':g.ok?'<div class="sum" style="background:#d8f5dc"><b>🚌 단체 주문 완료!</b> +'+fmt(g.rw)+'🪙 · ⭐ 평점 +0.2</div>':'<div class="sum">🚌 단체 주문 '+g.got+' / '+g.need+'명 · '+hm(Math.max(0,(save.ev.until-Date.now())/3600e3))+' 남았어요</div>';
 const EVT={group:['🚌','단체 주문이 들어왔어요!',c=>'근처 회사에서 붕어빵 단체 주문! <b>3시간 안에</b> 🙋 도와주기(붕어빵·음료)로 <b>손님 '+BIZ.GRP_NEED+'명</b>을 대접하면 <b>+'+fmt(c.grp)+'🪙</b> · ⭐ +0.2<br><small>못 하면 평점 −0.3</small>','🚌 받을게요!','다음에요'],
@@ -418,7 +454,7 @@ function invCheck(force,then){const R=save.ivR||[];if(!save.name||R.length>=IVMA
   if(got){save.coins+=c;if(window.MEDAL&&MEDAL.add)MEDAL.add(5*got);store();bizBtn();snd('fanfare');if(window.JUICE)JUICE.confetti(120);toast('💌 초대한 친구 '+got+'명이 가게를 열었어요! 🪙'+fmt(c)+' · 🏅'+(5*got)+' ('+R2.length+'/'+IVMAX+')')}store();then&&then()}).catch(()=>{then&&then()}),()=>{ivAt=0;then&&then()})}
 window.addEventListener('net-ready',()=>{if(save.name){ivAt=0;invTick()}});
 function renderHome(){setTimeout(hmLay,0);rcpBtn();unlockUI();starDot();noteBadge();noteCheck();if(save.name){dayTick();invTick();const ne=BIZ.evNew(save,Date.now());if(ne){/* 🌧️ 사건은 오늘 날씨가 비·눈일 때만 (맑은 날엔 다른 사건) */if(ne.k==='rain'&&!/🌧/.test(todayWx().wea.e||''))ne.k=['influ','fest','rival'][ne.dk%3];store()}}const lv=shopLv();goals=goalsFor(dayKey(),lv);const w=todayWx(),gd=gdone();
- $('hg').innerHTML='<div class="ghd"><b>📋 오늘 목표 <small style="font-weight:400;opacity:.7">⭐</small></b><span>'+w.wea.e+(w.ev?' '+R.ev[w.ev].e+' '+R.ev[w.ev].n:' '+w.wea.n)+'</span></div><div class="gl3">'+goals.map((g,i)=>{const q=gShort(g);return'<div class="'+(gd.done[i]?'ok':'')+'"><b>'+(gd.done[i]?'✅':q.e)+'</b>'+q.t+'</div>'}).join('')+'</div>'+hnWrap([evLine(),mgLine(),advLine(),(save.name&&att().n?attLine():'')]);{const x=$('hnx');if(x)x.onclick=e=>{e.stopPropagation();snd('tap');hnI++;hnShow()}}{const ml=$('mgl');if(ml)ml.onclick=()=>{snd('tap');mgCard()}}mgBtn();{const el=$('evl');if(el)el.onclick=()=>{snd('tap');evCard()}}{const vl=$('avl');if(vl)vl.onclick=()=>{snd('tap');advCard()}}{const al=$('atl');if(al)al.onclick=()=>{snd('tap');if(!attCard())toast('📅 오늘 선물은 받았어요 · 내일 또 와요!')}}
+ $('hg').innerHTML='<div class="ghd"><b>📋 오늘 목표 <small style="font-weight:400;opacity:.7">⭐</small></b><span>'+w.wea.e+(w.ev?' '+R.ev[w.ev].e+' '+R.ev[w.ev].n:' '+w.wea.n)+'</span></div><div class="gl3">'+goals.map((g,i)=>{const q=gShort(g);return'<div class="'+(gd.done[i]?'ok':'')+'"><b>'+(gd.done[i]?'✅':q.e)+'</b>'+q.t+'</div>'}).join('')+'</div>'+hnWrap([n7Line(),evLine(),mgLine(),advLine(),(save.name&&att().n?attLine():'')]);{const nl=$('n7l');if(nl)nl.onclick=()=>{snd('tap');if(n7Card())return;const N=n7();if(N&&N.g>=2&&!N.pk){n7Pick();return}toast('🎁 내일 또 와요! '+(N?N7T[N.g]||'':''))}}{const x=$('hnx');if(x)x.onclick=e=>{e.stopPropagation();snd('tap');hnI++;hnShow()}}{const ml=$('mgl');if(ml)ml.onclick=()=>{snd('tap');mgCard()}}mgBtn();{const el=$('evl');if(el)el.onclick=()=>{snd('tap');evCard()}}{const vl=$('avl');if(vl)vl.onclick=()=>{snd('tap');advCard()}}{const al=$('atl');if(al)al.onclick=()=>{snd('tap');if(!attCard())toast('📅 오늘 선물은 받았어요 · 내일 또 와요!')}}
  {const h=hbNow(),left=Math.max(0,HB1-h.n);$('h1').innerHTML='<span class="bl">🙋 도와주기</span><small style="display:block;font-size:12px;opacity:.75;margin-top:-2px">'+(left?'🎁 보너스 '+left+'/'+HB1+'판':h.n<HB2?'오늘은 50% (내일 100%)':'오늘은 20% (내일 100%)')+'</small>'}bizBtn()}
 /* 🧹 12/3 알림 줄은 하나씩 (› 로 넘겨 보기) */
 let hnI=0;function hnWrap(a){a=a.filter(Boolean);if(a.length<2)return a.join('');hnI%=a.length;return'<div class="hnw">'+a.map((h,i)=>'<div class="hnl" style="display:'+(i===hnI?'block':'none')+'">'+h+'</div>').join('')+'<button id="hnx">'+(hnI+1)+'/'+a.length+' ›</button></div>'}
@@ -428,7 +464,7 @@ $('nhd').onclick=e=>{e.stopPropagation();au();snd('tap');$('nhm').classList.togg
 $('nhm').querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{e.stopPropagation();$('nhm').classList.remove('on');const t=$(b.dataset.go);if(t)t.click()});
 document.addEventListener('click',e=>{const m=$('nhm');if(m&&m.classList.contains('on')&&!m.contains(e.target)&&!$('nhd').contains(e.target))m.classList.remove('on')},true);
 const nhdBadge=()=>{const b=$('nhd');if(!b)return;b.style.display=save.name&&scr==='home'?'block':'none';const h='🏘️ 동네'+(nNew?'<i>'+(nNew>=9?'9+':nNew)+'</i>':'');if(b.innerHTML!==h)b.innerHTML=h;const n=$('nhn');if(n){const h2='📮 방명록'+(nNew?'<i>새 글 '+(nNew>=9?'9+':nNew)+'</i>':'');if(n.innerHTML!==h2)n.innerHTML=h2}};
-function toHome(){scr='home';$('nhm').classList.remove('on');s=null;paused=false;prev=null;tipMake();if(f1Busy()){renderHome();show('hm');if(!f1Res&&!f1Fx){f1Res=true;setTimeout(()=>{f1Res=false;if(scr!=='home'||!f1Busy()||f1Fx)return;if(!save.f1b&&!(save.days|0))f1Boss();else if(!save.f1s&&!(save.days|0))f1Skin();else if(!(save.days|0))f1Intro();else if(!save.f1)f1Gift();else if(!save.f1g)f1Place();else f1Next()},700)}return}if(tipLeft()&&!save.tipH){save.tipH=1;store();setTimeout(()=>{if(scr==='home')toast('🧹 손님들이 팁·접시를 남겼어요! 가게 바닥에서 톡톡 눌러 모아요')},900)}renderHome();show('hm');attAuto(0);evAuto(0);setTimeout(()=>{if(scr!=='home'||$('bz').style.display==='block')return;if(save.name&&(save.days|0)>=1&&!mgr().k&&!save.mgAsk&&!f1Busy()){save.mgAsk=1;store();mgPick();return}decoWkReward()},2500)}
+function toHome(){/* 선물 창 뒤에 꾸미기·상점·동네에 다녀오면 남은 선물 창(출석 등)을 이어서 */if(attShown)setTimeout(popNext,400);scr='home';$('nhm').classList.remove('on');s=null;paused=false;prev=null;tipMake();if(f1Busy()){renderHome();show('hm');if(!f1Res&&!f1Fx){f1Res=true;setTimeout(()=>{f1Res=false;if(scr!=='home'||!f1Busy()||f1Fx)return;if(!save.f1b&&!(save.days|0))f1Boss();else if(!save.f1s&&!(save.days|0))f1Skin();else if(!(save.days|0))f1Intro();else if(!save.f1)f1Gift();else if(!save.f1g)f1Place();else f1Next()},700)}return}if(tipLeft()&&!save.tipH){save.tipH=1;store();setTimeout(()=>{if(scr==='home')toast('🧹 손님들이 팁·접시를 남겼어요! 가게 바닥에서 톡톡 눌러 모아요')},900)}renderHome();show('hm');attAuto(0);evAuto(0);setTimeout(()=>{if(scr!=='home'||$('bz').style.display==='block')return;if(save.name&&(save.days|0)>=1&&!mgr().k&&!save.mgAsk&&!f1Busy()){save.mgAsk=1;store();mgPick();return}decoWkReward()},2500)}
 /* 오늘의 사건 카드: 다른 창(자리 비운 동안·새 소식·선물 등)이 다 닫힌 뒤 한 번 자동으로 */
 function evAuto(n){if(evShown||!save.name||n>40||f1Busy())return;setTimeout(()=>{if(evShown)return;if(attCan()){evAuto(n+1);return}const busy=[...document.querySelectorAll('.ov')].some(o=>o.id!=='hm'&&getComputedStyle(o).display!=='none');
  if(scr!=='home'||busy){evAuto(n+1);return}evShown=true;evCard()},n?1500:1200)}
@@ -609,14 +645,14 @@ const thumbOf=k=>{if(THC[k])return THC[k];const v=TI.thumb(k);if(TI.imgReady(k))
 /* 11/13 그림이 아직 안 받아졌으면 카드가 비어 보여서: 받아지는 대로 카드 그림을 다시 그려요 */
 let thW=null;function thFix(){if(thW)return;let n=0;thW=setInterval(()=>{const ims=document.querySelectorAll('#dl img[data-k]');let left=0;ims.forEach(im=>{const k=im.dataset.k;if(TI.imgReady(k)){im.src=thumbOf(k);im.removeAttribute('data-k')}else left++});if(!left||++n>60){clearInterval(thW);thW=null}},250)}
 /* 🏅 메달 상점: 꾸미기 화면을 '메달 전용 탭'으로 열어요. 나중에 품목이 늘면 MG에 탭을 더해요 */
-const MG=[{k:'mskin',n:'🏠 메달 스킨',sl:['skin']},{k:'mwall',n:'🧱 벽지',sl:['wall']},{k:'mfloor',n:'🟫 바닥',sl:['floor']}];
+const MG=[{k:'mskin',n:'🏠 메달 스킨',sl:['skin']},{k:'mwall',n:'🧱 벽지',sl:['wall']},{k:'mfloor',n:'🟫 바닥',sl:['floor']},{k:'mfx',n:'✨ 효과',sl:['fx']}];
 /* 벽·바닥은 가격순으로 보여 줘요 (번호는 저장값이라 그대로) */
 const slOrd=sl=>{const o=sl.L.map((it,id)=>[it,id]);if(sl.k==='wall'||sl.k==='floor')o.sort((a,b)=>(a[0].m?1e12:a[0].p)-(b[0].m?1e12:b[0].p));return o};let dMed=false;
 const DT=()=>dMed?MG:DG;
 const dtabK=()=>{const g=DT()[dtab]||DT()[0];return g.sl?g.sl[Math.min(dsub,g.sl.length-1)]:g.k};
 /* 꾸미기는 처음부터 방 전체가 아래 판 위에 보이게 (나갈 때 원래 보기로) */
 let dFit0=null;
-function openMedal(from){dMed=true;openDeco(from||'home');dtab=0;dsub=0;const L=SKIN.map((it,i)=>i).filter(i=>SKIN[i].m);prev={k:'skin',id:L.find(i=>!save.own.skin.includes(i))??L[0]};renderDeco()}
+function openMedal(from,tab,k,id){dMed=true;openDeco(from||'home');dtab=tab|0;dsub=0;if(k!=null)prev={k,id};else{const L=SKIN.map((it,i)=>i).filter(i=>SKIN[i].m);prev={k:'skin',id:L.find(i=>!save.own.skin.includes(i))??L[0]}}renderDeco()}
 /* 12/5 퀄리티: 벽·바닥은 실제 모습 미리보기(img/dw), 하늘·차양은 색 견본 — 글만 있던 카드에 그림 */
 const AWC2=[['#e8584a','#fff6ec'],['#4a8ae8','#fff6ec'],['#4ab86a','#fff6ec'],['#ff8ab0','#fff0f6'],['#ffcf3a','#fff6ec'],['rb'],['#2a3a7a','#ffd23a'],['#ffb0c8','#fff0f6'],['#d4a020','#fff3c0'],['#6a4ac8','#e8dcff']];
 function slotPic(k,id){const box='display:block;margin:0 auto 2px;width:56px;height:40px;border-radius:9px;border:2px solid #7a5232;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);';
@@ -628,7 +664,7 @@ function slotPic(k,id){const box='display:block;margin:0 auto 2px;width:56px;hei
   return '<span style="'+box+'background:'+bg+';-webkit-mask:radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 0 0/9px 100% repeat-x;mask:radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 0 0/9px 100% repeat-x"></span>'}
  return ''}
 let dSc0=0;function openDeco(from,room){fun('s5');dSc0=decoScore();if(!dMed)dMed=false;if(dFit0==null){dFit0=IS.fit;IS.fit=true;IS.resetPan();zfK=''}save.dHint=(save.dHint|0)+1;dback=from;dtab=room?DG.length-1:0;dsub=0;prev=null;dsel=null;dpick=null;dghost=null;scr='deco';renderDeco();show('dc')}
-function lockOf(it){if(it.stp)return'🔒 ⭐ 별 상점에서 '+it.stp+'⭐';if(it.xm&&!(window.XMAS&&XMAS()))return'🔒 12월 한정';if(it.f2&&!BIZ.f2Of(save))return'🔒 🏢 2층을 올리면';if(it.from&&Date.now()<it.from){const d=new Date(it.from+9*3600e3);return'🔒 '+(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 공개'}if(it.g>grade())return'🔒 '+GR[it.g].e+' '+GR[it.g].n+' 등급';if(it.st&&save.stars<it.st)return'🔒 ⭐ '+it.st;return null}
+function lockOf(it){if(it.stp)return'🔒 ⭐ 별 상점에서 '+it.stp+'⭐';if(it.xm&&!(window.XMAS&&XMAS()))return'🔒 12월 한정';if(it.f2&&!BIZ.f2Of(save))return'🔒 🏢 2층을 올리면';if(it.win&&seasonNow()!==3)return'🔒 겨울(12~2월) 한정';if(it.from&&Date.now()<it.from){const d=new Date(it.from+9*3600e3);return'🔒 '+(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 공개'}if(it.g>grade())return'🔒 '+GR[it.g].e+' '+GR[it.g].n+' 등급';if(it.st&&save.stars<it.st)return'🔒 ⭐ '+it.st;return null}
 const f0=k=>IS.CK(k)||{n:'',p:0};const placed=k=>allFur().filter(it=>it.k===k).length,spare=k=>(save.inv[k]||0)-placed(k);
 const pendList=()=>{const L=allFur().filter(f=>f.pend);return{L,n:L.length,sum:L.reduce((a,f)=>a+((IS.CK(f.k)||{}).p||0),0)}};
 /* 🏢 2층 올리기·넓히기 (계단 자리 = 입구 옆 칸의 가구는 1·2층 모두 보관함으로) */
@@ -706,8 +742,8 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
   else{dbtn('da1',nx?'다음: '+nx.n+'×'+nx.n:'최대 크기예요!','dis');msg=nx?'카드를 눌러 넓어진 모습을 미리 봐요':'가장 넓은 가게예요 🎉'}
   dbtn('da2','✔ 완료','',()=>$('dx').click())}
  else{const sl=SLOTS.find(x=>x.k===tk);
-  slOrd(sl).forEach(([it,id])=>{if(dMed?!it.m:it.m&&!save.own[sl.k].includes(id))return;const own=save.own[sl.k].includes(id),eqd=eqG(sl.k)===id,lk=own?null:lockOf(it),free=!it.p&&it.st&&!lk;
-   card(it.img?'<img src="'+(it.img.indexOf('/')>=0?it.img:'img/bg_'+it.img+'.webp')+'" alt="" style="height:'+(sl.k==='skin'?52:38)+'px;display:block;margin:0 auto">':slotPic(sl.k,id)||it.e,it.n,eqd?'사용 중':own?'가지고 있어요':lk?lk.replace('🔒 ',''):free?'⭐ 보상':it.m?'🏅'+it.m+(sl.k==='skin'?' · '+skTxt(it):''):'🪙'+fmt(it.p),(prev&&prev.k===sl.k&&prev.id===id?'on':eqd?'eq':'')+(lk?' lk':''),()=>{prev={k:sl.k,id};renderDeco()})});
+  slOrd(sl).forEach(([it,id])=>{if(dMed?!(it.m||it.off):it.m&&!save.own[sl.k].includes(id))return;const own=save.own[sl.k].includes(id),eqd=eqG(sl.k)===id,lk=own?null:lockOf(it),free=!it.p&&it.st&&!lk;
+   card(it.img?'<img src="'+(it.img.indexOf('/')>=0?it.img:'img/bg_'+it.img+'.webp')+'" alt="" style="height:'+(sl.k==='skin'||sl.k==='fx'?52:38)+'px;display:block;margin:0 auto">':slotPic(sl.k,id)||it.e,it.n,eqd?'사용 중':own?'가지고 있어요':lk?lk.replace('🔒 ',''):free?'⭐ 보상':it.m?'🏅'+it.m+(sl.k==='skin'?' · '+skTxt(it):''):'🪙'+fmt(it.p),(prev&&prev.k===sl.k&&prev.id===id?'on':eqd?'eq':'')+(lk?' lk':''),()=>{prev={k:sl.k,id};renderDeco()})});
   const id=prev&&prev.k===sl.k?prev.id:eqG(sl.k),it=sl.L[id],own=save.own[sl.k].includes(id),eqd=eqG(sl.k)===id,lk=own?null:lockOf(it),free=!it.p&&it.st&&!lk;
   if(eqd)dbtn('da1','✅ 사용 중','dis');
   else if(own)dbtn('da1','바꾸기','go',()=>{eqS(sl.k,id);prev=null;store();snd('tap');renderDeco()});
@@ -767,9 +803,9 @@ cv.addEventListener('wheel',e=>{if(!panScr())return;e.preventDefault();zoomBy(Ma
 /* 🔍 전체 보기 ↔ 크게 보기 (큰 가게이거나 확대했을 때) · 🏙️ 거리 버튼(홈) */
 $('zf').onclick=()=>{IS.fit=!IS.fit;snd('tap');zfK='';zfSync()};
 $('flb').onclick=()=>{au();if(scr==='visit'){const v3=((vd&&vd.eq&&vd.eq.f3)|0)>=5,c=vFL||1;vFL=c>=(v3?3:2)?1:c+1;vF2=vFL>1;vPre=null;IS.reset();IS.resetPan();snd('tap')}else setFL(FLNEXT());flbK='';flbSync()};
-let zfK='';function zfSync(){const b=$('zf'),hm=scr==='home'&&$('hm').style.display==='block',on=panScr()&&scr!=='street'&&!(scr==='deco'&&dtabK()==='skin')&&!(scr==='home'&&!hm)&&(IS.canPan()||IS.fit),k=(on?scr+IS.fit+dtabK():'')+hm;if(k===zfK)return;zfK=k;
- $('nst').style.display=hm?'block':'none';$('nms').style.display=hm?'block':'none';$('nmg').style.display=hm&&save.name&&(save.days|0)>=1?'block':'none';b.style.display=on?'block':'none';if(!on)return;b.textContent=IS.fit?'🔎':'🔍';b.title=IS.fit?'크게 보기':'전체 보기';b.style.top=(scr==='deco'?H-DPH-50:scr==='visit'?560:hmZfY)+'px'}
-$('dx').onclick=()=>{if(dMed){dMed=false;prev=null;dtab=0;dsub=0;if(dFit0!=null){IS.fit=dFit0;dFit0=null;IS.resetPan();zfK=''}scr='home';toHome();return}const pd=pendList();if(pd.n){const buy=()=>{if(save.coins<pd.sum){toast('코인이 부족해요! 🪙'+fmt(pd.sum-save.coins)+' 모자라요');snd('no');renderDeco();return}save.coins-=pd.sum;pd.L.forEach(f=>{delete f.pend;save.inv[f.k]=(save.inv[f.k]||0)+1});store();snd('buy');if(window.JUICE)JUICE.confetti(50);fun('s6');toast('🛒 '+pd.n+'개 구입! −🪙'+fmt(pd.sum));$('dx').onclick()},drop=()=>{save.fur=save.fur.filter(f=>!f.pend);save.fur2=(save.fur2||[]).filter(f=>!f.pend);save.fur3=(save.fur3||[]).filter(f=>!f.pend);dsel=null;store();renderDeco();toast('담아 둔 가구를 뺐어요')};
+let zfK='';function zfSync(){const b=$('zf'),hm=scr==='home'&&$('hm').style.display==='block',on=panScr()&&scr!=='street'&&!(scr==='deco'&&(dtabK()==='skin'||dtabK()==='fx'))&&!(scr==='home'&&!hm)&&(IS.canPan()||IS.fit),k=(on?scr+IS.fit+dtabK():'')+hm;if(k===zfK)return;zfK=k;
+ $('nst').style.display=hm?'block':'none';/* 12/5 메달 상점은 🛍️ 상점으로 옮겨서 떠 있는 버튼은 안 보여요 */$('nms').style.display='none';$('nmg').style.display=hm&&save.name&&(save.days|0)>=1?'block':'none';b.style.display=on?'block':'none';if(!on)return;b.textContent=IS.fit?'🔎':'🔍';b.title=IS.fit?'크게 보기':'전체 보기';b.style.top=(scr==='deco'?H-DPH-50:scr==='visit'?560:hmZfY)+'px'}
+$('dx').onclick=()=>{if(dMed){dMed=false;prev=null;dtab=0;dsub=0;if(dFit0!=null){IS.fit=dFit0;dFit0=null;IS.resetPan();zfK=''}scr='home';toHome();if(dback==='sp')openShop(1);return}const pd=pendList();if(pd.n){const buy=()=>{if(save.coins<pd.sum){toast('코인이 부족해요! 🪙'+fmt(pd.sum-save.coins)+' 모자라요');snd('no');renderDeco();return}save.coins-=pd.sum;pd.L.forEach(f=>{delete f.pend;save.inv[f.k]=(save.inv[f.k]||0)+1});store();snd('buy');if(window.JUICE)JUICE.confetti(50);fun('s6');toast('🛒 '+pd.n+'개 구입! −🪙'+fmt(pd.sum));$('dx').onclick()},drop=()=>{save.fur=save.fur.filter(f=>!f.pend);save.fur2=(save.fur2||[]).filter(f=>!f.pend);save.fur3=(save.fur3||[]).filter(f=>!f.pend);dsel=null;store();renderDeco();toast('담아 둔 가구를 뺐어요')};
   JUICE.ask('🛒 '+pd.n+'개를 살까요?','합계 🪙'+fmt(pd.sum)+' · 가진 돈 🪙'+fmt(save.coins),'↩️ 사지 않고 빼기',drop,'🪙 '+fmt(pd.sum)+' 사기',buy);return}
  if(dFit0!=null){IS.fit=dFit0;dFit0=null;IS.resetPan();zfK=''}prev=null;dsel=null;dpick=null;syncShop(true);bizBtn();if(dback==='res'){scr='res';show('res')}else if(dback==='up'){scr='up';renderUp(true);show('up')}else toHome();
  /* 📸 11/14 꾸미기 점수가 꽤 오르면 하루 한 번 '자랑할까요?' (공짜 홍보) */
@@ -913,15 +949,37 @@ function renderCol(){const g=grade(),nx=GR[g+1],nd=Object.keys(save.dex).length;
  h+='<div class="cur" style="flex-direction:column;align-items:stretch;gap:4px"><div style="display:flex;justify-content:space-between;font-size:15px"><b style="font-weight:400">'+GR[g].e+' '+GR[g].n+'</b><span>'+(nx?nx.e+' '+nx.n+'까지 '+fmt(nx.at-grPts())+'점':'🎉 최고 등급!')+'</span></div>'+(nx?'<div class="bar" style="margin:2px 0"><i style="width:'+Math.round(100*(grPts()-GR[g].at)/(nx.at-GR[g].at))+'%"></i></div>':'')+'<div class="chips" style="justify-content:flex-start;margin:0"><span class="chip">🏅 '+fmt(grPts())+'점</span><span class="chip">🙋 '+fmt(save.served|0)+'명</span><span class="chip">💼 '+fmt(save.bizCust|0)+'명</span><span class="chip">📅 '+save.days+'일</span><span class="chip">💰 최고 '+fmt(save.bestNet)+'</span><span class="chip">🔥 '+save.bestCombo+'</span></div></div>';
  const rw=starRw();
  h+='<p class="ht" style="margin-top:12px"><b>⭐ 별 보상</b> <small style="opacity:.7">목표·단골로 별을 모아요</small></p><div class="gr3">'+rw.map((x,j)=>{const ok=save.stars>=x.st;return'<div class="uc'+(x.own||ok?'':' lk')+'"><div class="av">'+x.e+'</div><div class="nm">'+x.n+'</div><div class="st">'+x.sl+'</div>'+(x.own?'<button class="ub done">✅ 받음</button>':ok?'<button class="ub srw" data-j="'+j+'">🎁 받기</button>':'<button class="ub no">⭐ '+x.st+'</button>')+'</div>'}).join('')+'</div>';
- /* ⭐ 11/19 별 상점: 모은 별(save.stars)은 그대로, 쓴 별은 save.starU에 따로 → 위 단계 보상은 다시 잠기지 않아요 */
- const sav=Math.max(0,(save.stars|0)-(save.starU|0)),SSH=starShop();
- h+='<p class="ht" style="margin-top:12px"><b>⭐ 별 상점</b> <small style="opacity:.7">쓸 수 있는 별 <b>'+sav+'</b> (모은 별 '+(save.stars|0)+')</small></p><div class="gr3">'+SSH.map((x,j)=>'<div class="uc'+(sav>=x.c?'':' lk')+'"><div class="av">'+x.e+'</div><div class="nm">'+x.n+'</div><div class="st">'+x.d+'</div><button class="ub '+(sav>=x.c?'ssb':'no')+'" data-j="'+j+'">⭐ '+x.c+'</button></div>').join('')+'</div>';
+ /* 🛍️ 12/5 별 상점은 상점 창으로 옮겼어요 → 바로가기 */
+ h+='<button class="more" id="c2sp" style="display:block;margin:10px auto 0;font-size:15px">⭐ 별 상점은 🛍️ 상점으로 옮겼어요 ›</button>';
  h+='<p class="ht" style="margin-top:12px"><b>📖 손님 도감</b> <small style="opacity:.7">10번·30번 오면 단골 ⭐</small></p><div class="dx">'+R.an.map(a=>{const n=save.dex[a];const lv=save.dexS[a]||0;const im=window.ART_IMG&&window.ART_IMG[a];return'<div><b>'+(n!==undefined?(im&&im.src?'<img src="'+im.src+'" alt="" style="height:30px;vertical-align:middle">':a):'❓')+'</b>'+(n!==undefined?(lv?'⭐'.repeat(lv)+' ':'')+n+'번':'?')+'</div>'}).join('')+'</div>';
  h=h.replace('</div>','</div>'+albumH());$('cb').innerHTML=h;
- $('cb').querySelectorAll('.ssb').forEach(bt=>bt.onclick=()=>{const x=SSH[+bt.dataset.j],a=Math.max(0,(save.stars|0)-(save.starU|0));if(!x||a<x.c){snd('no');return}
-  JUICE.ask('⭐ '+x.n,x.d+' · 별 '+x.c+'개를 써요 (남는 별 '+(a-x.c)+')','⭐ 사기',()=>{const a2=Math.max(0,(save.stars|0)-(save.starU|0));if(a2<x.c)return;save.starU=(save.starU|0)+x.c;x.buy();store();snd('buy');const sc=$('cb').scrollTop;renderCol();$('cb').scrollTop=sc},'그만두기',()=>{})});
+ {const g=$('c2sp');if(g)g.onclick=()=>{snd('tap');openShop(0)}}
  $('cb').querySelectorAll('.srw').forEach(bt=>bt.onclick=()=>{const x=rw[+bt.dataset.j];if(!x||x.own||save.stars<x.st)return;if(!save.own[x.k].includes(x.i))save.own[x.k].push(x.i);save.eq[x.k]=x.i;store();snd('win');syncShop();toast(x.e+' '+x.n+' 받았어요! 가게에 바로 달았어요 ✨');const sc=$('cb').scrollTop;renderCol();$('cb').scrollTop=sc;starDot()})}
 $('cx').onclick=()=>show('hm');
+/* ---------- 🛍️ 12/5 상점 (사용자 'A안'): 별 상점 · 메달 상점을 한곳에 · 코인 가구는 꾸미기에서 ---------- */
+let spTab=0;
+function openShop(tab){if(tab!=null)spTab=tab;renderShop(true);show('sp')}
+function renderShop(top){[0,1].forEach(i=>$('sp'+i).className=i===spTab?'on':'');const L=$('spl'),sy=top?0:L.scrollTop;
+ const sav=Math.max(0,(save.stars|0)-(save.starU|0)),md=window.MEDAL?MEDAL.get().n|0:0;
+ $('spw').innerHTML='<span class="pill">⭐ '+sav+'</span> <span class="pill">🏅 '+md+'</span> <span class="pill">🪙 '+fmt(save.coins)+'</span>';
+ let h='',acts=[];const act=fn=>{acts.push(fn);return acts.length-1};
+ if(spTab===0){const SSH=starShop();
+  h+='<div class="tip" style="text-align:center;font-size:14px;margin:2px 0 8px">⭐ 별은 목표 달성·단골 손님으로 모여요 <small style="opacity:.75">(모은 별 '+(save.stars|0)+' · 쓴 별 '+(save.starU|0)+')</small></div><div class="gr3">';
+  SSH.forEach(x=>{const ok=sav>=x.c;h+='<div class="uc'+(ok?'':' lk')+'"><div class="av">'+x.e+'</div><div class="nm">'+x.n+'</div><div class="st">'+x.d+'</div><button class="ub'+(ok?'':' no')+'" data-sa="'+act(()=>{const a=Math.max(0,(save.stars|0)-(save.starU|0));if(a<x.c){snd('no');toast('⭐ 별이 '+(x.c-a)+'개 모자라요');return}
+   JUICE.ask('⭐ '+x.n,x.d+' · 별 '+x.c+'개를 써요 (남는 별 '+(a-x.c)+')','⭐ 사기',()=>{const a2=Math.max(0,(save.stars|0)-(save.starU|0));if(a2<x.c)return;save.starU=(save.starU|0)+x.c;x.buy();store();snd('buy');renderShop();starDot()},'그만두기',()=>{})})+'">⭐ '+x.c+'</button></div>'});
+  h+='</div>'}
+ else{h+='<div class="tip" style="text-align:center;font-size:14px;margin:2px 0 8px">🏅 메달은 🔥 챌린지·꾸미기 순위로 모여요 · 누르면 내 가게에 입혀 봐요</div>';
+  MG.forEach((g,ti)=>{const sl=SLOTS.find(x=>x.k===g.sl[0]);if(!sl)return;const its=sl.L.map((it,id)=>[it,id]).filter(([it])=>it.m);if(!its.length)return;
+   h+='<p class="ht" style="margin:10px 0 4px"><b>'+g.n+'</b></p><div class="gr3">';
+   its.forEach(([it,id])=>{const own=save.own[sl.k].includes(id),eqd=eqG(sl.k)===id,lk=own?null:lockOf(it),pic=it.img?'<img src="'+(it.img.indexOf('/')>=0?it.img:'img/bg_'+it.img+'.webp')+'" alt="" style="height:'+(sl.k==='skin'||sl.k==='fx'?52:38)+'px;display:block;margin:0 auto">':slotPic(sl.k,id)||it.e;
+    const go=act(()=>{snd('tap');openMedal('sp',ti,sl.k,id)});
+    h+='<div class="uc'+(eqd?' hot':'')+(lk?' lk':'')+'" data-sa="'+go+'" style="cursor:pointer"><div class="av" style="min-height:52px;display:flex;align-items:center;justify-content:center">'+pic+'</div><div class="nm">'+it.n+'</div><button class="ub'+(eqd?' done':lk?' no':own||md>=it.m?'':' no')+'" data-sa="'+go+'">'+(eqd?'✅ 사용 중':own?'👕 입히기':lk?lk:'🏅 '+it.m)+'</button></div>'});
+   h+='</div>'})}
+ h+='<button class="more" data-sa="'+act(()=>{snd('tap');openDeco('home')})+'" style="display:block;margin:14px auto 4px;font-size:15px">🪙 코인으로 사는 가구는 🎨 꾸미기에서 ›</button>';
+ L.innerHTML=h;L.querySelectorAll('[data-sa]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const f=acts[+e.dataset.sa];if(f)f()});L.scrollTop=sy}
+$('sp0').onclick=()=>{spTab=0;snd('tap');renderShop(true)};$('sp1').onclick=()=>{spTab=1;snd('tap');renderShop(true)};
+$('spx').onclick=()=>{show('hm');if(attShown)popNext()};
+$('h7').onclick=()=>{au();if(!save.name){openName(true);return}openShop()};
 /* ---------- 이름 · 설정 ---------- */
 let nmFirst=false;
 function cleanName(t){return String(t).replace(/[\u0000-\u001f\u007f<>&"\\]/g,'').replace(/\s+/g,' ').trim().slice(0,8)}
@@ -1088,7 +1146,7 @@ function f1Photo(){let url='';try{url=f1Snap().toDataURL('image/jpeg',.82);local
  e.className='ov sh';e.style.display='block';snd('coins');
  $('f1k').onclick=()=>{e.style.display='none';f1Next()};
  $('f1s').onclick=()=>{try{const pv=f1Snap();whenNet(N=>go(N.uid),()=>go(null));function go(uid){const u2=location.origin+'/shop.html'+(uid?'?visit='+uid:'');SHARE.send(SHARE.shop({name:nm(),lv:shopLv(),sc:decoScore(),lk:0,snap:pv,url:u2}),'🏪 내 붕어빵 가게 「'+nm()+'」에 첫 가구를 놓았어요! 💛 구경 와 🐟',u2,'붕어빵 가게')}}catch(er){}}}
-function f1Next(){bzShow('🌙','우리 가게가 생겼어요!','<div style="text-align:left;font-size:16px;line-height:1.7">🪑 가구를 <b>더 놓을수록</b> 손님이 많이 와요<br>💼 <b>영업 중</b>엔 자리를 비워도 <b>8시간까지</b> 돈이 쌓여요<br>📅 <b>내일 또 오면</b> 출석 선물이 기다려요<br>📦 <b>보관함</b>에 의자·탁자 선물도 있어요</div>','🎨 더 꾸미러 가기',()=>{save.f1done=1;store();attShown=false;openDeco('home')},'좋아요!',()=>{save.f1done=1;store();attShown=false;attAuto(0)})}
+function f1Next(){if(!save.n7){save.n7={g:1,last:dayKey(),t:Date.now()};store()}bzShow('🌙','우리 가게가 생겼어요!','<div style="text-align:center;margin:0 0 8px"><b style="font-size:17px">🎁 7일 동안 매일 선물이 와요!</b>'+n7Board()+'<p style="margin:6px 0 0;font-size:16px">내일: <b style="color:#e8642a">'+N7T[1]+'</b></p></div><div style="text-align:left;font-size:15px;line-height:1.6">🪑 가구를 <b>더 놓을수록</b> 손님이 많이 와요<br>💼 <b>영업 중</b>엔 자리를 비워도 <b>8시간까지</b> 돈이 쌓여요<br>📦 <b>보관함</b>에 의자·탁자 선물도 있어요</div>','🎨 더 꾸미러 가기',()=>{save.f1done=1;store();attShown=false;openDeco('home')},'좋아요!',()=>{save.f1done=1;store();attShown=false;attAuto(0)})}
 /* 도감: 📸 추억 앨범 */
 function albumH(){let p=null;try{p=JSON.parse(localStorage.getItem('bpPh1')||'null')}catch(e){}if(!p||!p.u)return'';const f=IS.CK(p.k)||{n:''};
  return'<div class="sum" style="text-align:center"><b>📸 추억 앨범</b><div class="f1pol sm"><div class="f1tape"></div><img src="'+p.u+'" alt=""><div class="f1cap">'+esc(p.n||nm())+'의 첫 가구 · '+f1Date(p.d)+'<small>💛 '+esc(f.n)+'</small></div></div></div>'}
@@ -1120,8 +1178,8 @@ $('tsk').onclick=()=>endTour();
    하루 한 번 가게 40곳쯤(비슷한 가게·큰 가게·상위권)을 불러와 저장(bpTown) → '🔄 다른 동네'는 그 안에서 새로 섞어요(서버 안 읽음, 제한 없음).
    한 동네 = 내 가게 + 11곳: 가까운 자리엔 비슷한 가게 6, 그다음 큰 가게 3, 끝에 상위권 2 */
 const SV=STREET(cx,A);
-const myD=pv=>({r5:1,room:save.room,skin:id_('skin',pv)|0,awn:id_('awn',pv)|0,sign:id_('sign',pv)|0,n:nm(),nk:chNick(),g:grade(),rt:Math.round(BIZ.rt(save).v*10)});
-const dD=r=>{const e=r.eq||{};return{r5:e.r5|0,room:r.room|0,skin:e.skin|0,awn:e.awn|0,sign:e.sign|0,n:r.n,nk:r.nk,g:r.g|0,rt:r.rt|0}};
+const myD=pv=>({r5:1,room:save.room,skin:id_('skin',pv)|0,fx:id_('fx',pv)|0,awn:id_('awn',pv)|0,sign:id_('sign',pv)|0,n:nm(),nk:chNick(),g:grade(),rt:Math.round(BIZ.rt(save).v*10)});
+const dD=r=>{const e=r.eq||{};return{r5:e.r5|0,room:r.room|0,skin:e.skin|0,fx:e.fx|0,awn:e.awn|0,sign:e.sign|0,n:r.n,nk:r.nk,g:r.g|0,rt:r.rt|0}};
 let stRows=null,stHits=[],stList=[],stLoad=false,stMsg='';const ST_KEY='bpTown2';
 /* 🏙️ 동네에 올 이유 (11/10): 🐟 숨은 황금 붕어빵(하루 한 번) · 🐾 이웃 3곳 구경 도장 · ❤️ 좋아요 누르면 작은 코인(하루 10번) · 💌 방명록 남긴 이웃 답방 표시 */
 const twNow=()=>{const d=dayKey();if(!save.tw||save.tw.d!==d)save.tw={d,g:0,v:[],st:0,lg:0};return save.tw};
@@ -1139,7 +1197,7 @@ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i
 /* 🗺️ 11/17~18 동네 지도는 모두에게 같아요 (서버 lots). 🏘️ 마을: 칸 번호 = 마을×1000 + 칸(블록 i·100 + j·10 + 0~2).
    처음 들어오면 골목(바깥 한 줄) 빈 칸을 무료로 잡아요. 그 마을 골목이 다 차면(ALLEY_CAP) 다음 마을로. 다른 마을 빈 땅도 눌러서 이사할 수 있어요 */
 let stLots=null,stTown=0;const LOT_K='bpLots2',LOT_TTL=14*864e5;
-const lotLook=()=>{const d=myD(null);return{n:String(d.n||'붕어빵').slice(0,12),nk:String(d.nk||'').slice(0,12),g:d.g|0,room:Math.max(4,Math.min(11,d.room|0)),sk:d.skin|0,aw:d.awn|0,sg:d.sign|0,r5:1,rt:Math.max(0,Math.min(50,Math.round(BIZ.rt(save).v*10)))}};
+const lotLook=()=>{const d=myD(null);return Object.assign({n:String(d.n||'붕어빵').slice(0,12),nk:String(d.nk||'').slice(0,12),g:d.g|0,room:Math.max(4,Math.min(11,d.room|0)),sk:d.skin|0,aw:d.awn|0,sg:d.sign|0,r5:1,rt:Math.max(0,Math.min(50,Math.round(BIZ.rt(save).v*10)))},(d.fx|0)>0?{fx:d.fx|0}:{})};
 const lotDoc=f=>Object.assign(lotLook(),{tw:Math.floor(f/1000),z:SV.LID.get(f%1000).z});
 const lotLive=()=>(stLots||[]).filter(x=>x.t>Date.now()-LOT_TTL&&x.tw===stTown&&SV.LID.has(x.l%1000)&&!(window.HIDE&&HIDE.has(x.u)));
 const meUid=()=>window.NET&&NET.uid;
@@ -1155,7 +1213,7 @@ function stBuild(){if(!stTown)stTown=myTown();const live=lotLive(),me=meUid(),ot
  /* 11/18 칸 없는 이웃은 가게 번호(uid)로 정한 골목 칸에 (아래쪽 골목 48칸 안). 다른 사람이 칸을 잡거나 비워도 안 밀려요 */
  const pick=take(rows.slice().sort((a,b)=>uh(a.u)-uh(b.u))).slice(0,free.length),fs=new Set(free),AL=SV.ALLEY.filter(l=>SV.LID.get(l).z==='alley'),SL=AL.slice(0,48),used2=new Set();
  const place=r=>{for(const L of [SL,AL]){const n=L.length;let k=uh(r.u)%n;for(let j=0;j<n;j++){const l=L[(k+j)%n];if(fs.has(l)&&!used2.has(l)){used2.add(l);return l}}}return null};
- stList=[...(meL!=null?[{d:myD(null),me:true,u:'me',lid:meL}]:[]),...others.map(x=>({d:{r5:x.r5,room:x.room,skin:x.sk,awn:x.aw,sign:x.sg,n:x.n,nk:x.nk,g:x.g,rt:x.rt|0},u:x.u,lid:x.l%1000,br:x.b?1:0,row:x})),...pick.map(r=>({d:dD(r),u:r.u,lid:place(r)})).filter(x=>x.lid!=null)];
+ stList=[...(meL!=null?[{d:myD(null),me:true,u:'me',lid:meL}]:[]),...others.map(x=>({d:{r5:x.r5,room:x.room,skin:x.sk,fx:x.fx|0,awn:x.aw,sign:x.sg,n:x.n,nk:x.nk,g:x.g,rt:x.rt|0},u:x.u,lid:x.l%1000,br:x.b?1:0,row:x})),...pick.map(r=>({d:dD(r),u:r.u,lid:place(r)})).filter(x=>x.lid!=null)];
  /* 11/22: 경영 카드 '지도에서 고르기'로 열면 늦게 오는 불러오기 뒤에도 그 상권을 보여 줘요 */if(stFocus&&stFocus.tw===stTown)SV.center(stFocus.l%1000);else if(stZ)SV.centerZone(stZ);else if(meL!=null)SV.center(meL);else SV.centerZone('prime');stTitle()}
 function stTitle(){const e=$('stnm');if(!e)return;const h=stTown===myTown();e.innerHTML='<button id="twPv" style="border:0;background:none;font:inherit;font-size:20px;padding:0 6px;pointer-events:auto">◀</button>🐟 마을 '+stTown+(h?' 🏠':'')+'<button id="twNx" style="border:0;background:none;font:inherit;font-size:20px;padding:0 6px;pointer-events:auto">▶</button>';
  /* 11/22 VOC '폰에서 💌가 안 눌려요': 이 버튼 이름이 스티커 창(#stp)과 같아서, 동네를 연 뒤엔 💌·🚩가 스티커 창 대신 이 버튼을 열었어요 → 이름 바꿈 */$('twPv').onclick=e=>{e.stopPropagation();if(stTown<=1){snd('no');return}snd('tap');stGo(stTown-1)};
@@ -1198,13 +1256,13 @@ function loadStreet(){const c=lsJ(ST_KEY);if(c&&c.d===dayKey()&&Array.isArray(c.
  whenNet(N=>{if(!N.pool){stLoad=false;stMsg='지금은 이웃을 불러올 수 없어요';stUI();return}N.pool(sc,nm().trim()+'|'+chNick().trim()).then(rows=>{stLoad=false;stRows=rows;stMsg=rows.length?'':'아직 이웃 가게가 없어요';lsJ(ST_KEY,{d:dayKey(),rows});if(scr==='street'){stBuild();stUI()}})
   .catch(e=>{console.warn('town',e&&e.code||e);stLoad=false;stMsg=busyMsg()||'이웃을 불러오지 못했어요';stRows=stRows||(c&&c.rows)||[];stBuild();stUI()})},()=>{stLoad=false;stRows=stRows||(c&&c.rows)||[];stMsg='인터넷에 연결되면 이웃이 보여요';stBuild();stUI()})}
 let stZ=null,stFocus=null;function openStreet(zk){scr='street';stZ=zk||null;show('stv');if(!stRows)stRows=[];stTown=stFocus?stFocus.tw:myTown();stLots=null;stBuild();loadStreet();lotsLoad(stTown,false).then(()=>{if(scr==='street'){stBuild();if(zk)SV.centerZone(zk)}lotFix()});if(zk)SV.centerZone(zk);stUI()}
-function drawStreet(t,dt){const m=stList.find(x=>x.me);if(m)m.d=myD(null);const nf=(window.NET&&NET.noteFrom)||[],vs=save.vst||{};stList.forEach(it=>{if(it.me)return;const n=nf.find(q=>q.u===it.u);it.mk=stFocus&&stFocus.tw===stTown&&it.lid===stFocus.l%1000?'📍':n&&n.t>(vs[it.u]||0)?'💌':null});const r=SV.scene(t,stList,{dt,an:R.an,night:skyNt(save.eq.sky),gold:goldIdx(),pick:stPick});stHits=r.hits}
+function drawStreet(t,dt){const m=stList.find(x=>x.me);if(m)m.d=myD(null);const nf=(window.NET&&NET.noteFrom)||[],vs=save.vst||{};stList.forEach(it=>{if(it.me)return;const n=nf.find(q=>q.u===it.u);it.mk=stFocus&&stFocus.tw===stTown&&it.lid===stFocus.l%1000?'📍':n&&n.t>(vs[it.u]||0)?'💌':null});const r=SV.scene(t,stList,{dt,an:R.an,night:skyNt(save.eq.sky),gold:goldIdx(),pick:stPick,glow:stPk7});stHits=r.hits}
 /* 🗺️ 11/17 지도에서 빈 땅을 눌러 이사: 다른 구역이면 이사비+권리금, 같은 구역 안에서는 무료로 자리만 옮겨요 */
 let stPick=null;
 function stMove(h){snd('tap');if(!window.NET||NET.off||!NET.lotMove){toast('📶 인터넷이 연결되면 이사할 수 있어요');return}if(!save.name){toast('🏪 가게 이름부터 정해 주세요');return}
  const z=BIZ.ZK[h.zone],c=BIZ.zMoveCost(save,z.k,bctx());if(!c)return;if(stTown!==myTown()&&c.same)c.tw=1;stPick=h.lot;const done=()=>{stPick=null};
  const go=()=>{done();if(save.coins<c.total){toast('코인이 부족해요! (🪙 '+fmt(c.total)+')');snd('no');return}toast('🚚 자리 잡는 중…');
-  const f=stTown*1000+h.lot;NET.lotMove(f,myLot(),lotDoc(f)).then(()=>{const ok=BIZ.zMove(save,z.k,bctx(),Date.now(),f,c);if(!ok){toast('코인이 부족해요!');return}save.zn.tw=stTown;save.zn.st=Date.now();save.zn.h=JSON.stringify(lotLook());lotPut(f);store();syncShop();snd(c.same?'buy':'fanfare');if(!c.same&&window.JUICE)JUICE.confetti(70);toast(c.same?'🚚 가게를 옮겼어요!':z.e+' '+z.n+'(으)로 이사했어요!');stBuild();bizBtn()})
+  const f=stTown*1000+h.lot;NET.lotMove(f,myLot(),lotDoc(f)).then(()=>{const ok=BIZ.zMove(save,z.k,bctx(),Date.now(),f,c);if(!ok){toast('코인이 부족해요!');return}save.zn.tw=stTown;save.zn.st=Date.now();save.zn.h=JSON.stringify(lotLook());lotPut(f);store();syncShop();snd(c.same?'buy':'fanfare');if(!c.same&&window.JUICE)JUICE.confetti(70);toast(c.same?'🚚 가게를 옮겼어요!':z.e+' '+z.n+'(으)로 이사했어요!');stBuild();bizBtn();n7Picked()})
    .catch(e=>{console.warn('lotMove',e&&e.code||e);snd('no');toast('앗, 방금 다른 가게가 들어왔어요 · 지도를 새로 불러요');lotsLoad(stTown,true).then(()=>{if(scr==='street')stBuild()})})};
  if(c.same){JUICE.ask(z.e+(stTown!==myTown()?' 마을 '+stTown+'(으)로 옮길까요?':' 여기로 옮길까요?'),'같은 '+z.n+'이라 무료예요','🚚 옮기기',go,'그만두기',done);return}
  JUICE.ask((stTown!==myTown()?'마을 '+stTown+' ':'')+z.e+' '+z.n+'(으)로 이사할까요?',z.d+' · 📍 자리값 '+Math.round(z.r*100)+'% — 🚚 이사비 '+fmt(c.fee)+' · 🔑 권리금 '+fmt(c.key)+(c.back?' · ↩️ 옛 권리금 절반 −'+fmt(c.back):'')+' → 합계 🪙 '+fmt(c.total),'🚚 이사하기',go,'그만두기',done)}
@@ -1236,7 +1294,13 @@ function focusLot(x,r){if(scr==='visit'){vd=null;hPre=0;IS.reset();IS.resetPan()
  stFocus={u:r.u,l:x.l,b:x.b,tw:Math.floor(x.l/1000),z:x.z,n:r.n,nk:r.nk};openStreet();
  /* 오늘 받아 둔 지도에 아직 없으면(오늘 새로 들어온 가게) 그 마을만 한 번 새로 받아요 */lotsLoad(stFocus.tw,false).then(rows=>{if(stFocus&&!rows.some(q=>q.l===x.l&&q.u===r.u))return lotsLoad(stFocus.tw,true)}).then(()=>{if(scr==='street'){stBuild();stUI()}})}
 $('vloc').onclick=e=>{e.stopPropagation();if(!vd)return;snd('tap');locateGo({u:vuid,n:vd.n,nk:vd.nk})};$('str').onclick=()=>{if(stLoad)return;snd('tap');const t=lsJ(LOT_K+'R')||{};if(t.d===dayKey()&&(t.n|0)>=5){toast('🔄 오늘은 새로고침을 다 썼어요 · 내일 다시');return}lsJ(LOT_K+'R',{d:dayKey(),n:(t.d===dayKey()?t.n|0:0)+1});toast('🔄 동네를 새로 불러요');lotsLoad(stTown,true).then(()=>{if(scr==='street')stBuild()});if(!stRows||!stRows.length)loadStreet()};
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;const t=ts/1000;
+/* ⚡ 12/5 VOC '탭에서 끊겨요': ① 레시피 연구소처럼 화면을 다 가리는 창이 열리면 뒤의 가게 그림은 쉬어요 ② 다른 창이 떠 있으면 1초 15번만
+   (③ 1초 30번 제한은 손님이 버벅여 보여서 뺐어요 — 대신 그리는 일을 줄여요) */
+let hAcc=0,hLast=0,dtE=.016,slowT=0,lowFps=false,ovT=0,ovC=0;
+const ovOn=()=>{const r=document.getElementById('rcv');if(r&&r.style.display==='block')return 2;for(const e of document.querySelectorAll('.ov'))if(e.id!=='hm'&&e.id!=='dc'&&e.style.display==='block'&&e.offsetParent!==null)return 1;return 0};
+function loop(ts){let dt=Math.min(.05,(ts-last)/1000||0);last=ts;const t=ts/1000;
+ if(scr==='home'||scr==='deco'){dtE+=(dt-dtE)*.05;if(dtE>.022){slowT+=dt;if(slowT>2&&!lowFps)lowFps=true}else slowT=Math.max(0,slowT-dt);
+  if(t-ovT>.25){ovT=t;ovC=ovOn()}const ov=ovC,gap=ov===2?1e9:ov===1?1/15:0;if(gap&&t-hLast<gap){hAcc=Math.min(.2,hAcc+dt);requestAnimationFrame(loop);return}hLast=t;dt=Math.min(.1,dt+hAcc);hAcc=0}
  if(window.__gal){window.__gal(t);requestAnimationFrame(loop);return}
  if(scr==='game'&&s){if(!paused){acc+=dt;let n=0;while(acc>=B.DT&&n++<4){B.step(s,run,B.DT);acc-=B.DT;drain();if(s.done)break}
   /* 💛 첫 장사는 손님 3명이면 끝 */if(save.f1n&&!(save.days|0)&&!s.f1e&&s.ph==='play'&&(s.served|0)>=3){s.f1e=1;s.t=Math.max(s.t,R.len-.05);toast('🎉 첫 손님 3명 성공! 오늘 장사는 여기까지')}
@@ -1244,7 +1308,7 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;const t=ts/10
   if(s.done){drawGame();finishDay();requestAnimationFrame(loop);return}}drawGame()}
  else if(scr==='cafe'){if(!paused)CF.step(dt);CF.draw(t);if(CF.done){finishCafe()}}
  else if(scr==='street'){drawStreet(t,dt)}
- else if(scr==='visit'){cx.fillStyle='#4a3426';cx.fillRect(0,0,W,H);if(vd){const lk=lookFrom(vd),vf2=Math.max(0,Math.min(11,(vd.eq&&vd.eq.f2)|0)),vf3=vf2>=11?Math.max(0,Math.min(11,(vd.eq&&vd.eq.f3)|0)):0,on3=vFL===3&&vf3>=5,VF=on3?vfur3:vF2&&vf2?vfur2:vfur;lk.st=vf2>=5;if(vF2&&vf2){lk.f2v=true;lk.n=on3?vf3:vf2;const fw=on3?vd.eq.f3w:vd.eq.f2w;if(fw!=null){const w=Math.floor(fw/100)|0,f=(fw%100)|0;if(WALL[w])lk.wall={c:WALL[w].c,id:w};const fs=SLOTS.find(x=>x.k==='floor');if(fs&&fs.L[f])lk.floor=f}}IS.setFloor(vF2&&vf2?1:0,vf2>=5,vf2>=5&&IS.seatCount(vfur2)>0?.35:0);if(vPre!==vd){vPre=vd;IS.draw(t,lk,VF,{top:60,bottom:600});for(let i=0;i<90;i++)(IS.setPop(popOf(vd.g|0,vd.sc|0)),IS.tick(.25,VF,1))}(IS.setPop(popOf(vd.g|0,vd.sc|0)),IS.tick(dt,VF,1));IS.draw(t,lk,VF,{top:60,bottom:600});if(vF2&&vf2){rr(W/2-46,66,92,30,15,'rgba(255,241,196,.95)');tx('🏢 '+(on3?3:2)+'층',W/2,81,16,'#5a3a22','center')}}}
+ else if(scr==='visit'){cx.fillStyle='#4a3426';cx.fillRect(0,0,W,H);if(vd){const lk=lookFrom(vd),vf2=Math.max(0,Math.min(11,(vd.eq&&vd.eq.f2)|0)),vf3=vf2>=11?Math.max(0,Math.min(11,(vd.eq&&vd.eq.f3)|0)):0,on3=vFL===3&&vf3>=5,VF=on3?vfur3:vF2&&vf2?vfur2:vfur;lk.st=vf2>=5;if(vF2&&vf2){lk.f2v=true;lk.n=on3?vf3:vf2;const fw=on3?vd.eq.f3w:vd.eq.f2w;if(fw!=null){const w=Math.floor(fw/100)|0,f=(fw%100)|0;if(WALL[w])lk.wall={c:WALL[w].c,id:w};const fs=SLOTS.find(x=>x.k==='floor');if(fs&&fs.L[f])lk.floor=f}}IS.setFloor(vF2&&vf2?1:0,vf2>=5,vf2>=5&&IS.seatCount(vfur2)>0?.35:0);if(vPre!==vd){vPre=vd;IS.draw(t,lk,VF,{top:60,bottom:600});for(let i=0;i<90;i++)(IS.setPop(popOf(vd.g|0,vd.sc|0)),IS.tick(.25,VF,1))}(IS.setPop(popOf(vd.g|0,vd.sc|0)),IS.tick(dt,VF,1));{const fk=(vd.eq&&vd.eq.fx)|0;IS.draw(t,lk,VF,{top:60,bottom:600,fxB:fk?()=>SFX.draw(cx,t,fk,VB,{n:lowFps?5:9,sc:.6,edge:1}):null});if(fk)SFX.draw(cx,t,fk,VB,{front:true,n:lowFps?5:9,sc:.6,edge:1})}if(vF2&&vf2){rr(W/2-46,66,92,30,15,'rgba(255,241,196,.95)');tx('🏢 '+(on3?3:2)+'층',W/2,81,16,'#5a3a22','center')}}}
  else{const f2=BIZ.f2Of(save)>0,up=f2&&IS.seatCount(save.fur2||[])>0?.35:0;IS.setFloor(F2V?1:0,f2,up);/* 11/24 VOC '2층은 내가 올라가야 손님이 올라와요': 2층을 볼 때마다 30초어치 손님을 미리 채워요 */if(F2V&&!hPre2){hPre2=1;drawHome(t,scr==='deco');IS.setPop(myPop());for(let i=0;i<120;i++)IS.tick(.25,FUR(),1)}if(!F2V)hPre2=0;if(!hPre&&!F2V){hPre=1;drawHome(t,scr==='deco');IS.setFloor(0,f2,up);IS.setPop(myPop());for(let i=0;i<90;i++)IS.tick(.25,save.fur,1)}(IS.setPop(myPop()),IS.tick(dt,FUR(),1));drawHome(t,scr==='deco');tipDraw(t);f1Draw(t)}
  zfSync();flbSync();if(scr!==fitScr)fit();requestAnimationFrame(loop)}
 /* 📐 세로가 긴 폰: 가게 첫 화면만 판을 아래로 늘려 (최대 +170) 아래 메뉴 판을 넓게. 다른 화면은 그대로 450×800 */
@@ -1265,7 +1329,7 @@ addEventListener('pagehide',()=>{bizTick(false);store();pauseGame()});
 let rfdT=Date.now()-300e3; /* 11/11 남은 차액은 한 번에 (클라우드 규칙 +1억 허용 · 1억 넘게 남으면 5분 뒤 나머지) */
 function rfdTick(){const r=save.rfd;if(!r||!(r.l>0)||!save.name)return;if(Date.now()-rfdT<300e3)return;rfdT=Date.now();const a=Math.min(95e6,r.l);save.coins+=a;r.l-=a;if(r.l<=0){delete save.rfd;toast('💸 알바 값 차액을 모두 돌려받았어요! 총 '+fmt(r.t)+'🪙')}else toast('💸 알바 값 차액 +'+fmt(a)+'🪙 · 남은 '+fmt(r.l)+' (5분 뒤)');if(window.JUICE)JUICE.confetti(40);store();if(scr==='home')bizBtn()}
 setInterval(()=>{if(document.hidden)return;if(save.upP&&Date.now()-save.upP>30*60e3){save.upP=Date.now();syncShop()}bizTick(false);rfdTick();lkTick();if(scr==='home'){bizBtn();hmLay();if(EXT)boxBg()}if(++bizN%5===0)store()},1000);
-window.__shop={openStreet:zk=>openStreet(zk),tipPts:()=>{const r=$('cv').getBoundingClientRect(),k=r.width/W;return tipPos().slice(0,save.tipN).map((q,i)=>tipGot(i)?null:IS.iso(q.x,q.y)).filter(Boolean).map(p=>[r.left+p.x*k,r.top+(p.y-20)*k])},tipMake:()=>tipMake(),tipTake:(i,a)=>tipTake(i,a),decoWkReward:()=>decoWkReward(),gradeCard:()=>gradeCard(),mgCard:()=>mgCard(),mgr:()=>mgr(),mgCount:(a,b,c)=>mgCount(a,b,c),freeN:()=>freeN(),openDeco:a=>openDeco(a),lockOf:i=>lockOf(i),decoScore:()=>decoScore(),setF2V:v=>setF2V(v),setFL:k=>setFL(k),buildF3:()=>buildF3(),FLNOW:()=>FLNOW(),get vFL(){return vFL},get vF2(){return vF2},payload:()=>shopPayload(),look:()=>look(null),eqS:(k,i)=>eqS(k,i),eqG:k=>eqG(k),visit:(u,f,p)=>visit(u,f,p),goldIdx:()=>goldIdx(),SV:()=>SV,stTap:(x,y)=>stTap(x,y),get stHits(){return stHits},get stList(){return stList},CF,startCafe,finishCafe,BIZ,bctx,bizTick,openLed,openUp,awayCard,IS,animal,fish2,bakeCol,em,tx,rr,cx,B,get save(){return save},set save(v){save=v},get run(){return run},get s(){return s},get scr(){return scr},startDay,tap,drain,finishDay,toHome,goalsFor,grade,charmBonus,SLOTS,GR};
+window.__shop={openStreet:zk=>openStreet(zk),pk7:()=>{stPk7=true;openStreet('alley')},tipPts:()=>{const r=$('cv').getBoundingClientRect(),k=r.width/W;return tipPos().slice(0,save.tipN).map((q,i)=>tipGot(i)?null:IS.iso(q.x,q.y)).filter(Boolean).map(p=>[r.left+p.x*k,r.top+(p.y-20)*k])},tipMake:()=>tipMake(),tipTake:(i,a)=>tipTake(i,a),decoWkReward:()=>decoWkReward(),gradeCard:()=>gradeCard(),mgCard:()=>mgCard(),mgr:()=>mgr(),mgCount:(a,b,c)=>mgCount(a,b,c),freeN:()=>freeN(),openDeco:a=>openDeco(a),lockOf:i=>lockOf(i),decoScore:()=>decoScore(),setF2V:v=>setF2V(v),setFL:k=>setFL(k),buildF3:()=>buildF3(),FLNOW:()=>FLNOW(),get vFL(){return vFL},get vF2(){return vF2},payload:()=>shopPayload(),look:()=>look(null),eqS:(k,i)=>eqS(k,i),eqG:k=>eqG(k),visit:(u,f,p)=>visit(u,f,p),goldIdx:()=>goldIdx(),SV:()=>SV,stTap:(x,y)=>stTap(x,y),get stHits(){return stHits},get stList(){return stList},CF,startCafe,finishCafe,BIZ,bctx,bizTick,openLed,openUp,awayCard,IS,animal,fish2,bakeCol,em,tx,rr,cx,B,get save(){return save},set save(v){save=v},get run(){return run},get s(){return s},get scr(){return scr},startDay,tap,drain,finishDay,toHome,goalsFor,grade,charmBonus,SLOTS,GR};
 $('nms').onclick=()=>{au();snd('tap');openMedal('home')};
 /* 🚪 11/10 입구를 3시로 옮긴 뒤 처음: 문·길을 막는 가구는 보관함으로 (★은 그대로 보관) */
 if(!save.d4){save.d4=1;const n=stClr();store();if(n&&save.name)setTimeout(()=>bzShow('🪜','계단이 입구 옆으로 옮겨졌어요!','<p style="text-align:center;margin:0">이제 계단이 <b>입구 바로 옆</b>에 있어서<br>가구 때문에 2층 길이 막히지 않아요.<br><br>새 계단 자리에 있던 가구 <b>'+n+'개</b>는 📦 보관함에 넣어 뒀어요.</p>','🎨 꾸미러 가기',()=>openDeco('home')),2200)}
