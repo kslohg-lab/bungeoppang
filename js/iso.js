@@ -386,7 +386,11 @@ function drawFish(x,y,z,st){if(st===0){em('🐟',x,y,z);return}if(st===1){cx.sav
 /* ☕ 12/6 카페 손님 (사용자 '손님이 책 읽고, 노트북 하고, 수다 떠는 거' · '퀄리티 최우선'): 앉으면 할 일을 골라요 · 보이기만, 돈·점수엔 영향 없음
    앉은 그림(빙, img/as_*.webp = 한 줄 4칸: 0 책 · 1 노트북 · 2 음료 · 3 수다) — 아직 못 받았으면 예전처럼 서 있는 그림 */
 const SITK={'🐿️':'squirrel','🍁':'redpanda','🦔':'hedgehog','🦆':'duck','🐑':'sheep','🦝':'raccoon','🦌':'deer','🦦':'otter','🦉':'owl','🐮':'cow','🐷':'pig','🐨':'koala','🐶':'dog','🐱':'cat','🐰':'rabbit','🐻':'bear','🐼':'panda','🦊':'fox','🐯':'tiger','🐸':'frog','🐵':'monkey','🐧':'penguin','🐹':'hamster','🦁':'lion'},
- SIM={},sitImg=an=>{const k=SITK[an];if(!k)return null;let i=SIM[k];if(!i){i=new Image();i.decoding='async';i.src='img/as_'+k+'.webp?v=1';SIM[k]=i}return i.complete&&i.naturalWidth?i:null};
+ SIM={},sitImg=(an,bk)=>{const k=SITK[an];if(!k)return null;const q=(bk?'ab_':'as_')+k;let i=SIM[q];if(!i){i=new Image();i.decoding='async';i.src='img/'+q+'.webp?v=1';SIM[q]=i}return i.complete&&i.naturalWidth?i:null};
+/* 🪑 12/6 VOC '의자 돌려 놓으면 앉을 때 캐릭터도 같이 방향 맞춰 앉게': 의자가 뒤를 보면(d 2·3, 뒷모습 그림 있는 가구) 손님도 뒷모습(img/ab_*, 2칸: 0 가만히 · 1 수다) + 등받이 뒤에 그려요 */
+/* 의자 그림 윗끝(화면 y): drawImgF와 같은 계산 — 뒷모습 손님 머리가 등받이 위로 보이게 */
+function chairTop(it){const fi=FIMG[it.k];if(!fi)return null;const im=fuImg(it.k,true);if(!im)return null;const C=cells(it);if(C.length>1)return null;const bo=bkOf(it),c=iso(it.x+.5+bo.x,it.y+.5+bo.y),fr=fuImg(it.k,false),ww0=TW*fi.w*.86,ww=fr&&fr!==im?ww0*Math.max(.85,Math.min(1.45,(im.naturalWidth/im.naturalHeight)/(fr.naturalWidth/fr.naturalHeight))):ww0;return c.y+TH*.3-ww*im.naturalHeight/im.naturalWidth}
+const seatBack=c=>{const it=c.seat&&c.seat.it;if(!it||(it.d|0)<2)return false;const fi=FIMG[it.k];return!!(fi&&fi.b)};
 const CIM={};const cim=k=>{let i=CIM[k];if(!i){i=new Image();i.decoding='async';i.src='img/cafe/'+k+'.webp?v=1';CIM[k]=i}return i.complete&&i.naturalWidth?i:null};
 const CHAT=['그치그치!','ㅋㅋㅋ','진짜?','대박~','여기 예쁘다','💕','맛있지?','또 오자!','오늘 어땠어?','헐!','완전 귀여워','사진 찍자 📸'],
  MUT={book:['흐음…','두근두근','다음 장!'],laptop:['타닥타닥','💻 거의 다 했다','집중!'],sip:['하아~ 좋다','☕ 따뜻해','음~']};
@@ -399,8 +403,8 @@ function actStep(c,dt){if(!c.act)return;c.at+=dt;
   if(c.tk){c.nt-=dt;if(c.nt<=0){say(c,CHAT[Math.floor(Math.random()*CHAT.length)]);c.bt=1.9;c.tk=0;o.tk=1;o.nt=2+Math.random()*1.6}}return}
  c.nt-=dt;if(c.nt<=0){c.nt=10+Math.random()*8;if(Math.random()<.45&&!(c.bt>0)){say(c,MUT[c.act][Math.floor(Math.random()*3)]);c.bt=1.6}}}
 /* 앉은 그림: 서 있는 그림과 같은 비율(서 있는 그림 높이 260 = sz×1.62), 의자 앉는 면에 엉덩이 · 수다는 말할 때만 웃는 그림, 아니면 음료 */
-function drawSit(c,p,sz,t){const im=sitImg(c.an);if(!im)return false;if(c.seat&&c.seat.it&&FIMG[c.seat.it.k]&&FIMG[c.seat.it.k].bk){const bo=bkOf(c.seat.it),q=iso(c.x+bo.x*.8,c.y+bo.y*.8);p={x:q.x,y:q.y-(c.lz||0)}}const a=c.act,f=a==='book'?0:a==='laptop'?1:a==='chat'?(c.bt>0?3:2):2,
- cw=im.naturalWidth/4,k=sz*1.62/260,w=cw*k,h=im.naturalHeight*k,by=p.y-TW*SITY,br=1+Math.sin(t*1.8+c.id)*.012,d=c.seat&&c.seat.it?c.seat.it.d|0:0,fl=(d===1||d===2)?-1:1;
+function drawSit(c,p,sz,t){const bk=seatBack(c),imB=bk?sitImg(c.an,1):null,im=imB||sitImg(c.an);if(!im)return false;const NF=imB?2:4;if(c.seat&&c.seat.it&&FIMG[c.seat.it.k]&&FIMG[c.seat.it.k].bk){const bo=bkOf(c.seat.it),q=iso(c.x+bo.x*.8,c.y+bo.y*.8);p={x:q.x,y:q.y-(c.lz||0)}}const a=c.act,f=imB?(a==='chat'&&c.bt>0?1:0):a==='book'?0:a==='laptop'?1:a==='chat'?(c.bt>0?3:2):2,
+ cw=im.naturalWidth/NF,k=sz*1.62/260,w=cw*k,h=im.naturalHeight*k,by0=p.y-TW*SITY,ct=imB&&c.seat&&c.seat.it?chairTop(c.seat.it):null,by=ct!=null?Math.min(by0,ct-(c.lz||0)+im.naturalHeight*k*.5):by0,br=1+Math.sin(t*1.8+c.id)*.012,d=c.seat&&c.seat.it?c.seat.it.d|0:0,fl=(d===1||d===2)?-1:1;
  cx.save();cx.translate(p.x,by);cx.scale(fl,br);cx.drawImage(im,f*cw,0,cw,im.naturalHeight,-w/2,-h,w,h);cx.restore();return h}
 let SITY=.1;
 function drawFood(c,t){const b=c.tb,p0=iso(b.x,b.y),p={x:p0.x,y:p0.y-liftAt(b.x,b.y)},h=TW*.3,y=p.y-h,st=foodSt(c),z=TW*.24;
@@ -451,11 +455,11 @@ const pet={x:.5,y:2.5,tx:.5,ty:2.5,w:0};
 function petStep(dt,items){const sp=.6*dt,dx=pet.tx-pet.x,dy=pet.ty-pet.y,L=Math.hypot(dx,dy);if(L>sp){pet.x+=dx/L*sp;pet.y+=dy/L*sp;pet.mv=1}else{pet.mv=0;pet.w-=dt;if(pet.w<=0){pet.w=2+Math.random()*3;for(let k=0;k<12;k++){const gx=Math.floor(Math.random()*N),gy=Math.floor(Math.random()*N);if(canPlace(gx,gy)&&!items.some(it=>it.x===gx&&it.y===gy)){pet.tx=gx+.5;pet.ty=gy+.5;break}}}}}
 /* 🐾 펫 그림(img/pet_*.webp, 왼쪽을 봐요): 가는 방향으로 뒤집고 걸을 땐 통통. 그림이 없으면 예전 이모지 */
 const PETI={'🦄':'unicorn','🐉':'dragon','🦁':'lion','🦊':'fox','🐼':'panda','🐶':'dog','🐱':'cat','🐰':'rabbit'},PETH=new Set(['unicorn','dragon','lion','fox','panda','dog','cat','rabbit']);
-function drawPet(look,t){const p0=iso(pet.x,pet.y),p={x:p0.x,y:p0.y-liftAt(pet.x,pet.y)},b=pet.mv?Math.abs(Math.sin(t*10))*3:Math.sin(t*2)*1.5;if(look.mas.e==='🌟'){A.fish2(p.x,p.y-TW*.4-b,TW*.005,'#ffcf3a',{glow:'#ffe066'});return}
+function drawPet(look,t){const p0=iso(pet.x,pet.y),p={x:p0.x,y:p0.y-liftAt(pet.x,pet.y)},b=pet.mv?Math.abs(Math.sin(t*10))*3:Math.sin(t*2)*1.5;if(look.mas.e==='🌟'){A.fish2(p.x,p.y-TW*.5-b,TW*.0072,'#ffcf3a',{glow:'#ffe066'});return}
  const pk=PETI[look.mas.e],im=pk&&PETH.has(pk)?ld('img/pet_'+pk+'.webp?v=2'):null;
- if(im){const h=TW*.42,w=h*im.naturalWidth/im.naturalHeight,dx=pet.tx-pet.x,dy=pet.ty-pet.y;if(pet.mv&&Math.abs(dx-dy)>.01)pet.fr=(dx-dy)>0; /* 화면 오른쪽으로 가면 뒤집기 */
-  shadow(p.x,p.y,w*.38);cx.save();cx.translate(p.x,p.y-b);if(pet.fr)cx.scale(-1,1);if(pet.mv)cx.rotate(Math.sin(t*10)*.04);cx.drawImage(im,-w/2,-h+TW*.03,w,h);cx.restore();return}
- shadow(p.x,p.y,TW*.12);em(look.mas.e,p.x,p.y-TW*.17-b,TW*.3)}
+ if(im){/* 12/6 VOC '마스코트가 너무 눈에 안 보여요' → .42 → .6 (손님만 하게) + 발밑 반짝 */const h=TW*.6,w=h*im.naturalWidth/im.naturalHeight,dx=pet.tx-pet.x,dy=pet.ty-pet.y;if(pet.mv&&Math.abs(dx-dy)>.01)pet.fr=(dx-dy)>0; /* 화면 오른쪽으로 가면 뒤집기 */
+  shadow(p.x,p.y,w*.38);{const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,w*.55);g.addColorStop(0,'rgba(255,236,150,.55)');g.addColorStop(1,'rgba(255,236,150,0)');cx.fillStyle=g;cx.beginPath();cx.ellipse(p.x,p.y,w*.55,w*.24,0,0,7);cx.fill()}cx.save();cx.translate(p.x,p.y-b);if(pet.fr)cx.scale(-1,1);if(pet.mv)cx.rotate(Math.sin(t*10)*.04);cx.drawImage(im,-w/2,-h+TW*.03,w,h);cx.restore();return}
+ shadow(p.x,p.y,TW*.16);em(look.mas.e,p.x,p.y-TW*.24-b,TW*.44)}
 /* ---------- 꾸밈 칸 그리기 ---------- */
 const WP=[null,null,null,null,'brick','plank','tile','marble','gold','straw','dots','sakura','heart','night','fish','stripeY','stripeM','gingham','cloudw','wainscot','rainbow','dessert','damask'];
 /* 🎀 새 벽지 무늬 (11/8): P(u,v) = 벽 위 점(u 가로 0~1, v 아래→위 0~1), L·H = 벽 길이·높이(px). 반짝임 없이 고정 무늬 */
@@ -733,7 +737,7 @@ function draw(t,look,items,o={}){FL=look.f2v?1:0;ST=look.st?1:0;JK=o.junk&&!FL?1
  if((FL||ST)&&o.stTag)L.push({z:N+40,f:stairTag});
  if(FL)L.push({z:N,f:stairRail});else{if(ST)L.push({z:N,f:stairUp});
  L.push({z:.2,f:()=>counterUp(t,look,true)});L.push({z:1.4,f:()=>{drawCounter(t,look);counterUp(t,look,false)}});{const a=SIDE_L(),b=SIDE_R();L.push({z:a.gx+a.gy,f:()=>drawSide(look.sL,a)});L.push({z:b.gx+b.gy,f:()=>drawSide(look.sR,b)})}mgFront(t,look,items,L);staffFront(t,look,L);if(VL)vilFront(L);if(look.mas&&look.mas.e&&look.mas.e!=='➖')L.push({z:pet.x+pet.y,f:()=>drawPet(look,t)})}
- if(!o.noCust)for(const c of FL?cust2:cust)L.push({z:c.x+c.y+(c.st==='sit'?.05:0),f:()=>drawCust(c,t)});
+ if(!o.noCust)for(const c of FL?cust2:cust)L.push({z:c.x+c.y+(c.st==='sit'?(seatBack(c)&&sitImg(c.an,1)?-.02:.05):0),f:()=>drawCust(c,t)});
  if(!o.noCust){for(const c of FL?cust2:cust)if(c.st==='sit'&&c.tb&&items.includes(c.tb.it)){const C=cells(c.tb.it),z=C.reduce((a,q)=>a+q.x+q.y,0)/C.length+1.02;L.push({z,f:()=>drawFood(c,t)})}
   if(JK)for(const j of junk){const C=cells(j.it),z=j.on?C.reduce((a,q)=>a+q.x+q.y,0)/C.length+1.02:j.x+j.y+.02;L.push({z,f:()=>drawJunk(j,t)})}}
  L.sort((a,b)=>a.z-b.z).forEach(q=>q.f());drawChandelier(look,t);
