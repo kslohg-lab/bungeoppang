@@ -78,6 +78,7 @@ const FUR=[
  {k:'cf_deck',n:'한 단 마루',e:'🟫',p:2500,g:1,flat:1,deck:1,rot:1,noimg:1,set:'cafe2',c:'deco'},
  {k:'cf_planter',n:'화분 칸막이',e:'🌿',p:4000,g:1,rot:1,set:'cafe2',c:'plant'},{k:'cf_lattice',n:'덩굴 칸막이',e:'🌿',p:5000,g:1,rot:1,set:'cafe2',c:'deco'},
  {k:'cf_wbench',n:'창가 벤치',e:'🛋️',p:6000,g:1,rot:1,seat:1,set:'cafe2',c:'sit'},{k:'cf_table',n:'하얀 사각 탁자',e:'⬜',p:3000,g:1,set:'cafe2',c:'sit'},{k:'cf_fig',n:'떡갈고무나무',e:'🪴',p:4500,g:1,set:'cafe2',c:'plant'},
+ {k:'cf_books',n:'책장 칸막이',e:'📚',p:5500,g:1,rot:1,set:'cafe2',c:'deco'},{k:'cf_rattan',n:'라탄 아치 칸막이',e:'🌙',p:6500,g:1,rot:1,set:'cafe2',c:'deco'},
  {k:'csack',n:'원두 자루',e:'🫘',p:2500,g:1,emo:1,b:'#b8925a',z:.42,set:'cafe',c:'deco'},
  {k:'ccup',n:'대형 커피잔',e:'☕',p:8000,g:2,emo:1,b:'#e8d8c8',z:.62,set:'cafe',c:'deco'},
  {k:'skbench',n:'벚꽃 벤치',e:'🌸',p:5000,g:1,rot:1,seat:1,as:'bench',c1:'#ffb8cc',c2:'#e88aa8',set:'spring',c:'sit'},
@@ -224,7 +225,7 @@ const STK={};
 /* by = 뒷모습 그림이 (안 뒤집었을 때) 왼쪽 위를 보고 길이가 y 방향 (그림마다 달라서 눈으로 확인해 적었어요) */
 const FIMG={f1_chair:{w:.66},f1_lamp:{w:.4},f1_flower:{w:.62},s_ring:{w:.62},s_coral:{w:.55},s_drift:{w:.72},s_shell:{w:.66,b:1},s_light:{w:.42},s_lounge:{w:.8,b:1},s_umb:{w:.8},s_boat:{w:.9,b:1},s_whale:{w:.9},r_stool:{w:.62},r_chair:{w:.66,b:1},r_candle:{w:.42},r_table:{w:.62},r_sofa:{w:.86,b:1},r_armor:{w:.5},r_coach:{w:.78,b:1},st_rug:{w:1},st_lamp:{w:.5},st_sofa:{w:.78,b:1},r_castle:{w:.9},v_log:{w:.6},v_pine:{w:.5},v_knit:{w:.68,b:1},v_cane:{w:.42},v_cocoa:{w:.75},v_snowsofa:{w:.82,b:1},v_globe:{w:.75},bean_p:{w:.74},bean_m:{w:.74},bean_l:{w:.74},mar_p:{w:.86},mar_k:{w:.86},lea_p:{w:.7,fr:1,b:1},lea_n:{w:.7,fr:1,b:1},cld_p:{w:.9,b:1,rb:-16},cld_s:{w:.9,b:1,rb:-16},d_donut:{w:.58},d_candy:{w:.52},d_cookie:{w:.72},d_mac_p:{w:.66,b:1},d_mac_m:{w:.66,b:1,fy:1},d_lolli:{w:.42},d_sofa:{w:.8,b:1,fy:1},d_cake:{w:.78},d_choco:{w:.95},c_white:{w:.72,b:1},c_pink:{w:.74,b:1},c_sky:{w:.7,b:1},c_night:{w:.72,b:1},c_pouf:{w:.6,b:1},c_table:{w:.95},c_tea:{w:.9,b:1},p_swan:{w:.66,b:1},chair:{w:.62,b:1},sofa:{w:.7,b:1},shelf:{w:.98},piano:{w:.9,b:1,by:1},bench:{w:.6},throne:{w:.72,b:1},cchair:{w:.58,fr:1,b:1},cboard:{w:.7},skbench:{w:.72,b:1},knit:{w:.7,b:1,by:1},
  stool:{w:.5},wchair:{w:.52,fr:1,b:1},ptable:{w:1.15,r:7},rattan:{w:.66,fr:1,b:1},barstool:{w:.4},beanbag:{w:.74},bartable:{w:.52},marble:{w:.86},leather:{w:.7,fr:1,b:1},cloud:{w:.9,b:1,rb:-16},gtable:{w:.82},
- table:{w:.9},plant:{w:.6},cf_planter:{w:.98,fy:1},cf_lattice:{w:.9,fy:1},cf_wbench:{w:.7,bk:.17},cf_table:{w:.66},cf_fig:{w:.52},bear:{w:.72},stand:{w:.62},lamp:{w:.5},tree:{w:.68},tank:{w:.82},ctable:{w:.78},pond:{w:1.05},fire:{w:.9,r:12},bcushion:{w:.82},bcart:{w:.95},bflag:{w:.55},bstatue:{w:.62}};
+ table:{w:.9},plant:{w:.6},cf_planter:{w:.98,fy:1},cf_lattice:{w:.9,fy:1},cf_wbench:{w:.7,bk:.17},cf_table:{w:.66},cf_fig:{w:.52},cf_books:{w:.88},cf_rattan:{w:.86},bear:{w:.72},stand:{w:.62},lamp:{w:.5},tree:{w:.68},tank:{w:.82},ctable:{w:.78},pond:{w:1.05},fire:{w:.9,r:12},bcushion:{w:.82},bcart:{w:.95},bflag:{w:.55},bstatue:{w:.62}};
 const FUI={};function ld(src){let im=FUI[src];if(!im){im=new Image();im.decoding='async';im.src=src;FUI[src]=im}return im.complete&&im.naturalWidth?im:null}
 /* 11/8 파란 배경 그림자 다시 지운 그림 → 새로 받게 */const FV=new Set(['stool','wchair','ptable','rattan','barstool','beanbag','bartable','marble','leather','cloud','gtable']);
 function fuImg(k,back){if(!FK[k]||FK[k].noimg||!(FK[k].emo||FIMG[k]))return null;const q=FV.has(k)?'?v=2':'';if(back&&FIMG[k]&&FIMG[k].b){const b=ld('img/fu/'+k+'_b.webp'+q);if(b)return b}return ld('img/fu/'+k+'.webp'+q)}
@@ -354,7 +355,7 @@ function qLine(items){const r=mainRoute(items),P=r?[{x:2,y:1.5},...r.slice().rev
 function qAt(q,d){d=Math.max(0,Math.min(q.L,d));for(let j=0;j<q.P.length-1;j++){if(d<=q.C[j+1]||j===q.P.length-2){const L=q.C[j+1]-q.C[j]||1,u=Math.max(0,Math.min(1,(d-q.C[j])/L)),a=q.P[j],b=q.P[j+1];return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u}}}return q.P[0]}
 /* 손님 수: 가게가 클수록 북적 (4×4 4명 → 10×10 12명) */
 /* 👥 11/14 인기 가게일수록 손님이 바글바글: POP = 등급·꾸미기 점수로 정한 배수 (0.8~2.4) */
-let POP=1;const CAP=()=>{const b=Math.min(22,Math.round((N<=4?4:Math.min(12,4+Math.round((N-4)*1.35)))*POP));return Math.min(48,Math.max(b,NSEAT+QMAX+6))};
+let POP=1;const CAP=()=>{const b=Math.min(22,Math.round((N<=4?4:Math.min(12,4+Math.round((N-4)*1.35)))*POP));/* 12/6 사용자 '손님이 너무 많아서 끊겨요' → 최대 48 → 24, 의자 수의 약 절반 + 줄 5 (보이기만, 돈·점수 영향 없음) */return Math.min(24,Math.max(b,Math.ceil(NSEAT*.55)+QMAX+3))};
 function say(c,t){c.bub=t;c.bt=2}
 /* 🍽️ 11/14 가게 생활감: 앉으면 옆 탁자에 붕어빵(카페면 ☕도) → 먹으며 줄어듦 → 나가면 빈 접시·휴지 → 수습생이 치워요 (없으면 사장님이 톡) · 보이는 것만, 돈·점수엔 영향 없음 */
 let junk=[],JK=0,MGI=null,CAFE=0;const JMAX=8;
@@ -407,7 +408,7 @@ function drawFood(c,t){const b=c.tb,p0=iso(b.x,b.y),p={x:p0.x,y:p0.y-liftAt(b.x,
 function cimg(k,x,y,w){const im=cim(k);if(!im)return false;const h=w*im.naturalHeight/im.naturalWidth;cx.drawImage(im,x-w/2,y-h,w,h);return true}
 function drawJunk(j,t){const p0=iso(j.x,j.y),p={x:p0.x,y:p0.y-liftAt(j.x,j.y)},h=j.on?TW*.3:0,y=p.y-h,z=TW*.23;plate(p.x,y+z*.12,z*1.05);em(j.e2,p.x+z*.55,y-z*.2,z*.7);if(j.on===0){cx.globalAlpha=.5;em('·',p.x-z*.4,y,z*.6);cx.globalAlpha=1}}
 /* 🚶 11/16 계산·걸음 빠르게, 1층 빈자리 먼저 → 다 차면 2층. 줄은 8명까지(맛집 느낌), 손님 수 한도는 자리 수 + 줄, 자리가 많으면 오래 앉아요(자리 대부분 차게) */
-const QMAX=8,WSP=2.3;let NSEAT=0;
+const QMAX=5,WSP=2.3;let NSEAT=0;
 function step(dt,items,rate=1){spawnT-=dt*rate;if(spawnT<=0){if(cust.length<CAP()&&cust.filter(c=>c.st==='q').length<QMAX)cust.push({id:nid++,an:AN[Math.floor(Math.random()*AN.length)],x:N+1.6,y:.5,st:'q',route:[],t:0,sh:['#7ec8ff','#ff9ab0','#9ad870','#ffd23a','#b48aff'][nid%5]});spawnT=(2.6+Math.random()*2.6)*Math.min(1,6/CAP())/Math.max(1,POP*.8)}
  /* 빈 자리 중 무작위 (방금 누가 일어난 자리는 덜 골라요) */
  const seats=[];for(const it of items)if(FK[it.k]&&FK[it.k].seat&&inRoom(it.x,it.y))for(const sl of slotsOf(it))if(inRoom(sl.x,sl.y))seats.push(sl);const free=()=>{const L=seats.filter(ch=>!cust.some(c=>c.seat===ch)&&seatOk(items,ch));if(!L.length)return undefined;const now=performance.now(),dirty=ch=>junk.length&&(()=>{const b=tableFor(items,ch),x=b?b.x:ch.x+.5,y=b?b.y:ch.y+.5;return junk.some(j=>Math.hypot(j.x-x,j.y-y)<.35)})(),w=L.map(ch=>{const u=LASTS.get(ch);return(u&&now-u<20000?.25:1)*(dirty(ch)?.12:1)}),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let i=0;i<L.length;i++){r-=w[i];if(r<=0)return L[i]}return L[L.length-1]};
@@ -431,7 +432,7 @@ function step(dt,items,rate=1){spawnT-=dt*rate;if(spawnT<=0){if(cust.length<CAP(
 let cust2=[],spawn2=1,UP2=0;
 function step2(dt,items){const seats=[];for(const it of items)if(FK[it.k]&&FK[it.k].seat&&inRoom(it.x,it.y))for(const sl of slotsOf(it))if(inRoom(sl.x,sl.y))seats.push(sl);
  const S=STT(N),blk=blockSet(items,N);spawn2-=dt;
- if(spawn2<=0){spawn2=(3+Math.random()*3)/Math.max(1,POP*.8);const L=seats.filter(ch=>!cust2.some(c=>c.seat===ch));if(L.length&&cust2.length<Math.min(Math.round(8*Math.max(1,POP)),seats.length)){const ch=L[Math.floor(Math.random()*L.length)],r=bfs(S.gx,S.gy,N,blk,(x,y)=>x===ch.x&&y===ch.y);
+ if(spawn2<=0){spawn2=(3+Math.random()*3)/Math.max(1,POP*.8);const L=seats.filter(ch=>!cust2.some(c=>c.seat===ch));if(L.length&&cust2.length<Math.min(Math.round(5*Math.max(1,POP)),8,seats.length)){const ch=L[Math.floor(Math.random()*L.length)],r=bfs(S.gx,S.gy,N,blk,(x,y)=>x===ch.x&&y===ch.y);
   if(r)cust2.push({id:nid++,an:AN[Math.floor(Math.random()*AN.length)],x:N-1.5,y:.5,st:'go',seat:ch,route:r.slice(1).map(ctr),t:0,sh:['#7ec8ff','#ff9ab0','#9ad870','#ffd23a','#b48aff'][nid%5]})}}
  for(const c of cust2){c.t+=dt;if(c.bt>0)c.bt-=dt;
   if(c.seat&&!items.includes(c.seat.it)&&c.st!=='out'){c.st='out';const s=tileOf(c),r=bfs(s.gx,s.gy,N,blk,(x,y)=>x===S.gx&&y===S.gy);c.route=(r||[]).slice(1).map(ctr)}
