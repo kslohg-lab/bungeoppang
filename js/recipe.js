@@ -130,8 +130,30 @@ const autoName=(g,r,d)=>r.mp||r.hid||((d?DO[d][0].replace(' 반죽','').replace(
 function ensure(save){if(!save||!save.name)return null;let r=save.rcp;
  if(!r||typeof r!=='object'){const old=(save.days|0)>0;r=save.rcp={v:V,tk:3,L:[],sig:null,sl:{},n:0,dex:{},fr:old?1:0,old:old?1:0};
   if(old){const h={id:++r.n,n:'우리 가게 붕어빵',g:{0:40},st:3,ax:-1,h:1,t:Date.now()};r.L.push(h);r.sig=h.id;r.sg={st:3,ax:-1}}}
- if(!Array.isArray(r.L))r.L=[];if(!r.sl||typeof r.sl!=='object')r.sl={};if(!r.dex||typeof r.dex!=='object')r.dex={};r.tk=Math.max(0,Math.min(TK_MAX,r.tk|0));return r}
+ if(!Array.isArray(r.L))r.L=[];if(!r.sl||typeof r.sl!=='object')r.sl={};if(!r.dex||typeof r.dex!=='object')r.dex={};
+ if(!Array.isArray(r.N)){r.N=[];for(const x of r.L)if(x.st<5&&!x.h&&x.g)r.N.push({k:rk(x.g,x.d,x.b),g:x.g,d:x.d|0,b:x.b,st:x.st,pt:x.pt|0,t:x.t||0,n:x.n})}r.tk=Math.max(0,Math.min(TK_MAX,r.tk|0));return r}
 const byId=(r,id)=>r.L.find(x=>x.id===id);
+/* 📖 12/7 사용자 '노트에 ⭐1·2·3·4·명작·히든 버튼, 그 안에 레시피 담기 · 내 메뉴는 레시피 기준이 아니라 칸 기준(1번 칸 옆에 내가 만든 것 중 고르기)':
+   칸에 넣거나 '그냥 노트에 담기'를 누른 레시피가 노트(r.N)에 담겨요(⭐1~4, 별마다 좋은 점수 순 14개까지) · 명작·히든은 도감(r.dex)의 정답 레시피 · 칸에 넣을 때 r.L 메뉴로 만들어 r.sl[칸]=id */
+function rk(g,d,b){return keys(g||{}).sort((a,b2)=>a-b2).map(k=>k+':'+g[k]).join(',')+'|'+(d|0)+'|'+(b==null?'':b)}
+const NMAX=14;
+function addNote(r,g,d,b,rr,pt){if(rr.st>=5)return;if(!Array.isArray(r.N))r.N=[];const k=rk(g,d,b),ex=r.N.find(x=>x.k===k);
+ if(ex){ex.t=Date.now();ex.st=rr.st;ex.pt=pt;return}r.N.push({k,g,d:d|0,b,st:rr.st,pt,t:Date.now(),n:autoName(g,rr,d)});
+ const L=r.N.filter(x=>x.st===rr.st).sort((a,c)=>(c.pt-a.pt)||(c.t-a.t));if(L.length>NMAX){const drop=new Set(L.slice(NMAX));r.N=r.N.filter(x=>!drop.has(x))}}
+function cands(r,st){if(st===5||st===6){const T=st===6?HID:MP;return T.filter(t=>r.dex[t.n]).map(t=>{const g={};for(const q of Object.keys(t.g))if(t.g[q]>0)g[+q]=t.g[q];return{k:rk(g,t.d,t.b),g,d:t.d|0,b:t.b,st,pt:100,n:t.n,e:t.e,mp:t.n}})}
+ const out=[],seen=new Set();for(const x of (r.N||[]).filter(x=>x.st===st).sort((a,c)=>(c.pt-a.pt)||(c.t-a.t))){const k=rk(x.g,x.d,x.b);x.k=k;if(seen.has(k))continue;seen.add(k);out.push(x)}
+ for(const x of r.L)if(x.st===st&&x.g&&!x.h){const k=rk(x.g,x.d,x.b);if(seen.has(k))continue;seen.add(k);out.push({k,g:x.g,d:x.d|0,b:x.b,st:x.st,pt:x.pt|0,n:x.n,e:x.e})}return out}
+const cnt=(r,st)=>cands(r,st).length;
+function inSlot(r,c){const out=[];for(const f of Object.keys(r.sl)){const x=byId(r,r.sl[f]);if(x&&(c.mp&&x.mp===c.mp||rk(x.g,x.d,x.b)===c.k))out.push(+f)}return out}
+function putSlot(s,c,f){const r=s.rcp;let x=r.L.find(y=>c.mp&&y.mp===c.mp||rk(y.g,y.d,y.b)===c.k);
+ if(!x){const used=new Set(Object.values(r.sl));if(r.L.length>=MAXL){const old=r.L.filter(y=>!used.has(y.id)&&y.id!==r.sig).sort((a,b)=>(a.t||0)-(b.t||0));while(r.L.length>=MAXL&&old.length){const o=old.shift();r.L=r.L.filter(y=>y!==o)}}
+  if(r.L.length>=MAXL){api.toast('메뉴가 너무 많아요');return false}
+  x={id:++r.n,n:(c.n||autoName(c.g,{},c.d)).slice(0,12),g:Object.assign({},c.g),st:c.st,pt:c.pt|0,ax:domAx(c.g),v:V,t:Date.now()};if(c.d)x.d=c.d;if(c.b!=null)x.b=c.b;if(c.e)x.e=c.e;if(c.mp)x.mp=c.mp;r.L.push(x)}
+ r.sl[f]=x.id;r.fr=1;const si=sigInfo(s);if(!si||x.st>si.x.st){setSig(s,x.id);api.toast('🙋 '+(f+1)+'번 칸에 넣었어요 · 👑 대표 메뉴도 '+x.n+'(으)로!')}else api.toast('🙋 '+(f+1)+'번 칸에 '+x.n+' 넣었어요');return true}
+const nfOf=s=>Math.max(1,Math.min(s.nfUse||1,s.nf||1));
+const FL6=[[1,'⭐1'],[2,'⭐2'],[3,'⭐3'],[4,'⭐4'],[5,'명작'],[6,'히든']];
+function fRow(r,cur,attr){return'<div class="nfr">'+FL6.map(([st,lb])=>'<button '+attr+'="'+st+'" class="'+(cur===st?'on':'')+'">'+lb+'<i>'+cnt(r,st)+'</i></button>').join('')+'</div>'}
+function cRow(c,extra){return NE(c.e||I[mainK(c.g)][1])+' <b>'+c.n+'</b> '+sTxt(c.st)+(c.st<5&&c.pt?' <small>'+c.pt+'점</small>':'')+'<br><small>'+gTxt(c.g)+(c.d?' · '+DO[c.d][1]+DO[c.d][0]:'')+(c.b!=null?' · '+BK[c.b]:'')+'</small>'+(extra||'')}
 function setSig(save,id){const r=save.rcp,x=byId(r,id);if(!x)return;r.sig=id;r.sg={st:x.st,ax:x.ax}}
 function tick(save){const r=ensure(save);if(!r)return null;if(r.tk>=TK_MAX)return{full:1,tk:r.tk};r.tk++;return{tk:r.tk}}
 /* 도와주기 칸: 기본 맛 대신 내 레시피 (가게 도와주기 run에만 넣어요) */
@@ -146,7 +168,7 @@ function rx(save,nf){const r=save&&save.rcp;if(!r||!r.sl)return null;const R=BP2
  return o}
 const sigInfo=save=>{const r=save&&save.rcp;if(!r||!r.sig)return null;const x=byId(r,r.sig);if(!x)return null;const tr=trend();let m=PM[x.st]||0;const hot=x.st>=3&&x.ax===tr;if(hot)m+=.05;return{x,m:Math.min(.3,m),hot,tr}};
 /* ---------- 화면 ---------- */
-let api=null,el=null,tab='make',sel={},res=null,firstCb=null,firstMode=false,askDel=0,dsel=0,dPut=false,spo=[];
+let api=null,el=null,tab='make',sel={},res=null,firstCb=null,firstMode=false,askDel=0,dsel=0,dPut=false,spo=[],noteF=null,pick=-1,pickF=null;
 const dOpen=r=>(r.tries|0)>=5||r.du||r.tst;
 const css=`#rcv{z-index:8}#rcv .mbd{position:relative;width:100%;max-width:334px;margin:2px auto 0;aspect-ratio:900/480}#rcv .mbd img,#rcv .mbd canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#rcv .sum2 .x{height:18px;padding:0 6px;margin-left:5px;border-radius:9px;font-size:11px;line-height:18px;box-shadow:none;background:rgba(255,255,255,.2);color:#ffe9c2}#rcv .rg2 button.hold{transform:translateY(3px) scale(.96);background:#ffc94a}#rcv .mbd .bt.pour{animation:rcpour .55s ease-out}#rcv .mbd .mh{position:absolute;left:0;right:0;top:44%;text-align:center;color:#ffe9c2;font-size:15px;opacity:.85}
 #rcv .mbd .pc{position:absolute;width:14.5%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;filter:drop-shadow(0 3px 2px rgba(60,30,10,.45))}#rcv .mbd .pc .ei{width:100%!important;height:100%!important}#rcv .mbd .pc.drop{animation:rcdrop .35s ease-out}
@@ -171,7 +193,7 @@ const css=`#rcv{z-index:8}#rcv .mbd{position:relative;width:100%;max-width:334px
 #rcv .ml.g4{box-shadow:inset 0 0 0 2px #f0b030;background:#fff3c4}#rcv .ml.g5{background:linear-gradient(135deg,#ffe0ea,#fff6c8,#dff7e6,#e3efff);box-shadow:inset 0 0 0 2px #ff8fb1}
 @keyframes rcvrb{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}@keyframes rcvpop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}@keyframes rcvglow{from{filter:brightness(1)}to{filter:brightness(1.08) saturate(1.2)}}
 #rcv .rres .say{background:#fff;border-radius:14px;padding:8px 10px;margin-top:6px;text-align:left}
-#rcv .ml{background:#fff6e6;border-radius:14px;padding:8px 10px;margin:6px 0;text-align:left;font-size:15px;line-height:1.45}#rcv .ml.sig{background:#ffe9a8;border:2px solid #f0b030}#rcv .ml .bt{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}#rcv .ml .bt button{height:36px;padding:0 10px;font-size:14px;box-shadow:0 3px 0 #e0c4a0}
+#rcv .nfr{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:4px 0 6px}#rcv .nfr button{height:44px;padding:0 2px;font-size:14px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 #e0c4a0;background:#fff6e6;color:#5a3a22;white-space:nowrap}#rcv .nfr button.on{background:#ffcf5a;color:#5a2a00;box-shadow:0 3px 0 #c88a20}#rcv .nfr button i{font-style:normal;font-size:11px;opacity:.7}#rcv .dx .bt{flex-direction:column;gap:4px}#rcv .dx .bt button{height:30px;font-size:13px;padding:0 6px}#rcv .slh{font-size:16px;margin-bottom:3px}#rcv .slh small{opacity:.65;font-size:12px}#rcv .crown{font-size:13px;color:#c86a00}#rcv .pkb{margin-top:6px;border-top:2px dashed #e0c49a;padding-top:6px}#rcv .pki{background:#fffdf6;border-radius:12px;padding:7px 9px;margin:5px 0;display:flex;flex-direction:column;gap:5px}#rcv .pki.on{background:#eaf7dd}#rcv .pki button{height:34px;font-size:14px;align-self:flex-end;padding:0 12px;background:#d8602a;color:#fff;box-shadow:0 2px 0 #9a3e14}#rcv .pki button[disabled]{background:#9ac37a;box-shadow:none}#rcv .ml .bt button.on{background:#ffcf5a}#rcv .rsl{display:flex;flex-direction:column;gap:6px;margin:6px 0}#rcv .rsl small{font-size:12px;opacity:.85}#rcv .ml{background:#fff6e6;border-radius:14px;padding:8px 10px;margin:6px 0;text-align:left;font-size:15px;line-height:1.45}#rcv .ml.sig{background:#ffe9a8;border:2px solid #f0b030}#rcv .ml .bt{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}#rcv .ml .bt button{height:36px;padding:0 10px;font-size:14px;box-shadow:0 3px 0 #e0c4a0}
 #rcv .dx{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}#rcv .dx div{background:#fff6e6;border-radius:12px;padding:8px;font-size:15px}#rcv .dx div.got{background:#ffe9a8}#rcv .dx .dmb{margin-top:5px;height:auto;padding:5px 8px;font-size:14px;width:100%;border-radius:10px;background:#d8602a;color:#fff;border:0;box-shadow:0 2px 0 #9a3e14;font-weight:700}#rcv .dx div.got b{font-size:17px}#rcv .dx div.got small{font-size:12px}#rcv .dx .dmk{display:inline-block;margin-top:5px;color:#5a8a3a;font-weight:700}
 #rcv input{height:46px;font-size:20px;margin:6px 0}#rcv .tk{display:inline-block;background:#fff0c0;border-radius:14px;padding:3px 10px;font-size:15px}
 /* 🏮 12/3 사용자 '시안 D(겨울밤 포장마차)로' — 밤하늘 남색 바탕 · 크림색 판 · 등불처럼 빛나는 선택 */
@@ -200,7 +222,7 @@ const css=`#rcv{z-index:8}#rcv .mbd{position:relative;width:100%;max-width:334px
 #rcv .rv .bub{background:#fbecd0;color:#3b2a20}#rcv .rv small{color:#c9cbe0}#rcv .rv .pt{color:#ffe9c2}#rcv .rv .pt b{color:#ffd98a}
 #rcv .rres{background:#fbecd0;color:#3b2a20;box-shadow:0 5px 0 #a8773a}#rcv .rres .say{background:#fff8ea}
 #rcv .rv.f4{background:radial-gradient(circle at 50% 60%,rgba(255,217,138,.55) 0,rgba(255,217,138,0) 70%)}
-#rcv .ml{background:#fbecd0;color:#3b2a20}#rcv .ml.sig{background:#ffe3a0;border-color:#ffbf5a;box-shadow:0 0 16px rgba(255,190,90,.5)}#rcv .ml .bt button{background:#fff6e4;box-shadow:0 3px 0 #c99a52}
+#rcv .ml{background:#fbecd0;color:#3b2a20}#rcv .pki{background:#fff8ea;color:#3b2a20}#rcv .pki.on{background:#e4f3d2}#rcv .nfr button{background:#fbecd0;box-shadow:0 3px 0 #a8773a}#rcv .nfr button.on{background:#ffcf5a}#rcv .ml.sig{background:#ffe3a0;border-color:#ffbf5a;box-shadow:0 0 16px rgba(255,190,90,.5)}#rcv .ml .bt button{background:#fff6e4;box-shadow:0 3px 0 #c99a52}
 #rcv .dx div{background:rgba(255,246,228,.1);color:#d9dcf0;border:1px dashed rgba(255,217,138,.35)}#rcv .dx div.got{background:#fbecd0;color:#3b2a20;border:0;box-shadow:0 0 14px rgba(255,190,90,.45)}
 #rcv input{background:#fff6e4;color:#3b2a20;border:0;border-radius:14px}
 #rcv #rcb::-webkit-scrollbar{width:0}
@@ -294,26 +316,33 @@ const SP=10;
 function resH(){const x=res,r=x.r,best=x.saved;if(x.anim)return'';const sayT=say(r,x.g);/* 힌트가 가리킬 명작을 먼저 정한 뒤 '명작까지 ●' 표시 */let h='<div class="rres'+(r.st>=4?' s'+r.st:'')+'">'+(r.st>=4?'<div class="wow">'+['','','','','오! 좋은데요? 👍','와!! 명작이에요 😍','🌟 전설의 히든 레시피!!'][r.st]+'</div>':'')+'<div class="st">'+(r.st===6?'🌟':SL[r.st])+'</div>';
  if(r.st>=5)h+='<div style="font-size:20px;font-weight:700">'+(r.e||'')+' '+(r.mp||r.hid)+'</div>';
  h+='<div class="pt">'+(r.st>=5?'✨ 명작 레시피!':'맛 점수 <b>'+x.pt+'</b>점'+(x.nb?' <span style="color:#e8455a;font-weight:700">🎉 최고 기록!</span>':' · 최고 '+(S().rcp.best|0)+'점'))+'</div><div style="font-size:14px;opacity:.75">'+gTxt(x.g)+'</div>'+(x.b!=null?'<div style="font-size:14px">'+DO[x.d|0][1]+' '+DO[x.d|0][0]+' · '+BKE[x.b]+' '+BK[x.b]+(r.st<5&&r.bk&&r.bk.want!=null&&!r.bk.ok?' <span style="opacity:.7">(이 맛엔 <b>'+BK[r.bk.want]+'</b>가 어울려요)</span>':r.bk&&r.bk.ok?' 👍':'')+'</div>':'')+(r.st>=3&&r.st<5?(()=>{const m=mpNear(x.g,x.d,mpPref());if(!m)return'';return'<div class="mpm">명작까지 <b>'+'●'.repeat(m.lv)+'<i>'+'○'.repeat(5-m.lv)+'</i></b>'+(m.lv>=4?' <span>거의 다 왔어요!</span>':'')+'</div>'})():'')+'<div class="say">'+x.c+' '+sayT+'</div></div>';
+ if(x.msg)return h+'<div class="sum" style="text-align:center">'+x.msg+'</div><button id="rag" class="big">🍳 또 만들기</button>'+(x.nv?'<button id="rnv" class="big sm">📖 노트 보기</button>':'<button id="rli" class="big sm">📋 내 메뉴 보기</button>');
  if(best)return h+'<div class="sum" style="text-align:center">📋 <b>'+best+'</b> 내 메뉴에 올렸어요!</div><button id="rag" class="big">'+(firstMode?'🏪 이 메뉴로 장사 시작!':'🍳 또 만들기')+'</button>'+(firstMode?'':'<button id="rli" class="big sm">📋 내 메뉴 보기</button>');
+ /* 12/7 사용자: 굽고 난 뒤 = n번 칸에 넣기 · 그냥 노트에 담기 · 양 다시 조절하기(이건 노트에 안 남음) */
+ if(!firstMode){const nf=nfOf(S()),R=BP2.R,hi=r.st>=5;return h+'<div class="rsl">'+Array.from({length:nf},(_,f)=>'<button data-rk="'+f+'" class="big sm">🙋 '+(f+1)+'번 칸에 넣기 <small>('+R.menu[f].e+' '+R.menu[f].n+' 자리)</small></button>').join('')+(hi?'<div class="ht" style="text-align:center;opacity:.8">📖 '+(r.st===6?'히든':'명작')+'은 노트에 저절로 담겼어요</div>':'<button id="rnt" class="big sm">📖 그냥 노트에 담기</button>')+'<button id="ragn" class="big sm">↩️ 양 다시 조절하기</button></div>'}
  const fm=firstMode;h+='<input id="rnm" maxlength="12" value="'+autoName(x.g,r,x.d).replace(/"/g,'')+'" placeholder="메뉴 이름">';
  h+='<button id="rsv" class="big">'+(fm?'📋 이 이름으로 메뉴 만들기':'📋 내 메뉴에 올리기')+'</button>'+(fm?'':'<button id="ragn" class="big sm">↩️ 양 다시 조절하기</button>');
  return h}
-function listH(){const s=S(),r=s.rcp,si=sigInfo(s);let h='';
- h+='<div class="sum" style="font-size:15px">'+(si?'👑 대표 메뉴 <b>'+si.x.n+'</b> '+sTxt(si.x.st)+'<br>→ 붕어빵 값 <b>'+(si.m>=0?'+':'')+Math.round(si.m*100)+'%</b>'+(si.hot?' (🔥 이번 주 유행 '+AXA[si.tr]+' 맛 포함)':' · 이번 주 유행: '+AXA[si.tr]+' 맛'):'👑 대표 메뉴를 정하면 붕어빵 값이 달라져요 (⭐3 그대로 · ⭐4 +7% · ⭐5 +15% · 🌟 +25%)')+'</div>';
- const nf=Math.max(1,Math.min(s.nfUse||1,s.nf||1));
- if(!r.L.length)h+='<div class="ht" style="text-align:center">아직 메뉴가 없어요. 🍳 만들기에서 만들어 봐요!</div>';
- r.L.slice().sort((a,b)=>b.st-a.st||b.t-a.t).forEach(x=>{const sl=Object.keys(r.sl).filter(f=>r.sl[f]===x.id).map(f=>+f);
-  h+='<div class="ml'+(r.sig===x.id?' sig':'')+(x.st>=5?' g5':x.st===4?' g4':'')+'"><b>'+NE(x.e||I[mainK(x.g)][1])+' '+x.n+'</b> '+sTxt(x.st)+(x.st<5&&x.pt?' <small>'+x.pt+'점</small>':'')+(r.sig===x.id?' 👑':'')+(sl.length?' · 🙋 '+sl.map(f=>(f+1)+'번 칸').join(','):'')+'<br><small>'+gTxt(x.g)+(x.d?' · '+DO[x.d][1]+DO[x.d][0]:'')+(x.b!=null?' · '+BK[x.b]:'')+' · '+(AXA[x.ax]?AXA[x.ax]+' 맛':'기본 맛')+'</small>'+
-   '<div class="bt">'+(r.sig!==x.id?'<button data-sig="'+x.id+'">👑 대표로</button>':'')+Array.from({length:nf},(_,f)=>'<button data-sl="'+x.id+'" data-f="'+f+'">'+(sl.includes(f)?'✔ ':'')+'🙋 '+(f+1)+'번 칸</button>').join('')+(r.sig!==x.id?'<button data-del="'+x.id+'">'+(askDel===x.id?'정말 지울까요?':'🗑️')+'</button>':'')+'</div></div>'});
- h+='<div class="ht" style="font-size:13px;opacity:.7;text-align:center">🙋 칸: 도와주기 아래 맛 버튼 자리에 내 메뉴가 나와요 (그 칸 원래 맛 값 기준 ⭐3 ×1.0 · ⭐4 ×1.1 · ⭐5 ×1.2 · 🌟 ×1.3) · 다시 누르면 원래 맛으로</div>';
+function listH(){const s=S(),r=s.rcp,si=sigInfo(s),nf=nfOf(s),R=BP2.R;let h='';
+ h+='<div class="sum" style="font-size:15px">'+(si?'👑 대표 메뉴 <b>'+si.x.n+'</b> '+sTxt(si.x.st)+'<br>→ 붕어빵 값 <b>'+(si.m>=0?'+':'')+Math.round(si.m*100)+'%</b>'+(si.hot?' (🔥 이번 주 유행 '+AXA[si.tr]+' 맛 포함)':' · 이번 주 유행: '+AXA[si.tr]+' 맛'):'👑 칸에 넣은 레시피 중 하나를 대표로 정하면 붕어빵 값이 달라져요')+'</div>';
+ for(let f=0;f<nf;f++){const base=R.menu[f],x=byId(r,r.sl[f]);
+  h+='<div class="ml slr'+(x&&r.sig===x.id?' sig':'')+(x&&x.st>=5?' g5':x&&x.st===4?' g4':'')+'"><div class="slh">🙋 <b>'+(f+1)+'번 칸</b> <small>원래 '+base.e+' '+base.n+'</small>'+(x&&r.sig===x.id?' <span class="crown">👑 대표</span>':'')+'</div>'+
+   (x?cRow(x):'<span style="opacity:.75">기본 맛 '+base.e+' '+base.n+' 그대로</span>')+
+   '<div class="bt"><button data-pf="'+f+'" class="'+(pick===f?'on':'')+'">'+(pick===f?'▲ 닫기':'⭐ 레시피 고르기')+'</button>'+(x&&r.sig!==x.id?'<button data-sig="'+x.id+'">👑 대표로</button>':'')+(x?'<button data-clr="'+f+'">↩️ 기본 맛으로</button>':'')+'</div>';
+  if(pick===f){const st=pickF||[6,5,4,3,2,1].find(q=>cnt(r,q))||3,L=cands(r,st);
+   h+='<div class="pkb">'+fRow(r,st,'data-pst')+(L.length?L.map((c,ci)=>{const on=inSlot(r,c).includes(f);return'<div class="pki'+(on?' on':'')+'"><div>'+cRow(c)+'</div><button data-pk="'+ci+'" data-f="'+f+'"'+(on?' disabled':'')+'>'+(on?'✔ 들어 있어요':'🙋 '+(f+1)+'번 칸에 넣기')+'</button></div>'}).join(''):'<div class="ht" style="text-align:center;padding:10px">아직 '+FL6.find(q=>q[0]===st)[1]+' 레시피가 없어요 · 🍳 만들기에서 구워 봐요</div>')+'</div>'}
+  h+='</div>'}
+ h+='<div class="ht" style="font-size:13px;opacity:.7;text-align:center">🙋 칸: 도와주기 아래 맛 버튼 자리에 넣은 레시피가 나와요 (그 칸 원래 맛 값 기준 ⭐3 ×1.0 · ⭐4 ×1.1 · ⭐5 ×1.2 · 🌟 ×1.3) · 맛을 더 배우면 칸이 늘어요</div>';
  return h}
-function dexH(){const r=S().rcp;const got=MP.filter(t=>r.dex[t.n]).length,hg=HID.filter(t=>r.dex[t.n]).length;
- let h='<div class="sum" style="text-align:center">📖 레시피 노트 · 명작 <b>'+got+'/'+MP.length+'</b> · 🌟 히든 <b>'+hg+'/'+HID.length+'</b></div><div class="dx">';
- /* 12/7 VOC '명작을 실수로 내 메뉴에 안 올렸는데 도감에서 다시 못 올려요' → 📖 레시피 노트: 찾은 명작은 여기서 언제든 내 메뉴로 */
- const inL=t=>r.L.some(x=>x.mp===t.n||(x.st>=5&&x.n===t.n)),dmB=(t,k)=>inL(t)?'<small class="dmk">✔ 내 메뉴에 있어요</small>':'<button class="dmb" data-dm="'+k+'">📋 내 메뉴로</button>';
- MP.forEach((t,i)=>{const ok=r.dex[t.n];h+='<div class="'+(ok?'got':'')+'">'+(ok?t.e+' <b>'+t.n+'</b><br>⭐⭐⭐⭐⭐<br><small>'+gTxt(t.g)+(t.d?' · '+DO[t.d][1]+DO[t.d][0]:'')+'</small><br>'+dmB(t,'m'+i):'❓ ???<br><small>'+AXA[domAx(t.g)]+' 맛 쪽 명작'+(t.d!=null?' · 🍞 반죽·굽기가 중요':'')+'</small>')+'</div>'});
- HID.forEach((t,i)=>{const ok=r.dex[t.n];h+='<div class="'+(ok?'got':'')+'">'+(ok?t.e+' <b>'+t.n+'</b><br>🌟 히든<br>'+dmB(t,'h'+i):'🌟 ???<br><small>전설의 레시피</small>')+'</div>'});
- return h+'</div><div class="ht" style="font-size:13px;opacity:.7;text-align:center">찾은 명작은 📋 내 메뉴로 언제든 올릴 수 있어요 · 명작은 재료가 맞고 양이 정답에 가까우면 돼요 · 히든은 딱 맞아야 해요</div>'}
+function dexH(){const s=S(),r=s.rcp,nf=nfOf(s),got=MP.filter(t=>r.dex[t.n]).length,hg=HID.filter(t=>r.dex[t.n]).length,st=noteF||[6,5,4,3,2,1].find(q=>cnt(r,q))||5;
+ let h='<div class="sum" style="text-align:center">📖 레시피 노트 · 칸에 넣거나 노트에 담은 레시피가 여기 모여요<br><small>명작 <b>'+got+'/'+MP.length+'</b> · 🌟 히든 <b>'+hg+'/'+HID.length+'</b></small></div>'+fRow(r,st,'data-nf');
+ const sb=c=>{const on=inSlot(r,c);return'<div class="bt">'+Array.from({length:nf},(_,f)=>'<button data-nk="'+c.k+'" data-f="'+f+'" class="'+(on.includes(f)?'on':'')+'">'+(on.includes(f)?'✔ ':'🙋 ')+(f+1)+'번 칸</button>').join('')+'</div>'};
+ if(st<5){const L=cands(r,st);h+=L.length?L.map(c=>'<div class="ml'+(st===4?' g4':'')+'">'+cRow(c)+sb(c)+'</div>').join(''):'<div class="ht" style="text-align:center;padding:16px">아직 '+FL6.find(q=>q[0]===st)[1]+' 레시피가 없어요 · 🍳 만들기에서 구워 봐요</div>';
+  h+='<div class="ht" style="font-size:13px;opacity:.7;text-align:center">별마다 점수 좋은 레시피 '+NMAX+'개까지 남아요 · 🙋 번호를 누르면 그 칸에 넣어요</div>';return h}
+ const T=st===6?HID:MP;h+='<div class="dx">';
+ T.forEach(t=>{const ok=r.dex[t.n];if(!ok){h+='<div>'+(st===6?'🌟 ???<br><small>전설의 레시피</small>':'❓ ???<br><small>'+AXA[domAx(t.g)]+' 맛 쪽 명작'+(t.d!=null?' · 🍞 반죽·굽기가 중요':'')+'</small>')+'</div>';return}
+  const c=cands(r,st).find(q=>q.mp===t.n);h+='<div class="got">'+t.e+' <b>'+t.n+'</b><br>'+(st===6?'🌟 히든':'⭐⭐⭐⭐⭐')+(st===5?'<br><small>'+gTxt(c.g)+(t.d?' · '+DO[t.d][1]+DO[t.d][0]:'')+'</small>':'')+sb(c)+'</div>'});
+ return h+'</div><div class="ht" style="font-size:13px;opacity:.7;text-align:center">명작은 재료가 맞고 양이 정답에 가까우면 돼요 · 히든은 딱 맞아야 해요</div>'}
 const CU=['🐻','🐰','🦊','🐱','🐼','🐶','🐹'];
 /* 🫗 꾹 눌러 붓기: 누르는 동안 천천히 → 1초 넘게 누르면 빨라져요(처음 메뉴는 느리게). 손을 떼면 멈춤 */
 let pourT=null;
@@ -371,11 +400,18 @@ function bind(){const s=S(),r=s.rcp,B=$$('rcb'),fm=firstMode||!r.fr,max=fm?3:4;
   if(firstMode||!r.fr){r.fr=1;r.sl[0]=x.id;setSig(s,x.id);if(window.FUNQ)try{(window.FUNQ).push('s7');window.FUNGO&&FUNGO()}catch(e){}}
   else{const si=sigInfo(s);if(!si||x.st>si.x.st){setSig(s,x.id);api.toast('👑 대표 메뉴가 '+n+'(으)로 바뀌었어요!')}}
   res.saved=n;api.store();api.snd('coins');draw()};
- B.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{const k=b.dataset.dm,t=(k[0]==='h'?HID:MP)[+k.slice(1)];if(!t||!r.dex[t.n])return;if(r.L.some(x=>x.mp===t.n||(x.st>=5&&x.n===t.n))){api.toast('이미 내 메뉴에 있어요');return}
-  if(r.L.length>=MAXL){api.toast('메뉴는 '+MAXL+'개까지예요 · 📋 내 메뉴에서 하나 지워 주세요');return}
-  const g={};for(const q of Object.keys(t.g))if(t.g[q]>0)g[+q]=t.g[q];const x={id:++r.n,n:t.n,g,st:k[0]==='h'?6:5,pt:100,ax:domAx(g),v:V,t:Date.now(),e:t.e,mp:t.n};if(t.d)x.d=t.d;if(t.b!=null)x.b=t.b;r.L.push(x);
-  {const si=sigInfo(s);if(!si||x.st>si.x.st){setSig(s,x.id);api.toast('👑 대표 메뉴가 '+t.n+'(으)로 바뀌었어요!')}else api.toast('📋 '+t.n+' 내 메뉴에 올렸어요!')}api.store();api.snd('coins');draw()});
+ const candByK=k=>{for(const q of [1,2,3,4,5,6]){const c=cands(r,q).find(x=>x.k===k);if(c)return c}return null};
+ B.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{noteF=+b.dataset.nf;api.snd('tap');draw()});
+ B.querySelectorAll('[data-pst]').forEach(b=>b.onclick=()=>{pickF=+b.dataset.pst;api.snd('tap');draw()});
+ B.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{const f=+b.dataset.pf;pick=pick===f?-1:f;pickF=null;api.snd('tap');draw()});
+ B.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{delete r.sl[b.dataset.clr];api.store();api.snd('ui');api.toast('↩️ '+(+b.dataset.clr+1)+'번 칸은 원래 맛으로');draw()});
+ B.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const f=+b.dataset.f,st=pickF||[6,5,4,3,2,1].find(q=>cnt(r,q))||3,c=cands(r,st)[+b.dataset.pk];if(c&&putSlot(s,c,f)){api.store();api.snd('coins');pick=-1;draw()}});
+ B.querySelectorAll('[data-nk]').forEach(b=>b.onclick=()=>{const f=+b.dataset.f,c=candByK(b.dataset.nk);if(!c)return;if(inSlot(r,c).includes(f)){delete r.sl[f];api.store();api.snd('ui');api.toast('↩️ '+(f+1)+'번 칸은 원래 맛으로');draw();return}if(putSlot(s,c,f)){api.store();api.snd('coins');draw()}});
  const tb=$$('rtst');if(tb)tb.onclick=()=>{r.tst=1;r.tk=TK_MAX;api.store();api.toast('🧪 테스트: 연구소·반죽을 바로 열었어요');draw()};
+ B.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{const f=+b.dataset.rk,x=res;if(!x)return;const rr=x.r;let c;if(rr.st>=5)c=cands(r,rr.st).find(q=>q.mp===(rr.mp||rr.hid));else{addNote(r,x.g,x.d,x.b,rr,x.pt);c={k:rk(x.g,x.d,x.b),g:x.g,d:x.d|0,b:x.b,st:rr.st,pt:x.pt,n:autoName(x.g,rr,x.d)}}
+  if(c&&putSlot(s,c,f)){x.msg='🙋 '+(f+1)+'번 칸에 <b>'+c.n+'</b> 넣었어요!';api.store();api.snd('coins');draw()}});
+ const nt=$$('rnt');if(nt)nt.onclick=()=>{const x=res;if(!x)return;addNote(r,x.g,x.d,x.b,x.r,x.pt);const k=rk(x.g,x.d,x.b),ok=(r.N||[]).some(q=>q.k===k);x.msg=ok?'📖 노트 ⭐'+x.r.st+'에 담았어요':'📖 노트 ⭐'+x.r.st+'엔 더 좋은 레시피가 '+NMAX+'개 있어서 안 담았어요';x.nv=1;api.store();api.snd(ok?'coins':'no');draw()};
+ const nv=$$('rnv');if(nv)nv.onclick=()=>{noteF=res?res.r.st:null;tab='dex';res=null;draw()};
  const ag=$$('ragn');if(ag)ag.onclick=()=>{res=null;draw()};
  const ra=$$('rag');if(ra)ra.onclick=()=>{if(firstMode){firstMode=false;el.style.display='none';const c=firstCb;firstCb=null;api.toast('🏪 '+(byId(r,r.sig)||{n:''}).n+' · 도와주기에서 손님이 주문해요!');c&&c();return}res=null;sel={};dPut=false;spo=[];draw()};
  const rl=$$('rli');if(rl)rl.onclick=()=>{tab='list';res=null;draw()};
