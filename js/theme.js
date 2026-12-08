@@ -34,10 +34,18 @@ function css(k,v){const h='html[data-th="'+k+'"] ';return[
  h+'.thb{background:'+v.cd+'!important;color:'+v.tx+'!important;box-shadow:0 4px 0 '+v.sh+'!important}',
  h+'.nk div{background:'+v.so+'}',
  /* 새 UI 칸들 */
- h+'.flow,'+h+'.prc,'+h+'.uc,'+h+'.srow,'+h+'.cur,'+h+'.lgb,'+h+'.gl3 div,'+h+'.chip{background:'+v.so+'}',h+'.flow .nd,'+h+'.inf{background:'+v.cd+';color:'+v.tx+'}',h+'.seg{background:'+v.so2+'}',h+'.uc.hot,'+h+'.flow .nd.red{background:'+v.hi+'}',h+'.gl3 div.ok,'+h+'.chip.ok{background:'+v.eq+';color:'+v.tx+'}',h+'.nx{border-color:'+v.so2+'}',h+'.dots i{background:'+v.so2+'}',h+'.lbar{background:'+v.so2+'}',h+'.hero{background:'+v.so+'}',h+'.more{background:transparent;box-shadow:none}',h+'.seg button{background:transparent;box-shadow:none}',h+'.seg button.on{background:#ffc94a;color:#4a3010}',h+'.ub{background:#ffc94a;box-shadow:0 3px 0 #d9a020;color:#4a3010}',h+'.ub.no{background:'+v.so2+';box-shadow:0 3px 0 '+v.sh+';color:#8a8a8a}',h+'.ub.done{background:'+v.eq+';box-shadow:0 3px 0 '+v.sh+';color:'+v.tx+'}',h+'.nk div.on{background:'+v.hi+'}',
+ h+'.flow,'+h+'.prc,'+h+'.uc,'+h+'.srow,'+h+'.cur,'+h+'.lgb,'+h+'.gl3 div,'+h+'.chip{background:'+v.so+'}',h+'.flow .nd,'+h+'.inf{background:'+v.cd+';color:'+v.tx+'}',h+'.seg{background:'+v.so2+'}',h+'.uc.hot,'+h+'.flow .nd.red{background:'+v.hi+'}',h+'.gl3 div.ok,'+h+'.chip.ok{background:'+v.eq+';color:'+v.tx+'}',h+'.nx{border-color:'+v.so2+'}',h+'.dots i{background:'+v.so2+'}',h+'.lbar{background:'+v.so2+'}',h+'.hero{background:'+v.so+'}',h+'.more{background:transparent;box-shadow:none}',h+'.seg button{background:transparent;box-shadow:none}',h+'.seg button.on{background:#ffc94a;color:#4a3010}',h+'.ub{background:#ffc94a;box-shadow:0 3px 0 #d9a020;color:#4a3010}',h+'.ub.no{background:'+v.so2+';box-shadow:0 3px 0 '+v.sh+';color:'+(v.tx<'#8'?'#6a6a6a':'#a8a8a8')+'}',h+'.ub.done{background:'+v.eq+';box-shadow:0 3px 0 '+v.sh+';color:'+v.tx+'}',h+'.nk div.on{background:'+v.hi+'}',
  /* 연한 색 버튼(초록·분홍·노랑)은 바탕을 그대로 두고 글자만 진하게 */
  h+'.bkg,'+h+'#biz,'+h+'#happ,'+h+'#nbs,'+h+'#nst,'+h+'#nms,'+h+'#str,'+h+'#vlk,'+h+'.big.alt,'+h+'#bk,'+h+'.debt{color:#4a3010}',
- h+'[data-thb]{box-shadow:0 3px 0 '+v.sh+'}'].join('\n')}
+ h+'[data-thb]{box-shadow:0 3px 0 '+v.sh+'}'].join('\n')+(k==='black'?'\n'+blackFix(h):'')}
+/* 12/8 점검(사용자 '배경과 글자·버튼 색이 같은 게 있는지'): 블랙은 글자가 밝은색이라, 화면 코드가 밝은 바탕을 직접 준 칸(달력·수습생 카드·코치 말풍선·로그인 버튼 등)에서 글자가 안 보였음 → 그런 칸은 진한 글자.
+   경영 카드 글자(Lv·알바 줄·+수입 초록)도 밝은 바탕용 색이라 어두운 카드에선 안 보였음 → 밝게 */
+function blackFix(h){const D='#2b2420',L=['[style*="background:#f"]','[style*="background: #f"]','[style*="background:#e"]','[style*="background:#d"]','[style*="background:linear-gradient(#f"]','[style*="background:linear-gradient(180deg,#f"]'];return[
+ L.map(x=>h+x).join(',')+'{color:'+D+'!important}',
+ h+'.lvn{color:#c9a982}',h+'.lvn b{color:#ffb44a}',h+'.lvn small{color:#a8927a}',
+ h+'.wk{border-top-color:#5a4a3e}',h+'.wk button{background:#4a3e36;color:#f2e2cf}',h+'.wk span{color:#ead6ba}',h+'.wk span small{color:#bfa888}',
+ h+'.seg button i{color:#cdb69a}',h+'.seg button.on i{color:#5a3a22}',h+'.seg button i.up,'+h+'.prc .pt b,'+h+'.uc .st b,'+h+'.lgb .tt b{color:#6fd38f}',h+'.seg button i.dn{color:#ff8a78}',
+ h+'#rcv .ml button,'+h+'#rcv .nfr button,'+h+'#rcv .pki button,'+h+'#rcv .rg button{color:#3b2a20}'].join('\n')}
 /* 🏮 12/3 사용자 '레시피 연구소처럼 다 바꿔줘 · 테마를 원한 게 아니야' → 모든 창을 같은 모양으로:
    남색 밤 창 + 크림색 칸(진한 갈색 글자) + 빨간 등불 간판 제목 + 금색 탭 + 주황 등불 주 버튼 */
 const FV='?v=1',NB='radial-gradient(ellipse at 50% 0%,#3b4a7a 0%,#222b4d 45%,#171d35 100%)',CR='#fbecd0',CR2='#f3dfb8',DK='#3b2a20',LT='#ffe9c2',GD='#ffd98a';

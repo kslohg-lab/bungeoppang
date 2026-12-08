@@ -41,7 +41,7 @@ function fixText(t){if(t.nodeValue&&t.parentNode&&!SKIP[t.parentNode.nodeName]&&
 /* 버튼·제목 속 꾸밈 이모지(그림이 없는 것)는 빼서 깔끔하게 — 이모지뿐인 버튼(✕·🗑️ 등)은 그대로 */
 const PIC=/\p{Extended_Pictographic}\uFE0F?(?:\u200d\p{Extended_Pictographic}\uFE0F?)*\s?/gu,TRIM='button,h2,h3,.tab,.lb';
 function clean(el){try{const box=el.closest&&el.closest(TRIM);if(!box)return;const tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),L=[];while(tw.nextNode())L.push(tw.currentNode);
- const rest=L.map(t=>t.nodeValue.replace(PIC,'')).join('').trim();if(!rest&&!box.querySelector('img.ei'))return;
+ /* 12/8 점검: ⏸︎처럼 글자 모양 표시(FE0E)만 남아도 '글이 있다'로 봐서 기호를 지웠음 → 표시 문자는 빼고 판단 */const rest=L.map(t=>t.nodeValue.replace(PIC,'')).join('').replace(/[\uFE0E\uFE0F\u200d]/g,'').trim();if(!rest&&!box.querySelector('img.ei'))return;
  for(const t of L){const v=t.nodeValue,w=v.replace(PIC,'');if(w!==v)t.nodeValue=w}}catch(e){}}
 const XS=/^\s*[✕×✖]\s*$/;function markX(root){try{(root.querySelectorAll?root:document).querySelectorAll('button').forEach(b=>{if(XS.test(b.textContent))b.classList.add('xb')});if(root.nodeName==='BUTTON'&&XS.test(root.textContent))root.classList.add('xb')}catch(e){}}
 function walk(n){if(n.nodeType===1)markX(n);else if(n.parentNode&&n.parentNode.nodeName==='BUTTON')markX(n.parentNode);if(n.nodeType===3){const p=n.parentNode;fixText(n);if(p)clean(p);return}if(n.nodeType!==1||SKIP[n.nodeName])return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);const L=[];while(w.nextNode())L.push(w.currentNode);const ps=new Set();L.forEach(t=>{if(t.parentNode)ps.add(t.parentNode);fixText(t)});ps.forEach(clean)}
