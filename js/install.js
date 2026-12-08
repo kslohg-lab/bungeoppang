@@ -56,11 +56,13 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 function nudge(hasSave){
  if(ls('bpMovedNote')){ls('bpMovedNote','');try{localStorage.removeItem('bpMovedNote')}catch(e){}setTimeout(()=>card('🚚 기록이 이사 갔어요','<p style="margin:0;text-align:center">이 기기의 기록은 <b>다른 기기(앱)로 옮겨졌어요</b>.<br>거기서 이어서 해 주세요. 여기서는 새로 시작해요.</p>'),600);return}
  /* 방문한 날 수 */const dk=String(Math.floor((Date.now()+9*3600e3)/864e5));let vd=[];try{vd=JSON.parse(ls('bpVisitDays')||'[]')}catch(e){}if(!vd.includes(dk)){vd.push(dk);vd=vd.slice(-30);ls('bpVisitDays',JSON.stringify(vd))}
- setTimeout(()=>{if(document.querySelector('#box > div[style*="z-index: 4"]'))return;/* 다른 안내(새 소식 등)가 떠 있으면 다음에 */
-  if(standalone()){if(!hasSave&&!ls('bpXferAsk')){ls('bpXferAsk','1');card('앱에 오신 걸 환영해요! 🎉','<p style="margin:0">카톡·사파리 등에서 하던 기록이 있나요?<br>거기서 ⚙️ 설정 → 📦 기록 옮기기 → <b>📤 번호 받기</b>를 하고, 여기에 번호를 넣으면 그대로 이어져요.</p>',['📥 번호 넣어서 받아오기',xrecv])}return}
+ let tries=0;const go=()=>{if(document.querySelector('#box > div[style*="z-index: 4"]'))return;/* 다른 안내(새 소식 등)가 떠 있으면 다음에 */
+  /* 12/8: 다른 창(자리 비운 동안·7일 선물 등)이 떠 있으면 겹치지 않게 닫힐 때까지 기다렸다가 */if(document.getElementById('hm')&&[...document.querySelectorAll('.ov')].some(o=>o.id!=='hm'&&getComputedStyle(o).display!=='none')){if(++tries<40)setTimeout(go,3000);return}
+  /* 12/8 첫날 점검: 앱을 처음 연 사람에게 '기록 옮기기 번호' 창을 먼저 띄우면 모르는 사람은 '번호가 있어야 하나?' 하고 나갈 수 있어요 → 안 띄우고, 첫 화면(사장님 고르기) 아래 '예전에 하던 기록이 있어요'로 */
+  if(standalone())return;
   /* 💌 12/2: 친구 자랑 링크로 와서 친구 가게를 보는 중이면 '앱으로 열어요'·'설치해 보세요' 안내를 띄우지 않아요 (그 말대로 앱을 열면 내 가게만 보였음) */
   if(visiting())return;
   if(kakao&&hasSave&&!sessionStorage.getItem('bpKakaoNote')){try{sessionStorage.setItem('bpKakaoNote','1')}catch(e){}
    if(ls('bpAppAsk')){card('카톡 안에서 열렸어요','<p style="margin:0">앱을 설치하셨다면 <b>홈 화면의 🐟 붕어빵 가게</b>로 열어 주세요. 카톡 안의 기록은 앱과 따로예요.</p>');return}}
-  if(hasSave&&vd.length>=2&&!ls('bpAppAsk')){ls('bpAppAsk','1');card('📲 앱으로 설치해 보세요!','<p style="margin:0">홈 화면에서 바로 열고, 전체 화면으로 즐길 수 있어요. 지금 기록도 <b>📦 기록 옮기기</b>로 그대로 가져갈 수 있어요.</p>',['📲 설치 방법 보기',open])}},1600)}
+  /* 12/8: 다음 날 첫 창이 겹치지 않게 앱 설치 안내는 3일째부터 */if(hasSave&&vd.length>=3&&!ls('bpAppAsk')){ls('bpAppAsk','1');card('📲 앱으로 설치해 보세요!','<p style="margin:0">홈 화면에서 바로 열고, 전체 화면으로 즐길 수 있어요. 지금 기록도 <b>📦 기록 옮기기</b>로 그대로 가져갈 수 있어요.</p>',['📲 설치 방법 보기',open])}};setTimeout(go,1600)}
 return{bind,open,close,standalone,kakao,ios,android,xfer,xsend,xrecv,nudge}})();
