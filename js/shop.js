@@ -500,9 +500,11 @@ function evAuto(n){if(evShown||!save.name||n>40||f1Busy()||f1Day())return;setTim
  if(scr!=='home'||busy){evAuto(n+1);return}evShown=true;evCard()},n?1500:1200)}
 /* ---------- 하루 ---------- */
 /* 🧪 레시피 연구소 (js/recipe.js) */
-const rcpBtn=()=>{const b=$('h6');if(!b)return;const r=save.name&&window.RCP?RCP.ensure(save):null;const h='🧪 레시피'+(r&&r.tk>0?'<i>🎫'+r.tk+'</i>':'');if(b.innerHTML!==h)b.innerHTML=h;nhdBadge()};
+const rcpBtn=()=>{const b=$('h6');if(!b)return;const r=save.name&&window.RCP?RCP.ensure(save):null;if(r&&RCP.daily&&!f1Busy()){const g=RCP.daily(save,dayKey(),save.d0);if(g){store();if(g>0)setTimeout(()=>toast('🎫 오늘의 무료 시식권 +'+g+'장! 🧪 레시피에서 써요'),1800)}}const h='🧪 레시피'+(r&&r.tk>0?'<i>🎫'+r.tk+'</i>':'');if(b.innerHTML!==h)b.innerHTML=h;nhdBadge()};
 if(window.RCP)RCP.init({save:()=>save,store:()=>store(),toast:t=>toast(t),snd:k=>snd(k),confetti:n=>{if(window.JUICE)JUICE.confetti(n)},hide:()=>show('none'),home:()=>toHome()});
-const rcpTk=()=>{const t=window.RCP&&save.name?RCP.tick(save):null;if(!t)return'';return'<div class="chips"><span class="chip ok">'+(t.full?'🎫 시식권이 가득 찼어요 ('+t.tk+'/'+RCP.TK_MAX+') · 🧪 레시피에서 써요':'🎫 시식권 +1 ('+t.tk+'/'+RCP.TK_MAX+') · 🧪 레시피 연구소에서 써요')+'</span></div>'};
+/* 🎫 12/9 사용자 VOC '도와주기 도중에 멈춰도 시식권이 생겨서 쌓을 수 있어요' → 그만두기로 끝낸 판은 손님 10명 이상 대접했을 때만 1장 */
+let quitEarly=false;const TKQ=10;
+const rcpTk=(served)=>{const q=quitEarly;quitEarly=false;if(q&&(served|0)<TKQ)return window.RCP&&save.name?'<div class="chips"><span class="chip">🎫 시식권은 손님 '+TKQ+'명 이상 대접하면 생겨요 (이번 판 '+(served|0)+'명)</span></div>':'';const t=window.RCP&&save.name?RCP.tick(save):null;if(!t)return'';return'<div class="chips"><span class="chip ok">'+(t.full?'🎫 시식권이 가득 찼어요 ('+t.tk+'/'+RCP.TK_MAX+') · 🧪 레시피에서 써요':'🎫 시식권 +1 ('+t.tk+'/'+RCP.TK_MAX+') · 🧪 레시피 연구소에서 써요')+'</span></div>'};
 const run0=()=>({seed:(save.seed^Math.imul(save.days+1,2654435761))>>>0,day:shopLv(),up:Object.assign({},save.up,{deco:Math.min(.25,charmBonus())/.06}),fu:save.fu.slice(),nf:Math.min(save.nfUse,save.nf),coins:save.coins,lg:null,mode:'shop',rx:window.RCP?RCP.rx(save,Math.min(save.nfUse,save.nf)):null});
 /* 📍 11/17 가게 자리(상권): 일주일 평균 순이익을 미리 계산해서 보여 줘요 */
 function zWeek(k){const o=save.zn,cx_=bctx(),t0=Date.now();save.zn={k};let a=0;for(let h=0;h<168;h++)a+=BIZ.rates(save,Object.assign({},cx_,{noEv:1,ms:t0+h*3600e3})).net;save.zn=o;return a/168}
@@ -515,7 +517,7 @@ function zoneUI(r,card,act,inf){const z=BIZ.zoneOf(save),now=Date.now(),pk=BIZ.z
    fn:()=>{if(cur)return;snd('tap');openStreet(q.k)}})});
  return h+'</div>'}
 let helpT=0;
-function startDay(){au();fun('s3');helpT=Date.now();try{if(window.ADS&&ADS.warm)ADS.warm()}catch(e){}if(!goals.length)goals=goalsFor(dayKey(),shopLv());run=run0();s=B.newDay(run);{const w=todayWx();s.wea=w.wea;s.ev=w.ev}ui=A.newUi();A.use(s,run,ui);scr='game';paused=false;acc=0;last=0;show('none')}
+function startDay(){quitEarly=false;au();fun('s3');helpT=Date.now();try{if(window.ADS&&ADS.warm)ADS.warm()}catch(e){}if(!goals.length)goals=goalsFor(dayKey(),shopLv());run=run0();s=B.newDay(run);{const w=todayWx();s.wea=w.wea;s.ev=w.ev}ui=A.newUi();A.use(s,run,ui);scr='game';paused=false;acc=0;last=0;show('none')}
 /* 결과 맨 위: 받은 코인을 크게 + 세금·보너스 칩 */
 function resTop(gain,net,tax,hm){return'<div class="rbig">'+(net>=0?'🪙 +'+fmt(gain):'📉 0')+'<small>'+(net<0?'재료비가 더 들었지만 손해는 없던 걸로!':'벌이 '+fmt(net)+(tax?' · 🏛️ 세금 −'+fmt(tax):''))+'</small></div><div class="chips"><span class="chip'+(hm<1?' red':' ok')+'">'+(hm<1?'🎁 오늘 보너스 끝 · '+Math.round(hm*100)+'%만 받아요 (내일 100%)':'🎁 보너스 '+Math.max(0,HB1-hbNow().n)+'/'+HB1+'판 남음')+'</span></div>'}
 /* 목표 짧게: 아이콘 + 두세 단어 */
@@ -541,23 +543,23 @@ function finishDay(){const res=B.dayResult(s,run),gd=gdone(),lv=run.day;const gl
  if(g1>g0)h+='<div class="sum" style="background:#ffeaa8"><b>🎉 가게 등급이 올랐어요!</b><br>'+GR[g1].e+' <b>'+GR[g1].n+'</b> · 새 꾸미기 상품이 열렸어요</div>';
  h+=adBtn(gain-bonus)+chLink();
  h+='<div class="chips"><span class="chip">🪙 '+fmt(save.coins)+'</span><span class="chip">⭐ '+save.stars+'</span><span class="chip">'+GR[g1].e+' '+GR[g1].n+'</span></div>';
- {const tk=rcpTk();if(tk){h=tk+h;store()}}$('rt').textContent='🌙 도와주기 끝! (가게 Lv'+lv+')';syncShop();$('rb').innerHTML=h;adBind();{const fn=f1Need();$('r1').textContent=fn?(save.f1nm?'🪧 가게 이름 짓고 선물 받기':'🎁 사장님 선물 받기'):'▶ 또 도와주기';['r4','r2','r3'].forEach(i=>$(i).style.display=fn?'none':'');if(fn)$('rt').textContent='🎉 첫 장사 성공!'}scr='res';s=null;snd('win');setTimeout(()=>snd('coins'),380);show('res');fun('s4')}
+ {const tk=rcpTk(res.served);if(tk){h=tk+h;store()}}$('rt').textContent='🌙 도와주기 끝! (가게 Lv'+lv+')';syncShop();$('rb').innerHTML=h;adBind();{const fn=f1Need();$('r1').textContent=fn?(save.f1nm?'🪧 가게 이름 짓고 선물 받기':'🎁 사장님 선물 받기'):'▶ 또 도와주기';['r4','r2','r3'].forEach(i=>$(i).style.display=fn?'none':'');if(fn)$('rt').textContent='🎉 첫 장사 성공!'}scr='res';s=null;snd('win');setTimeout(()=>snd('coins'),380);show('res');fun('s4')}
 /* ---------- ☕ 음료 도와주기 (js/cafe.js) ---------- */
 let lastHelp='bread';
 const CF=CAFE(cx,A,{back:(t,g)=>{const k=mgKey(),im=k&&window.ART_IMG&&ART_IMG[k];if(!im||!im.complete||!im.naturalWidth)return;const x=152,h=74*im.naturalHeight/230,w=h*im.naturalWidth/im.naturalHeight,b=Math.abs(Math.sin(t*2.2))*3;cx.drawImage(im,x-w/2,318-h-b,w,h);
   const L=mgr().lv|0,ph=t%9;if(ph<1.4){const msg=L===0?(ph<.7?'앗, 우유!':'에헤헤'):L===1?'어서 오세요!':L===2?'라떼 나갑니다~':'오늘도 화이팅!';rr(x-50,318-h-32,100,24,12,'rgba(255,255,255,.92)');tx(msg,x,318-h-20,13,'#7a4a2a','center')}},snd:k=>snd(k),toast:t=>toast(t),coins:()=>save.coins,onServe:an=>{if(an&&an!=='🧐')save.dex[an]=(save.dex[an]|0)+1}});
-function startCafe(){au();if(!BIZ.cafeOn(save)){startDay();return}fun('s3');helpT=Date.now();try{if(window.ADS&&ADS.warm)ADS.warm()}catch(e){}/* 11/16 꾸민 가게라 음료값을 더 받아요: ✨ 꾸미기 보너스만큼(최대 +25%, 붕어빵과 같은 상한) */CF.start({save,mul:BIZ.beanMul(save)*(1+Math.min(.25,charmBonus())),dp:d=>BIZ.dPrice(save,d),pm:(R.loc[save.up.loc|0]||R.loc[0]).pm});scr='cafe';paused=false;acc=0;last=0;lastHelp='cafe';show('none')}
+function startCafe(){quitEarly=false;au();if(!BIZ.cafeOn(save)){startDay();return}fun('s3');helpT=Date.now();try{if(window.ADS&&ADS.warm)ADS.warm()}catch(e){}/* 11/16 꾸민 가게라 음료값을 더 받아요: ✨ 꾸미기 보너스만큼(최대 +25%, 붕어빵과 같은 상한) */CF.start({save,mul:BIZ.beanMul(save)*(1+Math.min(.25,charmBonus())),dp:d=>BIZ.dPrice(save,d),pm:(R.loc[save.up.loc|0]||R.loc[0]).pm});scr='cafe';paused=false;acc=0;last=0;lastHelp='cafe';show('none')}
 function finishCafe(){if(scr!=='cafe')return;const r=CF.res(),hm=r.net>0?hbUse():hbMul(hbNow().n),tax=Math.round(Math.max(0,r.net)*BIZ.TAX),zh=BIZ.zHelp(save,helpT||Date.now()),gain=Math.round((Math.max(0,r.net)-tax)*hm*(1+skBuf().h)*(1+mgB('cafe'))*zh.m);
  save.coins+=gain;save.served+=r.served;mgCount(r.served,0,r.served);save.cafeN=(save.cafeN|0)+1;BIZ.rtHelp(save,Date.now(),r.perf,r.served);const grp=BIZ.evHelp(save,r.served,Date.now());save.cafeBest=Math.max(save.cafeBest|0,r.net);BIZ.ledger(save,Date.now()).help+=gain;store();syncShop();
  let h=resTop(gain,r.net,tax,hm)+'<div class="chips"><span class="chip">☕ '+r.served+'잔</span><span class="chip">✨ '+r.perf+'</span><span class="chip">👍 '+r.great+'</span><span class="chip">🙂 '+r.good+'</span><span class="chip'+(r.lost?' red':'')+'">😡 '+r.lost+'</span><span class="chip'+(r.wrong?' red':'')+'">😣 '+r.wrong+'</span><span class="chip'+(r.spill?' red':'')+'">💦 '+r.spill+'</span><span class="chip">🔥 '+r.bc+'</span></div>'+zhChip(zh);
  h+=grpTxt(grp)+adBtn(gain)+chLink();h+='<div class="tip">💡 샷이 내려가는 동안 다른 컵을 만들고, 우유는 초록 온도에서 멈추면 ✨ PERFECT (값 1.5배)</div><div class="chips"><span class="chip">🪙 '+fmt(save.coins)+'</span><span class="chip">🏆 최고 '+fmt(save.cafeBest|0)+'</span></div>';
- {const tk=rcpTk();if(tk){h=tk+h;store()}}$('rt').textContent='☕ 음료 도와주기 끝!';$('rb').innerHTML=h;adBind();{const fn=f1Need();$('r1').textContent=fn?(save.f1nm?'🪧 가게 이름 짓고 선물 받기':'🎁 사장님 선물 받기'):'▶ 또 도와주기';['r4','r2','r3'].forEach(i=>$(i).style.display=fn?'none':'');if(fn)$('rt').textContent='🎉 첫 장사 성공!'}scr='res';snd('win');setTimeout(()=>snd('coins'),380);show('res');fun('s4')}
+ {const tk=rcpTk(r.served);if(tk){h=tk+h;store()}}$('rt').textContent='☕ 음료 도와주기 끝!';$('rb').innerHTML=h;adBind();{const fn=f1Need();$('r1').textContent=fn?(save.f1nm?'🪧 가게 이름 짓고 선물 받기':'🎁 사장님 선물 받기'):'▶ 또 도와주기';['r4','r2','r3'].forEach(i=>$(i).style.display=fn?'none':'');if(fn)$('rt').textContent='🎉 첫 장사 성공!'}scr='res';snd('win');setTimeout(()=>snd('coins'),380);show('res');fun('s4')}
 const cafeXY=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 const cafeDown=e=>{if(scr!=='cafe'||paused)return;e.preventDefault();au();if(typeof dupTap==='function'&&dupTap(e))return;const [x,y]=cafeXY(e);CF.down(x,y)};cv.addEventListener('pointerdown',cafeDown);setTimeout(()=>touchAlso(cv,cafeDown),0);
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,()=>{if(scr==='cafe')CF.up()}));
 $('r1').onclick=()=>{if(f1Need()){toHome();return}if(lastHelp==='cafe')startCafe();else startDay()};$('r4').onclick=()=>{toHome()};
 $('r2').onclick=()=>openDeco('res');$('r3').onclick=()=>openUp('res');
-const quitHelp=()=>{paused=false;$('pause').style.display='none';if(scr==='cafe'){CF.finish();finishCafe()}else finishDay()};
+const quitHelp=()=>{quitEarly=true;paused=false;$('pause').style.display='none';if(scr==='cafe'){CF.finish();finishCafe()}else finishDay()};
 $('p2').onclick=()=>JUICE.ask('🏁 그만 도와줄까요?','지금까지 번 만큼 정산해요','🏁 네, 그만할래요',quitHelp,'▶ 계속하기',resumeGame);
 /* 📱 뒤로 가기: 게임 중이면 멈추고 물어봐요 */
 JUICE.backGuard(()=>scr==='game'||scr==='cafe',()=>{pauseGame();JUICE.ask('🏁 그만 도와줄까요?','지금까지 번 만큼 정산해요','🏁 네, 그만할래요',quitHelp,'▶ 계속하기',resumeGame)});
