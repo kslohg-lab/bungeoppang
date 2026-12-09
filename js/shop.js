@@ -345,6 +345,8 @@ const wkOf=d=>Math.floor((d+3)/7);
 const ATTM=[[30,{h:24,m:20,x:3,t:'🏆 한 달 보너스'}],[14,{h:12,m:15,x:2,t:'🌟 2주 보너스'}],[7,{h:6,m:10,x:1,t:'🎉 일주일 보너스'}],[3,{h:3,t:'✨ 보너스'}]];
 const attMs=s=>{for(const [d,r] of ATTM)if(s>=d&&(d===3?s%7===3:s%d===0))return r;return null};
 const attHr=()=>{let h=0;try{h=Math.max(0,BIZ.rates(save,bctx()).net)}catch(e){}return h};
+/* 🏪 2호점 수입·투자 비용의 기준 = 2호점 효과(본점 +%)를 뺀 본점 순이익 (서로 곱해져 불어나지 않게) */
+const attHr0=()=>{let h=0;try{h=Math.max(0,BIZ.rates(save,Object.assign(bctx(),{noB2:1})).net)}catch(e){}return h};
 const r1k=v=>Math.round(v/1000)*1000;
 /* 오늘 받을 선물 (아직 안 받았을 때 기준) */
 function attNext(){const A=att(),d=dayKey(),gap=d-A.last,wk=wkOf(d),prot=gap===2&&A.pw!==wk&&A.s>0,s=gap===1||prot?A.s+1:1,hr=attHr(),day=Math.max(3000,Math.min(5e5,r1k(hr))),ms=attMs(s),bonus=ms?Math.min(1e6-day,Math.max(5000*ms.h,r1k(hr*ms.h))):0;
@@ -588,7 +590,7 @@ function renderUp(top){[0,1,2,3].forEach(i=>$('ut'+i).className=i===utab?'on':''
  if(utab===0){
   const red=k=>r.neck===k||(r.neck==='both'&&(k==='bake'||k==='serve'));
   h+='<div class="flow">'+[['arrive','🐾','오는 손님'],['bake','🍞','굽기'],['serve','🧾','계산']].map(([k,e,n],i)=>(i?'<span class="ar">▶</span>':'')+'<div class="nd'+(red(k)?' red':'')+'">'+e+'<b>'+n1(r[k])+'</b><small>'+n+'/시간</small></div>').join('')+'</div>';
-  h+='<div class="chips" style="margin-top:12px">'+(r.dNeck?'<span class="chip red">☕ 음료 밀림 '+n1(r.dCap)+'/'+n1(r.dWant)+'잔</span>':'')+(r.seatB?'<span class="chip">🪑 자리 +'+Math.round(r.seatB*100)+'%</span>':'')+(save.debt>0?'<span class="chip red">💸 밀린 돈 '+fmt(Math.ceil(save.debt))+' · 알바 절반</span>':'')+'</div>';
+  h+='<div class="chips" style="margin-top:12px">'+(r.dNeck?'<span class="chip red">☕ 음료 밀림 '+n1(r.dCap)+'/'+n1(r.dWant)+'잔</span>':'')+(r.seatB?'<span class="chip">🪑 자리 +'+Math.round(r.seatB*100)+'%</span>':'')+(r.b2b?'<span class="chip ok">🏪 2호점 효과 +'+(Math.round(r.b2b*1000)/10)+'%</span>':'')+(save.debt>0?'<span class="chip red">💸 밀린 돈 '+fmt(Math.ceil(save.debt))+' · 알바 절반</span>':'')+'</div>';
   h+=price('b','🐟 붕어빵 값');
   const rk=r.neck==='arrive'?['promo']:r.neck==='both'?['bake','serve']:[r.neck];if(r.dNeck)rk.push('barista');
   h+='<div class="gr2">';
@@ -918,8 +920,9 @@ function mgCard(){const M=mgr(),o=mgOf();if(!o){mgPick();return}if((M.lv|0)>=4){
 function mgUp(){const M=mgr(),L=M.lv,m=mgMis(L);if(!m||mgDone()<m.length)return;const rw=mgRw(L);rw.f();M.lv=L+1;M.p={dk:M.p.dk};store();snd('win');if(window.JUICE)JUICE.confetti(80);toast('🎉 '+mgOf().n+'이(가) '+MGR_[L+1].e+' '+MGR_[L+1].n+'(으)로 승급! 선물 '+rw.t);bzHide();renderHome();setTimeout(mgCard,600)}
 /* 🎓🏪 11/24 점장 시험 + 2호점 (사용자 승인 표): 시험 = 도와주기 한 판에서 손님 20명·놓침 2명 이하·PERFECT 12개
    2호점 수입/시간 = 본점 자동 순이익 × (15% + 투자 1레벨마다 2%, 3칸×10 = 최대 75%) · 최대 12시간 쌓임
-   투자 비용 = 지금까지 가장 높았던 본점 순이익/시간 × [2,3,4,5,7,9,12,15,19,24]시간 (알바를 잠깐 내보내 싸게 사기 막기) */
-const EXQ={sv:20,lo:2,pf:12},B2H=[2,3,4,5,7,9,12,15,19,24],B2K=[{k:'in',e:'🛋️',n:'인테리어',d:'2호점을 예쁘게 꾸며요'},{k:'st',e:'👩‍🍳',n:'직원',d:'일손을 늘려요'},{k:'pr',e:'📣',n:'홍보',d:'손님을 불러요'}];
+   투자 비용 = 지금까지 가장 높았던 본점 순이익/시간 × [2,3,4,5,7,9,12,15,19,24]시간 (알바를 잠깐 내보내 싸게 사기 막기)
+   12/9 사용자 '2호점이 본점 수익을 따라가면 투자할 이유가 없잖아' → 승인 표: 비용 [2,2.5,3,3.5,4,5,6,7,8,10]시간(30칸 300→153시간치) + 1레벨마다 본점 순이익 +0.5%(최대 +15%, BIZ.b2Bonus) */
+const EXQ={sv:20,lo:2,pf:12},B2H=[2,2.5,3,3.5,4,5,6,7,8,10],B2K=[{k:'in',e:'🛋️',n:'인테리어',d:'2호점을 예쁘게 꾸며요'},{k:'st',e:'👩‍🍳',n:'직원',d:'일손을 늘려요'},{k:'pr',e:'📣',n:'홍보',d:'손님을 불러요'}];
 let exOn=false;
 const fmtK=v=>v>=1e8?(Math.floor(v/1e7)/10)+'억':v>=1e4?Math.floor(v/1e3)/10+'만':fmt(Math.floor(v));
 function exFree(){const e=save.mgEx||{};return e.d!==dayKey()}
@@ -930,7 +933,7 @@ function exStart(){if(!exFree()){if(!(window.MEDAL&&MEDAL.spend(3))){toast('🏅
 function exCheck(res){if(!exOn)return'';exOn=false;const M=mgr();if((M.lv|0)!==3)return'';const r={sv:res.served|0,lo:res.lost|0,pf:res.perf|0},ok=r.sv>=EXQ.sv&&r.lo<=EXQ.lo&&r.pf>=EXQ.pf;
  const row=(t,v,n,good)=>'<span class="chip'+(good?' ok':' red')+'">'+t+' '+v+' / '+n+'</span>';const chips='<div class="chips">'+row('🐾',r.sv,EXQ.sv,r.sv>=EXQ.sv)+row('😡',r.lo,'≤'+EXQ.lo,r.lo<=EXQ.lo)+row('✨',r.pf,EXQ.pf,r.pf>=EXQ.pf)+'</div>';
  if(!ok){(save.mgEx||(save.mgEx={})).r=r;store();return'<div class="sum" style="background:#ffe9e0"><b>🎓 점장 시험 — 아쉽게 불합격</b>'+chips+'<small>내일 다시 무료로 볼 수 있어요 (🏅3개면 지금 다시)</small></div>'}
- M.lv=4;save.b2={t:Date.now(),acc:0,iv:[0,0,0]};save.rHi=Math.max(save.rHi|0,attHr());delete save.mgEx;store();setTimeout(()=>{if(window.JUICE)JUICE.confetti(120);snd('fanfare')},500);
+ M.lv=4;save.b2={t:Date.now(),acc:0,iv:[0,0,0]};save.rHi=Math.max(save.rHi|0,attHr0());delete save.mgEx;store();setTimeout(()=>{if(window.JUICE)JUICE.confetti(120);snd('fanfare')},500);
  return'<div class="sum" style="background:#ffe08a"><b>🎉 점장 시험 합격! '+(mgOf()?mgOf().e+' '+mgOf().n:'')+'가 🏪 2호점 점장이 됐어요</b>'+chips+'<small>이제 2호점이 알아서 돈을 벌어요 · 가게 화면 왼쪽 🏪 2호점에서 받아요</small></div>'}
 /* 2호점: 쌓기 (본점 시간당 순이익 × 비율, 12시간까지) */
 const b2Lv=()=>(save.b2&&save.b2.iv||[]).reduce((a,b)=>a+(b|0),0),b2P=()=>.15+.02*b2Lv();
@@ -963,8 +966,8 @@ let b2Busy=false;
 async function b2LotFix(){const b=save.b2;if(!b||!b.l||b2Busy||!window.NET||NET.off||!NET.lotMoveB)return;const me=meUid();if(!me)return;b2Busy=true;
  try{const rows=await lotsLoad(Math.floor(b.l/1000),false),o=rows.find(x=>x.l===b.l);if(o&&o.u!==me){b.l=null;b.z=null;store();toast('🏪 오래 비운 사이 2호점 자리를 다른 가게가 가져갔어요 · 2호점 카드에서 다시 골라 주세요');return}
   const lk=JSON.stringify(b2Look(b.l));if(!o||Date.now()-(b.st||0)>20*3600e3||b.h!==lk){await NET.lotSync(b.l,b2Look(b.l));b.st=Date.now();b.h=lk;lotPutB(b.l);store()}}catch(e){console.warn('b2LotFix',e&&e.code||e)}finally{b2Busy=false}}
-function b2Tick(){const b=save.b2;if(!b)return{acc:0,rate:0};const hr=attHr();if(hr>(save.rHi|0))save.rHi=Math.round(hr);const rate=hr*b2P()*b2Zm(),now=Date.now(),dt=Math.max(0,Math.min(12,(now-(b.t||now))/36e5));const a0=Math.max(0,+b.acc||0);b.acc=Math.min(a0+rate*dt,Math.max(a0,rate*12)); /* 수입이 잠깐 0이어도 모아 둔 돈은 안 줄어요 */b.t=now;return{acc:b.acc,rate}}
-const b2Cost=L=>Math.max(10000,r1k(Math.max(save.rHi|0,attHr())*B2H[L]));
+function b2Tick(){const b=save.b2;if(!b)return{acc:0,rate:0};const hr=attHr0();if(hr>(save.rHi|0))save.rHi=Math.round(hr);const rate=hr*b2P()*b2Zm(),now=Date.now(),dt=Math.max(0,Math.min(12,(now-(b.t||now))/36e5));const a0=Math.max(0,+b.acc||0);b.acc=Math.min(a0+rate*dt,Math.max(a0,rate*12)); /* 수입이 잠깐 0이어도 모아 둔 돈은 안 줄어요 */b.t=now;return{acc:b.acc,rate}}
+const b2Cost=L=>Math.max(10000,r1k(Math.max(save.rHi|0,attHr0())*B2H[L]));
 function b2Card(){const b=b2Tick(),o=mgOf(),iv=save.b2.iv,cap=b.rate*12;store();
  let h='<div style="text-align:center"><img src="img/mg_'+(o?o.k:'al')+'3.webp" alt="" style="height:110px"></div><div class="sum" style="text-align:center"><b>🏪 2호점 · '+(o?o.e+' '+o.n:'')+' 점장</b><br><small>본점 시간당 순이익의 <b>'+Math.round(b2P()*100)+'%</b>를 벌어요 (지금 🪙'+fmt(Math.round(b.rate))+'/시간) · 최대 12시간 쌓여요</small>'+mbar(b.acc,cap||1,'#ffb35a')+'<b style="font-size:20px;color:#e8642a">🪙 '+fmt(Math.floor(b.acc))+'</b> <small>/ '+fmt(Math.round(cap))+'</small></div>';
  {const zi=save.b2.l?BIZ.ZK[save.b2.z]:null,Z=zi?B2Z[save.b2.z]:null,th=B2TH[(save.b2.th|0)%B2TH.length];
@@ -972,7 +975,7 @@ function b2Card(){const b=b2Tick(),o=mgOf(),iv=save.b2.iv,cap=b.rate*12;store();
   h+='<div class="sum"><b>🎨 2호점 꾸밈 테마</b> <small>점장이 이 테마 가구로 알아서 꾸며요 (투자할수록 더 많이·더 좋게)</small><div class="chips">'+B2TH.map((t,i)=>'<span class="chip b2t'+(i===(save.b2.th|0)%B2TH.length?' ok':'')+'" data-i="'+i+'" style="cursor:pointer">'+t.e+' '+t.n+'</span>').join('')+'</div></div>';
   const x=save.b2.ex,e=b2Ex(),row=(t,k,L,cur)=>'<div style="margin-top:6px"><small>'+t+'</small><div class="chips">'+L.map((o,i)=>(save.own[k]||[]).includes(i)?'<span class="chip b2x'+(x&&cur===i?' ok':'')+'" data-k="'+k+'" data-i="'+i+'" style="cursor:pointer">'+o.e+' '+o.n+'</span>':'').join('')+'</div></div>';
   h+='<div class="sum"><b>🏠 2호점 외관</b> <small>가진 외관 중에서 2호점만 따로 골라요</small><div class="chips"><span class="chip b2x'+(x?'':' ok')+'" data-k="same" style="cursor:pointer">🔗 본점과 같게</span></div>'+row('가게 모양','skin',SKIN,e.sk)+row('차양','awn',AWN,e.aw)+row('간판','sign',SIGN,e.sg)+'</div>'}
- h+='<div class="sum"><b>💼 2호점 투자</b> <small>1레벨마다 비율 +2% (최대 75%)</small>';B2K.forEach((k,i)=>{const L=iv[i]|0,mx=L>=10;h+='<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><div style="flex:1"><b>'+k.e+' '+k.n+' Lv'+L+'</b><br><small>'+k.d+'</small>'+mbar(L,10,'#7cc86a')+'</div><button class="b2i" data-i="'+i+'" style="height:44px;padding:0 10px;font-size:15px;'+(mx?'background:#e8e8e8':'')+'"'+(mx?' disabled':'')+'>'+(mx?'최고!':'🪙 '+fmtK(b2Cost(L)))+'</button></div>'});h+='</div>';
+ h+='<div class="sum"><b>💼 2호점 투자</b> <small>1레벨마다 2호점 +2% · <b>본점 순이익 +0.5%</b> (최대 75% · 본점 +15%)</small><div class="chips" style="margin-top:6px"><span class="chip ok">🏪 2호점 비율 '+Math.round(b2P()*100)+'%</span><span class="chip ok">🏠 본점 +'+(Math.round(BIZ.b2Bonus(save)*1000)/10)+'%</span></div>';B2K.forEach((k,i)=>{const L=iv[i]|0,mx=L>=10;h+='<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><div style="flex:1"><b>'+k.e+' '+k.n+' Lv'+L+'</b><br><small>'+k.d+'</small>'+mbar(L,10,'#7cc86a')+'</div><button class="b2i" data-i="'+i+'" style="height:44px;padding:0 10px;font-size:15px;'+(mx?'background:#e8e8e8':'')+'"'+(mx?' disabled':'')+'>'+(mx?'최고!':'🪙 '+fmtK(b2Cost(L)))+'</button></div>'});h+='</div>';
  bzShow('🏪','2호점',h,b.acc>=1?'🪙 '+fmt(Math.floor(b.acc))+' 받기':'아직 모인 돈이 없어요',()=>{const t=b2Tick();const g=Math.floor(t.acc);if(g<1){toast('조금 뒤에 다시 와 주세요');return}save.b2.acc-=g;save.coins+=g;store();bizBtn();snd('coins');if(window.JUICE)JUICE.confetti(60);toast('🏪 2호점에서 🪙'+fmt(g)+' 받았어요');b2Card()},'닫기',()=>{bzHide();renderHome()});
  {const m=$('b2map');if(m)m.onclick=()=>{bzHide();stPickB=true;openStreet();setTimeout(()=>toast('🏪 2호점을 낼 빈 땅(점선 칸)을 눌러 주세요'),400)}}
  document.querySelectorAll('.b2t').forEach(bt=>bt.onclick=()=>{save.b2.th=+bt.dataset.i;store();snd('tap');toast(B2TH[save.b2.th].e+' '+B2TH[save.b2.th].n+' 테마로 꾸밀게요');if(save.b2.l)b2LotFix();b2Card()});

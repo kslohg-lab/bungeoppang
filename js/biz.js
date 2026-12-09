@@ -110,6 +110,7 @@ function ec2(save){if(save.ec2)return 0;save.ec2=1;const s=st(save);let r=0;STAF
 const place=save=>PLACE[save.room]||PLACE[5];
 const owned=save=>Array.isArray(save.bought)&&save.bought.includes(save.room|0);
 const rentOf=save=>owned(save)?0:place(save).rent;
+const b2Bonus=save=>{const b=save&&save.b2;if(!b||!Array.isArray(b.iv))return 0;return Math.min(.15,.005*b.iv.reduce((a,x)=>a+(x|0),0))};
 function rates(save,ctx){ctx=ctx||{};const s=useSt(save),lv=ctx.lv||1,debt=save.debt>0?.5:1;
  const loc=R.loc[(save.up&&save.up.loc)|0]||R.loc[0];
  const co=cafeOn(save),pb=prB(save),pd=prD(save),em=evMul(save,ctx.ms||Date.now(),ctx.noEv),zm=ctx.noZ?{a:1,p:1,pk:0}:zMul(save,ctx.ms||Date.now()),arrive=zm.a*5*(1+.05*(lv-1))*(1+.15*(s.promo|0))*loc.sp*place(save).mul*(1+(F2MUL[f2Of(save)]||0)+(F3MUL[f3Of(save)]||0))*(1+(ctx.charm||0))*(co?1.1:1)*pb.a*(ctx.noRt?1:rtMul(save))*em.a;
@@ -125,7 +126,9 @@ function rates(save,ctx){ctx=ctx||{};const s=useSt(save),lv=ctx.lv||1,debt=save.
  const rent=rentOf(save),wage=STAFF.reduce((a,x)=>a+wageOf(s[x.k]),0)*debt; /* 밀린 돈이 있으면 알바가 절반만 일하고 월급도 절반 */
  const neck=cust>=arrive-1e-9?'arrive':Math.abs(bake-serve)<1e-9?'both':bake<serve?'bake':'serve';
  const n0=rev-mat-tax-rent-wage,zr=ctx.noZ?0:Math.max(0,n0)*zoneOf(save).r;
- return{arrive,bake,serve,cust,perCust,rev,mat,tax,rent,wage,zr,zpk:zm.pk,net:n0-zr,neck,seatB,debt:debt<1,drk,dPer,dWant,dCap,dNeck:md.length>0&&dWant>dCap+1e-9}}
+ /* 🏪 12/9 사용자 승인 표: 2호점 투자 1레벨마다 본점 순이익 +0.5% (30칸 = 최대 +15%). 2호점 수입·투자 비용은 이 효과를 뺀 본점 기준(ctx.noB2) */
+ const b2b=ctx.noB2?0:b2Bonus(save),bx=Math.max(0,n0-zr)*b2b;
+ return{arrive,bake,serve,cust,perCust,rev:rev+bx,b2x:bx,b2b,mat,tax,rent,wage,zr,zpk:zm.pk,net:n0-zr+bx,neck,seatB,debt:debt<1,drk,dPer,dWant,dCap,dNeck:md.length>0&&dWant>dCap+1e-9}}
 /* ---------- ⭐ 가게 평점 (1.0~5.0, 처음 3.5) ----------
    하루에 한 번(날짜가 바뀔 때) 목표 점수 쪽으로 35%씩 다가가요. 목표 = 3.5 + 기다림 + 값 + 꾸미기 + 메뉴 + 도와주기 솜씨.
    손님 수: 3.5보다 높으면 +10%/점(5.0 = +15%), 낮으면 −4%/점(1.0 = −10%). 가게 순위에는 안 들어가요. */
@@ -195,5 +198,5 @@ function settle(save,ms,ctx){if(!(save.lt>0)){save.lt=ms;return null}
  const L=ledger(save,ms);L.cust+=g.cust;L.drk=(L.drk||0)+g.drk;L.rev+=g.rev;L.mat+=g.mat;L.tax+=g.tax;L.rent+=g.rent;L.wage+=g.wage;L.zr=(L.zr||0)+g.zr;L.h+=dt;g.whole=whole;g.custWhole=wc;return g}
 function hire(save,k){const c=hireCost(save,k);if(c==null||!canHire(save,k)||lvOf(save,k)>=capOf(save,k)||save.coins<c)return false;save.coins-=c;st(save)[k]=lvOf(save,k)+1;if(save.su)delete save.su[k];return true}
 function buyPlace(save){const p=place(save);if(!p.buy||owned(save)||save.coins<p.buy)return false;save.coins-=p.buy;if(!Array.isArray(save.bought))save.bought=[];save.bought.push(save.room|0);return true}
-return{XCAP,ZONES,ZK,zoneOf,zHelp,zKey,dayInc,zPeak,zMul,zMoveCost,zMove,rt,rtMul,rtAdd,rtHelp,rtDaily,EVS,evNew,evMul,evCost,evChoose,evHelp,evCheck,GRP_NEED,PRICE,prB,prD,setPrice,ING,ING_MUL,ingLv,ingCost,buyIng,dPrice,SET_COST,buySet,DRINKS,DK,MACHINE,BEAN,cafe,cafeOn,myDrinks,beanMul,beanCost,buyMachine,buyDrink,buyBean,canHire,CAP_H,TAX,STAFF,SMAX,SCOST,WAGE,STCAP,CHCAP,capOf,charmCap,ec2,F2ROOM,F2CH,F2MUL,f2Of,f2Next,buyF2,F3ROOM,F3CH,F3MUL,f3Of,f3Next,buyF3,PLACE,st,lvOf,useOf,setUse,useSt,hireCost,wageOf,place,owned,rentOf,rates,settle,ledger,hire,buyPlace,dayKey,rcpMul,rcpTrend,RCP_P}})();
+return{b2Bonus,XCAP,ZONES,ZK,zoneOf,zHelp,zKey,dayInc,zPeak,zMul,zMoveCost,zMove,rt,rtMul,rtAdd,rtHelp,rtDaily,EVS,evNew,evMul,evCost,evChoose,evHelp,evCheck,GRP_NEED,PRICE,prB,prD,setPrice,ING,ING_MUL,ingLv,ingCost,buyIng,dPrice,SET_COST,buySet,DRINKS,DK,MACHINE,BEAN,cafe,cafeOn,myDrinks,beanMul,beanCost,buyMachine,buyDrink,buyBean,canHire,CAP_H,TAX,STAFF,SMAX,SCOST,WAGE,STCAP,CHCAP,capOf,charmCap,ec2,F2ROOM,F2CH,F2MUL,f2Of,f2Next,buyF2,F3ROOM,F3CH,F3MUL,f3Of,f3Next,buyF3,PLACE,st,lvOf,useOf,setUse,useSt,hireCost,wageOf,place,owned,rentOf,rates,settle,ledger,hire,buyPlace,dayKey,rcpMul,rcpTrend,RCP_P}})();
 if(typeof module!=='undefined')module.exports=BIZ;
