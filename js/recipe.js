@@ -158,9 +158,9 @@ function fRow(r,cur,attr){return'<div class="nfr">'+FL6.map(([st,lb])=>'<button 
 function axOf(c){return c.ax!=null?c.ax:domAx(c.g)}
 function cRow(c,extra){const ax=axOf(c),hot=c.st>=3&&AXA[ax]&&ax===trend();return NE(c.e||I[mainK(c.g)][1])+' <b>'+c.n+'</b> '+sTxt(c.st)+(c.st<5&&c.pt?' <small>'+c.pt+'점</small>':'')+'<br><small>'+gTxt(c.g)+(c.d?' · '+DO[c.d][1]+DO[c.d][0]:'')+(c.b!=null?' · '+BK[c.b]:'')+' · '+(hot?'<b class="hot">🔥 '+AXA[ax]+' 맛</b>':AXA[ax]?AXA[ax]+' 맛':'기본 맛')+'</small>'+(extra||'')}
 function setSig(save,id){const r=save.rcp,x=byId(r,id);if(!x)return;r.sig=id;r.sg={st:x.st,ax:x.ax}}
-/* 🎫 12/9 사용자 '레시피 하루에 무료로 3개': 매일 처음 들어오면 시식권 +3 (최대 10). 가게를 연 첫날은 처음 받은 3장이 있어서 다음 날부터.
+/* 🎫 12/9 사용자 '레시피 하루에 무료로 3개' → 12/10 '추가 3개가 아니라 3개까지는 주고, 그 외는 게임해서': 매일 처음 들어오면 시식권을 3장까지 채워요(3장 이상이면 그대로). 더 모으려면 도와주기. 가게를 연 첫날은 처음 받은 3장이 있어서 다음 날부터.
    r.dd = 마지막으로 받은 날 */
-function daily(save,dk,d0){const r=ensure(save);if(!r)return 0;if(r.dd===dk)return 0;const first=r.dd==null&&d0===dk;r.dd=dk;if(first)return 0;const g=Math.max(0,Math.min(3,TK_MAX-r.tk));r.tk+=g;return g||-1}
+function daily(save,dk,d0){const r=ensure(save);if(!r)return 0;if(r.dd===dk)return 0;const first=r.dd==null&&d0===dk;r.dd=dk;if(first)return 0;const g=Math.max(0,3-r.tk);r.tk+=g;return g||-1}
 function tick(save){const r=ensure(save);if(!r)return null;if(r.tk>=TK_MAX)return{full:1,tk:r.tk};r.tk++;return{tk:r.tk}}
 /* 도와주기 칸: 기본 맛 대신 내 레시피 (가게 도와주기 run에만 넣어요) */
 /* 12/3 사용자 '모양이 같으면 주문을 알아볼 수 없잖아' → 내 메뉴 그림이 다른 칸(기본 맛·다른 내 메뉴)과 겹치지 않게:
@@ -268,7 +268,7 @@ function makeH(){const s=S(),r=s.rcp,fm=firstMode||!r.fr;
  h+='<div class="rg rg2" style="grid-template-columns:repeat('+(fm?4:5)+',1fr)">'+pool.map(k=>{const n=0,off=!dPut||(!(k in sel)&&nSel>=max)||(sel[k]|0)>=GMAX;return'<button data-k="'+k+'" class="'+((k in sel)?'on':'')+(off?' off':'')+'"><b>'+I[k][1]+'</b>'+I[k][0]+(n?'<i>'+n+'</i>':'')+'</button>'}).join('')+'</div>';
  const can=dPut&&(fm?ks.length>=2&&ks.length<=3:(ks.length>=1&&r.tk>0))&&ks.every(k=>sel[k]>0);
  h+='<button id="rgo" class="big" style="height:54px"'+(can?'':' disabled')+'>'+(fm?'🍳 뚜껑 닫고 굽기':'🔥 뚜껑 닫고 굽기 (🎫 1장)')+'</button>';
- if(!fm&&r.tk<=0)h+='<div class="ht" style="text-align:center;font-size:14px">🎫 시식권이 없어요 · <b>매일 3장</b> + <b>도와주기 한 판마다 1장</b> 생겨요</div>';
+ if(!fm&&r.tk<=0)h+='<div class="ht" style="text-align:center;font-size:14px">🎫 시식권이 없어요 · <b>매일 3장까지 채워 줘요</b> · 더 모으려면 <b>도와주기 한 판마다 1장</b></div>';
  if(!fm){const si=sigInfo(s);h+='<div class="ht" style="font-size:13px;opacity:.75;text-align:center">'+(r.best?'🏅 최고 맛 점수 <b>'+r.best+'</b>점 · ':'')+'이번 주 유행: <b>'+AXA[trend()]+' 맛</b> 🔥 · 대표 메뉴가 유행 맛이면 붕어빵 값 +5%</div>'}
  return h}
 /* 🐟 12/5 사용자 '팥앙금을 쭉 누르면 실제 소스 짜듯이 · 퀄리티 1원칙': 재료를 꾹 누르는 동안 짤주머니로 짜듯 틀에 들어가요

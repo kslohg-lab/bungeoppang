@@ -502,7 +502,7 @@ function evAuto(n){if(evShown||!save.name||n>40||f1Busy()||f1Day())return;setTim
  if(scr!=='home'||busy){evAuto(n+1);return}evShown=true;evCard()},n?1500:1200)}
 /* ---------- 하루 ---------- */
 /* 🧪 레시피 연구소 (js/recipe.js) */
-const rcpBtn=()=>{const b=$('h6');if(!b)return;const r=save.name&&window.RCP?RCP.ensure(save):null;if(r&&RCP.daily&&!f1Busy()){const g=RCP.daily(save,dayKey(),save.d0);if(g){store();if(g>0)setTimeout(()=>toast('🎫 오늘의 무료 시식권 +'+g+'장! 🧪 레시피에서 써요'),1800)}}const h='🧪 레시피'+(r&&r.tk>0?'<i>🎫'+r.tk+'</i>':'');if(b.innerHTML!==h)b.innerHTML=h;nhdBadge()};
+const rcpBtn=()=>{const b=$('h6');if(!b)return;const r=save.name&&window.RCP?RCP.ensure(save):null;if(r&&RCP.daily&&!f1Busy()){const g=RCP.daily(save,dayKey(),save.d0);if(g){store();if(g>0)setTimeout(()=>toast('🎫 오늘의 무료 시식권 '+g+'장 → 3장이 됐어요! 🧪 레시피에서 써요'),1800)}}const h='🧪 레시피'+(r&&r.tk>0?'<i>🎫'+r.tk+'</i>':'');if(b.innerHTML!==h)b.innerHTML=h;nhdBadge()};
 if(window.RCP)RCP.init({save:()=>save,store:()=>store(),toast:t=>toast(t),snd:k=>snd(k),confetti:n=>{if(window.JUICE)JUICE.confetti(n)},hide:()=>show('none'),home:()=>toHome()});
 /* 🎫 12/9 사용자 VOC '도와주기 도중에 멈춰도 시식권이 생겨서 쌓을 수 있어요' → 그만두기로 끝낸 판은 손님 10명 이상 대접했을 때만 1장 */
 let quitEarly=false;const TKQ=10;
