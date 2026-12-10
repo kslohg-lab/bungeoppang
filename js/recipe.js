@@ -65,10 +65,11 @@ function rate(g,o){const {P,T,ks}=profile(g);if(!ks.length)return{st:0,sc:0};con
  const dirH=t=>{const tk=keys(t).sort((a,b)=>Math.abs(g[b]-t[b])-Math.abs(g[a]-t[a]));const k=tk[0];return{k,dir:g[k]>t[k]?-1:1}};
  const subOf=t=>{const tk=keys(t);return ks.length<tk.length&&ks.length>=2&&ks.every(k=>t[k]&&Math.abs(g[k]-t[k])<=15)?tk.find(k=>!g[k]):-1};
  let hint=null;
- for(const h of HID){if(ruin)break;const d=near(h.g);if(d<=2){if(bb==null||Math.abs(bb-ib)<=1)return{st:6,sc,hid:h.n,e:h.e,bk};hint={h:'bake',want:ib};break}if(d<=20){hint=Object.assign({h:'hnear',d},dirH(h.g));break}const m=subOf(h.g);if(m>=0&&ks.length>=3&&!hint){const v=I[m][2];hint={h:'hmiss',ax:v.indexOf(Math.max(...v))}}}
+ const dxH=(()=>{try{return(S()&&S().rcp&&S().rcp.dex)||{}}catch(e){return{}}})();
+ for(const h of HID){if(ruin)break;const d=near(h.g);if(d<=2){if(bb==null||Math.abs(bb-ib)<=1)return{st:6,sc,hid:h.n,e:h.e,bk};if(dxH[h.n])continue;hint={h:'bake',want:ib};break}if(dxH[h.n])continue;if(d<=20){hint=Object.assign({h:'hnear',d},dirH(h.g));break}const m=subOf(h.g);if(m>=0&&ks.length>=3&&!hint){const v=I[m][2];hint={h:'hmiss',ax:v.indexOf(Math.max(...v))}}}
  for(const t of MP){const d=near(t.g);const dOK=t.d==null||t.d===dd,bOK=bb==null||(t.b==null?Math.abs(bb-ib)<=1:bb===t.b);
-  if(d<=2&&!ruin){if(dOK&&bOK)return{st:5,sc,mp:t.n,e:t.e,bk};hint=!dOK?{h:'dough',want:t.d}:{h:'bake',want:t.b==null?ib:t.b};break}
-  if(hint&&(hint.h==='dough'||hint.h==='bake'))continue;if(hint&&hint.h[0]==='h')continue;
+  if(d<=2&&!ruin){if(dOK&&bOK)return{st:5,sc,mp:t.n,e:t.e,bk};if(dxH[t.n])continue;hint=!dOK?{h:'dough',want:t.d}:{h:'bake',want:t.b==null?ib:t.b};break}
+  if(dxH[t.n])continue;if(hint&&(hint.h==='dough'||hint.h==='bake'))continue;if(hint&&hint.h[0]==='h')continue;
   if(d<=20){hint=Object.assign({h:'near',d},dirH(t.g));continue}
   const m=subOf(t.g);if(m>=0&&!(hint&&hint.h==='near')){const v=I[m][2];hint={h:'miss',ax:v.indexOf(Math.max(...v))}}
   const tk=keys(t.g);if(!hint&&ks.length===tk.length+1&&tk.every(k=>g[k]&&Math.abs(g[k]-t.g[k])<=15))hint={h:'extra'}}
@@ -83,9 +84,10 @@ function tipOf(w,g,d){if(!w||!g||typeof w[0]!=='number')return'';const a=w[0],ks
  for(const k of ks){tryG(Object.assign({},g,{[k]:Math.min(GMAX,g[k]+10)}),' → '+jo(I[k][0],'을','를')+' 더 넣어 봐요');if(g[k]>10)tryG(Object.assign({},g,{[k]:g[k]-10}),' → '+jo(I[k][0],'을','를')+' 조금 줄여 봐요')}
  return best?best.txt:''}
 /* 🔍 12/5 VOC '별 4개인데 아무 피드백이 없으면 어떻게 할지 모르겠어요' → 가장 가까운 명작(아직 못 찾은 것 먼저)을 찾아 한 걸음만 알려 줘요 · 정답 그램은 말하지 않아요 */
+/* 12/10 VOC '명작 못 깬 거 나오는 줄 알고 신나게 했는데 결국 나한테 있는 게 또 나왔어요' → 이미 찾은 명작은 힌트·'명작까지 ●●●' 후보에서 아예 빼요(예전엔 조금 멀게만 셈) */
 function mpNear(g,d,pref){const ks=keys(g).map(Number),dex=(S().rcp&&S().rcp.dex)||{};let best=null,pb=null;
- for(const t of MP){const tk=keys(t.g).map(Number),ex=ks.filter(k=>!t.g[k]),mi=tk.filter(k=>!g[k]);let D=ex.length*28+mi.length*28;for(const k of tk)if(g[k])D+=Math.min(30,Math.abs(g[k]-t.g[k]))*.9;if(t.d!=null&&t.d!==(d|0))D+=14;
-  const x={t,D:D+(dex[t.n]?60:0),Dr:D,ex,mi};if(!best||x.D<best.D)best=x;if(pref&&t.n===pref)pb=x}
+ for(const t of MP){if(dex[t.n])continue;const tk=keys(t.g).map(Number),ex=ks.filter(k=>!t.g[k]),mi=tk.filter(k=>!g[k]);let D=ex.length*28+mi.length*28;for(const k of tk)if(g[k])D+=Math.min(30,Math.abs(g[k]-t.g[k]))*.9;if(t.d!=null&&t.d!==(d|0))D+=14;
+  const x={t,D,Dr:D,ex,mi};if(!best||x.D<best.D)best=x;if(pref&&t.n===pref)pb=x}
  /* 12/5 한 번 가리킨 명작은 너무 멀어지지 않으면 계속 그쪽으로 — 힌트가 이리저리 바뀌며 맴돌지 않게 */
  if(pb&&!dex[pb.t.n]&&pb.Dr<100)best=pb;
  if(!best)return null;const D=best.Dr;best.lv=D<12?5:D<28?4:D<48?3:D<75?2:1;best.found=!!dex[best.t.n];return best}
@@ -430,5 +432,5 @@ function bind(){const s=S(),r=s.rcp,B=$$('rcb'),fm=firstMode||!r.fr,max=fm?3:4;
  B.querySelectorAll('[data-sig]').forEach(b=>b.onclick=()=>{setSig(s,+b.dataset.sig);api.store();api.snd('win');api.toast('👑 대표 메뉴를 바꿨어요');draw()});
  B.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const id=+b.dataset.sl,f=b.dataset.f;if(r.sl[f]===id)delete r.sl[f];else r.sl[f]=id;api.store();api.snd('tap');draw()});
  B.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=+b.dataset.del;if(askDel!==id){askDel=id;draw();return}r.L=r.L.filter(x=>x.id!==id);for(const f of Object.keys(r.sl))if(r.sl[f]===id)delete r.sl[f];askDel=0;api.store();draw()})}
-window.RCP={V,I,MP,HID,rate,say,ensure,tick,daily,rx,setSig,sigInfo,trend,open,first,stars,keys,TK_MAX,PM,SLM,AXA,init(a){api=a},isOpen:()=>!!el&&el.style.display==='block'};
+window.RCP={V,I,MP,HID,rate,say,ensure,tick,daily,rx,mpNear,setSig,sigInfo,trend,open,first,stars,keys,TK_MAX,PM,SLM,AXA,init(a){api=a},isOpen:()=>!!el&&el.style.display==='block'};
 })();
