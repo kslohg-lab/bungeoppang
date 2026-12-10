@@ -79,10 +79,12 @@ const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<1117
 function tipOf(w,g,d){if(!w||!g||typeof w[0]!=='number')return'';const a=w[0],ks=keys(g),P0=profile(g).P[a],max=firstMode?3:4;
  /* 실제로 해 보고 고르기: 재료 하나 더 넣기(15g) · 넣은 재료 ±10g 중 점수는 안 떨어지면서 이 맛이 가장 많이 맞춰지는 것 */
  const base=rate(g,{d}).sc,dist=P=>P<RG[a][0]?RG[a][0]-P:P>RG[a][1]?P-RG[a][1]:0,D0=dist(P0);let best=null;
- const tryG=(g2,txt)=>{const D=dist(profile(g2).P[a]);if(D>D0-.15)return;const sc=rate(g2,{d}).sc;if(sc<base)return;const v=(D0-D)*10+(sc-base)*.2;if(!best||v>best.v)best={v,txt}};
+ const dx=(S()&&S().rcp&&S().rcp.dex)||{};
+ const tryG=(g2,txt)=>{const D=dist(profile(g2).P[a]);if(D>D0-.15)return;const x2=rate(g2,{d});if(x2.st>=5&&dx[x2.mp||x2.hid])return; /* 12/10 맛 힌트도 이미 찾은 명작이 되는 걸음은 빼요 */const sc=x2.sc;if(sc<base)return;const v=(D0-D)*10+(sc-base)*.2;if(!best||v>best.v)best={v,txt,g2}};
  if(ks.length<max)for(const k of poolIdx())if(!g[k])tryG(Object.assign({},g,{[k]:15}),' → '+jo(I[k][0],'을','를')+' 조금 넣어 봐요');
  for(const k of ks){tryG(Object.assign({},g,{[k]:Math.min(GMAX,g[k]+10)}),' → '+jo(I[k][0],'을','를')+' 더 넣어 봐요');if(g[k]>10)tryG(Object.assign({},g,{[k]:g[k]-10}),' → '+jo(I[k][0],'을','를')+' 조금 줄여 봐요')}
- return best?best.txt:''}
+ tipG=best?best.g2:null;return best?best.txt:''}
+let tipG=null,tipD=null; /* 시험용: 마지막 힌트대로 바꾼 재료·반죽 */
 /* 🔍 12/5 VOC '별 4개인데 아무 피드백이 없으면 어떻게 할지 모르겠어요' → 가장 가까운 명작(아직 못 찾은 것 먼저)을 찾아 한 걸음만 알려 줘요 · 정답 그램은 말하지 않아요 */
 /* 12/10 VOC '명작 못 깬 거 나오는 줄 알고 신나게 했는데 결국 나한테 있는 게 또 나왔어요' → 이미 찾은 명작은 힌트·'명작까지 ●●●' 후보에서 아예 빼요(예전엔 조금 멀게만 셈) */
 function mpNear(g,d,pref){const ks=keys(g).map(Number),dex=(S().rcp&&S().rcp.dex)||{};let best=null,pb=null;
@@ -94,13 +96,18 @@ function mpNear(g,d,pref){const ks=keys(g).map(Number),dex=(S().rcp&&S().rcp.dex
 const mpPref=()=>S().rcp&&S().rcp.mt;
 function mpStep(g,d){return mpTip(g,d)}
 function mpTip(g,d){const m=mpNear(g,d,mpPref());if(!m)return'';const t=m.t,nm=k=>I[k][0],dax=k=>{const v=I[k][2];return v.indexOf(Math.max(...v))};if(!m.found&&S().rcp)S().rcp.mt=t.n;
- /* 엉뚱한 재료 하나가 들어가 있고 하나가 모자라면: 바꿔 넣으라고 한 번에 */
- if(m.ex.length===1&&m.mi.length===1){const e=m.ex[0],a=dax(m.mi[0]);return dax(e)===a?'🔍 아까워요! '+nm(e)+' 말고 다른 '+AXA[a]+' 재료를 넣어 봐요':'🔍 명작 냄새가 나요… '+jo(nm(e),'을','를')+' 빼고 '+AXA[a]+' 걸 넣어 봐요'}
- if(m.ex.length){const e=m.ex.slice().sort((a,b)=>(g[a]|0)-(g[b]|0));return'🔍 명작 냄새가 나요… 재료가 조금 많아요. '+(e.length>=2?jo(nm(e[0]),'이나','나')+' '+nm(e[1])+' 중 하나를':jo(nm(e[0]),'을','를'))+' 빼 봐요'}
- if(m.mi.length){return'🔍 명작까지 한 가지가 모자라요… '+AXA[dax(m.mi[0])]+' 게 하나 더 있으면!'}
- if(t.d!=null&&t.d!==(d|0))return'🔍 재료는 딱 좋아요! 반죽을 바꿔 보면… '+DO[t.d][3]+' 반죽?';
- let wk=null,wd=0;for(const k of keys(t.g).map(Number)){const df=(g[k]|0)-t.g[k];if(Math.abs(df)>Math.abs(wd)){wd=df;wk=k}}
- return wk==null?'':'🔍 재료 짝은 맞았어요! '+jo(nm(wk),'을','를')+' '+(Math.abs(wd)<=8?'아주 살짝 ':'조금 ')+(wd>0?'줄여 봐요':'늘려 봐요')}
+ /* 12/10 VOC '고친 뒤에도 깬 걸로 유도돼요' → 못 찾은 명작으로 가는 길 중간에 이미 찾은 명작이 끼어 있으면(재료가 비슷한 명작), 그 걸음을 따르는 순간 찾은 명작이 나왔어요.
+    → 할 수 있는 걸음을 차례로 만들어 보고, 따라 했을 때 이미 찾은 명작·히든이 되는 걸음은 건너뛰어요(다 그렇다면 맨 앞 걸음) */
+ const dex=(S().rcp&&S().rcp.dex)||{},C=[],add=(txt,g2,d2)=>C.push({txt,g2,d2:d2==null?d:d2}),wo=k=>{const o=Object.assign({},g);delete o[k];return o},w=(k,v)=>Object.assign({},g,{[k]:v});
+ if(m.ex.length===1&&m.mi.length===1){const e=m.ex[0],a=dax(m.mi[0]);add(dax(e)===a?'🔍 아까워요! '+nm(e)+' 말고 다른 '+AXA[a]+' 재료를 넣어 봐요':'🔍 명작 냄새가 나요… '+jo(nm(e),'을','를')+' 빼고 '+AXA[a]+' 걸 넣어 봐요',Object.assign(wo(e),{[m.mi[0]]:t.g[m.mi[0]]}))}
+ if(m.ex.length){const e=m.ex.slice().sort((a,b)=>(g[a]|0)-(g[b]|0));if(e.length>=2)add('🔍 명작 냄새가 나요… 재료가 조금 많아요. '+jo(nm(e[0]),'이나','나')+' '+nm(e[1])+' 중 하나를 빼 봐요',wo(e[0]));for(const k of e)add('🔍 명작 냄새가 나요… 재료가 조금 많아요. '+jo(nm(k),'을','를')+' 빼 봐요',wo(k))}
+ if(m.mi.length)add('🔍 명작까지 한 가지가 모자라요… '+AXA[dax(m.mi[0])]+' 게 하나 더 있으면!',w(m.mi[0],t.g[m.mi[0]]));
+ if(t.d!=null&&t.d!==(d|0))add('🔍 재료는 딱 좋아요! 반죽을 바꿔 보면… '+DO[t.d][3]+' 반죽?',g,t.d);
+ const df=keys(t.g).map(Number).filter(k=>g[k]&&g[k]!==t.g[k]).sort((a,b)=>Math.abs(g[b]-t.g[b])-Math.abs(g[a]-t.g[a]));
+ for(const k of df){const wd=g[k]-t.g[k];add('🔍 재료 짝은 맞았어요! '+jo(nm(k),'을','를')+' '+(Math.abs(wd)<=8?'아주 살짝 ':'조금 ')+(wd>0?'줄여 봐요':'늘려 봐요'),w(k,g[k]-Math.sign(wd)*Math.min(8,Math.abs(wd))))}
+ if(!C.length){tipG=null;return''}
+ const bad=c=>{try{const x=rate(c.g2,{d:c.d2});const n=x.st>=5&&(x.mp||x.hid);return!!(n&&dex[n])}catch(e){return false}};
+ const pick=C.find(c=>!bad(c))||C[0];tipG=pick.g2;tipD=pick.d2;return pick.txt}
 /* 12/5 '🌟 고소한 게 하나 더!'를 따라 넣었는데 다른 재료였을 때: 빼라고만 하면 맴돌아요 → 'X 말고 다른 ○○ 걸' */
 function hidSwap(g,r){const ks=keys(g).map(Number);if(ks.length<2||ks.length>4)return'';for(const k of ks){const g2=Object.assign({},g);delete g2[k];const r2=rate(g2,{d:r.d});if(r2.hint&&r2.hint.h==='hmiss'){const v=I[k][2],same=v.indexOf(Math.max(...v))===r2.hint.ax;return'🌟 아까워요! '+(same?I[k][0]+' 말고 다른 '+AXA[r2.hint.ax]+' 걸 넣어 봐요':jo(I[k][0],'을','를')+' 빼고 '+AXA[r2.hint.ax]+' 걸 넣어 봐요')}}return''}
 function say(r,g){ if(r.hint&&r.hint.h==='dough')return'거의 명작인데… 반죽이 아쉬워요. '+DO[r.hint.want][3]+' 반죽이면 딱일 텐데!';if(r.hint&&r.hint.h==='bake')return'거의 명작인데… 굽기가 아쉬워요. '+BKE[r.hint.want]+' '+BK[r.hint.want]+' 구워 보세요!';
@@ -432,5 +439,5 @@ function bind(){const s=S(),r=s.rcp,B=$$('rcb'),fm=firstMode||!r.fr,max=fm?3:4;
  B.querySelectorAll('[data-sig]').forEach(b=>b.onclick=()=>{setSig(s,+b.dataset.sig);api.store();api.snd('win');api.toast('👑 대표 메뉴를 바꿨어요');draw()});
  B.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const id=+b.dataset.sl,f=b.dataset.f;if(r.sl[f]===id)delete r.sl[f];else r.sl[f]=id;api.store();api.snd('tap');draw()});
  B.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=+b.dataset.del;if(askDel!==id){askDel=id;draw();return}r.L=r.L.filter(x=>x.id!==id);for(const f of Object.keys(r.sl))if(r.sl[f]===id)delete r.sl[f];askDel=0;api.store();draw()})}
-window.RCP={V,I,MP,HID,rate,say,ensure,tick,daily,rx,mpNear,setSig,sigInfo,trend,open,first,stars,keys,TK_MAX,PM,SLM,AXA,init(a){api=a},isOpen:()=>!!el&&el.style.display==='block'};
+window.RCP={V,I,MP,HID,rate,say,ensure,tick,daily,rx,mpNear,_tipG:()=>tipG,_tipD:()=>tipD,setSig,sigInfo,trend,open,first,stars,keys,TK_MAX,PM,SLM,AXA,init(a){api=a},isOpen:()=>!!el&&el.style.display==='block'};
 })();
