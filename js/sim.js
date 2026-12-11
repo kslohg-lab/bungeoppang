@@ -58,8 +58,19 @@ function setAssist(run,k){if(run.lg)run.lg.push(['A',k]);if(!canAssist(run)||!as
 const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
 
 /* ---- 판(run) ---- */
-function newRun(seed,mode){return{lg:[],v:1,seed:seed>>>0,mode:mode||'week',day:1,coins:0,up:{mold:0,speed:0,auto:0,pat:0,deco:0,loc:0,rack:0},fu:[0,0,0,0,0,0],nf:1,ticket:0,tused:0,tot:0,bestNet:0,over:false,clear:false,stage:0}}
+function newRun(seed,mode){const r={lg:[],v:1,seed:seed>>>0,mode:mode||'week',day:1,coins:0,up:{mold:0,speed:0,auto:0,pat:0,deco:0,loc:0,rack:0},fu:[0,0,0,0,0,0],nf:1,ticket:0,tused:0,tot:0,bestNet:0,over:false,clear:false,stage:0};if(r.mode==='quick'){r.up.mold=6;r.up.auto=1;r.up.rack=1}return r}
 const nMold=run=>Math.min(8,2+run.up.mold+cn(run,'mold')),MOLDS=8;
+/* ⚡ 단판 챌린지 (12/11 사용자 '단판 챌린지 모드 하자 · 8개 틀 다 열고 팥맛만 하다가 점수가 올라가면서 자동으로 불 조절도 올라가고 맛도 늘어가는 방식'):
+   상점 없이 한 판. 틀 8·자동 반죽기·접시 넓히기로 시작, 번 돈(점수)이 QK를 넘을 때마다 단계↑ → 홀수 단계 🔥불(빨리 굽고 빨리 탐), 짝수 단계 새 맛, 손님은 단계마다 많아지고 급해져요(d).
+   하트 3개: 화나서 간 손님 · 까맣게 탄 붕어빵마다 하나. 다 잃으면 끝 */
+const QK=[0,1200,3000,5500,9000,13500,19000,26000,35000,46000,60000,78000,100000,130000,170000,220000,285000,370000,480000,620000];
+const qAt=l=>l<QK.length?QK[l]:Math.round(QK[QK.length-1]*Math.pow(1.3,l-QK.length+1)/1000)*1000;
+const qLv=net=>{let l=0;while(net>=qAt(l+1)&&l<99)l++;return l};
+const qD=l=>Math.min(24,1+Math.round(l*1.2));
+const qInfo=l=>{const sp=Math.min(5,Math.floor((l+1)/2)),nf=1+Math.min(5,Math.floor(l/2));return{sp,nf,d:qD(l)}};
+const qWhat=l=>l<=10?(l%2?'🔥 불이 세져요':'🆕 '+R.menu[Math.min(5,l/2)].e+' '+R.menu[Math.min(5,l/2)].n+' 주문'):'😵 손님이 더 몰려와요';
+function qApply(s,run,l){const q=qInfo(l);run.up.speed=q.sp;run.nf=q.nf;s.d=q.d;s.qL=l}
+function qHit(s,run,why){if(s.ph!=='play')return;s.hp=Math.max(0,(s.hp|0)-1);fx(s,{k:'heart',hp:s.hp,why});fx(s,{k:'snd',n:'angry'});if(s.hp<=0){s.ph='end';s.endT=2.6;s.qEnd=why;fx(s,{k:'snd',n:'burn'})}}
 const fuLv=(run,f)=>(run.fu&&run.fu[f])|0;
 const fuXf=(run,f)=>(V5(run)?R.fuX5:R.fuX)[f];
 /* 11/12 VOC: 강화 미리보기 '→ 다음 값'에 카드(⭐ 오늘의 추천·🎲 큰손)·팥 주간이 빠져서 값이 떨어져 보였음 → 같은 계산(priceL)으로 */
@@ -73,8 +84,8 @@ const L=run=>R.loc[run.up.loc];
 /* ---- 🃏 카드: 5단계를 넘길 때마다 3장 중 1장 (주 시드로 모두 같은 3장). 같은 카드는 겹쳐요. 2966주(11/2)부터 ---- */
 const CARD_WK=2966;
 /* V5 = 새 규칙이 켜진 판: 챌린지 이번 주 판(2966주부터)·연습 판. 가게(shop)는 그대로 */
-const NEW_WK=2966,V5=run=>!!run&&(run.mode==='free'||(run.mode==='week'&&(run.wid|0)>=NEW_WK));
-const V6_WK=2967,V6=run=>!!run&&(run.mode==='week'||run.mode==='free')&&(run.wid|0)>=V6_WK;
+const NEW_WK=2966,V5=run=>!!run&&(run.mode==='free'||run.mode==='quick'||(run.mode==='week'&&(run.wid|0)>=NEW_WK));
+const V6_WK=2967,V6=run=>!!run&&(run.mode==='week'||run.mode==='free'||run.mode==='quick')&&(run.wid|0)>=V6_WK;
 const maxSt=run=>V6(run)?R.maxStage6:R.maxStage;
 /* 📅 주간 규칙: 2968주(11/16)부터 (11/8 사용자: 일주일 당김) 매주 하나 (주 번호로 정해져서 모두 같아요) */
 const WKR_WK=2968,WKR=[{k:'pat',e:'🫘',n:'팥의 주간',d:'팥 붕어빵 값이 2배!'},{k:'gold',e:'🌟',n:'황금 러시',d:'황금 주문이 2배 · 대신 완벽 구간이 좁아요'},{k:'rain',e:'🌧️',n:'장마 주간',d:'비 오는 날이 많아요 (손님↓ 팁↑)'},{k:'fest',e:'🎪',n:'축제 주간',d:'축제 날이 더 자주 와요 (손님 몰림 · 팁 ×1.5)'},{k:'vip',e:'👑',n:'큰손 주간',d:'VIP 손님이 2배 더 와요'},{k:'critic',e:'🎩',n:'평론가 주간',d:'평론가가 자주 와요 (✨ 완벽만 받지만 극찬 보너스)'},{k:'cold',e:'❄️',n:'한파 주간',d:'추운 날이 많아요 (손님↑ 참을성↓)'},{k:'card4',e:'🃏',n:'카드 부자',d:'카드를 4장 중에서 골라요'}];
@@ -136,9 +147,9 @@ function buyTicket(run){if(run.lg)run.lg.push(['T']);const c=ticketCost(run);if(
 function newDay(run){
  if(run.lg)run.lg.push(['D']);
  const d=run.day,rng=mul(hs(run.seed,d*7919+13)),wk=wkr(run),WW=wk==='rain'?[30,55,15]:wk==='cold'?[30,15,55]:R.wea.map(x=>x.w);let r=rng()*100,wi=0,acc=0;for(let i=0;i<R.wea.length;i++){acc+=WW[i];if(r<acc){wi=i;break}}
- const ev=evRun(run,d);if(ev==='fest')wi=0;else if(ev==='bomb')wi=1;
- return{d,ev,wea:R.wea[wi],loc:run.up.loc,rng,t:0,net:0,cut:cutRun(run,d),cust:[null,null,null],mold:Array.from({length:MOLDS},()=>({s:0,f:0,p:0,qa:'g',sh:0})),rack:[],sel:0,combo:0,bc:0,spawnT:1.0,emp:0,served:0,lost:0,burnt:0,perf:0,good:0,made:0,
-  tk:0,ph:'play',endT:0,done:false,rushed:false,idleT:0,busyT:0,fx:[],ban:2.6}}
+ const QM=run.mode==='quick',ev=QM?null:evRun(run,d);if(QM)wi=0;else if(ev==='fest')wi=0;else if(ev==='bomb')wi=1;
+ return{d,ev,wea:R.wea[wi],loc:run.up.loc,rng,t:0,net:0,cut:QM?0:cutRun(run,d),cust:[null,null,null],mold:Array.from({length:MOLDS},()=>({s:0,f:0,p:0,qa:'g',sh:0})),rack:[],sel:0,combo:0,bc:0,spawnT:1.0,emp:0,served:0,lost:0,burnt:0,perf:0,good:0,made:0,
+  tk:0,ph:'play',endT:0,done:false,rushed:false,idleT:0,busyT:0,fx:[],ban:2.6,hp:QM?3:0,qL:0}}
 const wideOn=run=>!!run&&run.as==='wide'&&asNew(run)&&V5(run);
 const wOf=(run,f)=>MN(run,f).w*(run&&run.cards&&cn(run,'hot')?.75:1)*(wideOn(run)?WIDE:1)*(f===5&&wkr(run)==='gold'?.8:1);
 const qOf=(f,p,run)=>{const m=MN(run,f),w=wOf(run,f);return p>1+w+1e-9?(p>m.bad?'b':'g'):p>=1-w-1e-9?'p':'g'};
@@ -188,8 +199,9 @@ function spawnC(s,run){const free=[0,1,2].filter(i=>!s.cust[i]);if(!free.length)
 function step(s,run,dt){
  s.tk++;
  if(s.ph==='end'){s.endT-=dt;if(s.endT<=0)s.done=true;return}
- s.t+=dt;if(s.ban>0)s.ban-=dt;const remain=R.len-s.t;
- if(!s.rushed&&remain<R.rush){s.rushed=true;fx(s,{k:'rush'});fx(s,{k:'snd',n:'win'})}
+ s.t+=dt;if(s.ban>0)s.ban-=dt;const QM=run.mode==='quick',remain=QM?1e9:R.len-s.t;
+ if(QM){const l=qLv(s.net);if(l>s.qL){qApply(s,run,l);fx(s,{k:'qlv',l,w:qWhat(l)});fx(s,{k:'snd',n:'win'})}}
+ if(!QM&&!s.rushed&&remain<R.rush){s.rushed=true;fx(s,{k:'rush'});fx(s,{k:'snd',n:'win'})}
  const present=s.cust.some(c=>c&&c.leave<=0);s.emp=present?0:s.emp+dt;
  const baking=s.mold.some((m,i)=>i<nMold(run)&&(m.s===3||m.s===4||m.s===1||m.s===2));
  if(!present&&!baking)s.idleT+=dt;else s.busyT+=dt;
@@ -197,10 +209,10 @@ function step(s,run,dt){
  if(s.spawnT<=0){if(spawnC(s,run)){const iv=Math.max(R.ivMin,R.ivBase-R.ivDay*s.d)/(s.wea.sp*(1+.06*run.up.deco)*L(run).sp*(s.ev==='fest'?1.6:s.ev==='bomb'?.8:1)*(1+.18*cn(run,'rush')))*(s.rushed?Math.min(1,.65+.15*cn(run,'calm')):1);s.spawnT=iv*(.8+.4*s.rng())}else s.spawnT=1}
  s.cust.forEach((c,i)=>{if(!c)return;c.in=Math.min(1,c.in+dt*3);if(c.sh>0)c.sh-=dt;
   if(c.leave>0){c.leave-=dt;if(c.leave<=0)s.cust[i]=null;return}
-  c.pat-=dt;if(c.pat<=0){c.leave=.8;c.angry=1;s.lost++;s.combo=0;fx(s,{k:'rx',i,ang:1});fx(s,{k:'ft',t:'😡',a:'c',i,c:'#ff8080'});fx(s,{k:'snd',n:'angry'})}});
+  c.pat-=dt;if(c.pat<=0){c.leave=.8;c.angry=1;s.lost++;s.combo=0;fx(s,{k:'rx',i,ang:1});fx(s,{k:'ft',t:'😡',a:'c',i,c:'#ff8080'});fx(s,{k:'snd',n:'angry'});if(QM)qHit(s,run,'angry')}});
  if(run.as==='srv'&&V5(run)){s.asT=(s.asT==null?R.asT:s.asT)-dt;if(s.asT<=0){let bi=-1,bp=1e9;s.cust.forEach((c,i)=>{if(canServe(s,c,run)&&c.pat<bp){bp=c.pat;bi=i}});if(bi>=0){serve(s,run,bi,true);fx(s,{k:'asrv',i:bi});s.asT=R.asT}else s.asT=.2}}
  for(let i=0;i<nMold(run);i++){const m=s.mold[i];if(m.sh>0)m.sh-=dt;if(m.s===3||m.s===4){const b=m.p,ks=m.p>1?cn(run,'slow'):0;m.p+=dt/tSide(run,m.f)/(ks?1+.25*ks:1);if(b<.85&&m.p>=.85)fx(s,{k:'snd',n:'ready'});
-  if(m.p>=MN(run,m.f).burn){m.s=5;s.combo=0;s.burnt++;fx(s,{k:'snd',n:'burn'});fx(s,{k:'pf',e:'💨',a:'m',i,n:3})}}}
+  if(m.p>=MN(run,m.f).burn){m.s=5;s.combo=0;s.burnt++;fx(s,{k:'snd',n:'burn'});fx(s,{k:'pf',e:'💨',a:'m',i,n:3});if(QM)qHit(s,run,'burn')}}}
  if(remain<=0){s.ph='end';s.endT=2.2;fx(s,{k:'snd',n:'win'})}}
 function dayResult(s,run){const net=Math.round(s.net);return{net,cut:s.cut,pass:net>=s.cut,full:s.full|0,served:s.served,lost:s.lost,perf:s.perf,good:s.good,burnt:s.burnt,bc:s.bc,made:s.made,idle:s.idleT/Math.max(1,s.idleT+s.busyT)}}
 /* 하루가 끝났을 때 판 상태를 갱신하고 결과 종류를 돌려 준다: 'pass' | 'revive' | 'over' | 'clear' */
@@ -237,5 +249,5 @@ function recUp(run,keys,r){const can=k=>keys.includes(k)&&upCost(run,k)!=null,pi
  for(const [k,why] of ord)if(can(k))return{k,why:why+' (돈을 모아 봐요)'};return null}
 const weekId=(ms)=>Math.floor((Math.floor((ms+9*3600e3)/864e5)+3)/7);
 const weekSeed=(w)=>hs(20260601,w),SIMV=4; /* SIMV: 규칙 숫자를 바꾸면 올린다 (옛 기록 검증 구분용) */
-return{MN,giftAuto,WKR,WKR_WK,wkRule,wkr,evRun,NEW_WK,V5,V6,V6_WK,maxSt,rq,ASSIST,ASSIST_ALL,asList,AS_WK,WIDE,wideOn,canAssist,setAssist,setPity,nunF,wOf,CARD_WK,CARDS,CK,cn,canCard,cardStage,cardOffer,pickCard,cutRun,BURN_WK,canToss,tossable,SIMV,weekSeed,R,DT,MOLDS,canLateRevive,lateRevive,upInfo,fuLv,price,rackLv,rackCap,rackFull,recUp,mul,hs,evOf,cutline,cutOf,fmt,newRun,nMold,speedF,tSide,upCost,buy,ticketCost,buyTicket,newDay,replay,qOf,perfMark,moldTap,selFl,serve,canServe,pickR,step,dayResult,endDay,weekId,L}})();
+return{QK,qAt,qLv,qInfo,qWhat,MN,giftAuto,WKR,WKR_WK,wkRule,wkr,evRun,NEW_WK,V5,V6,V6_WK,maxSt,rq,ASSIST,ASSIST_ALL,asList,AS_WK,WIDE,wideOn,canAssist,setAssist,setPity,nunF,wOf,CARD_WK,CARDS,CK,cn,canCard,cardStage,cardOffer,pickCard,cutRun,BURN_WK,canToss,tossable,SIMV,weekSeed,R,DT,MOLDS,canLateRevive,lateRevive,upInfo,fuLv,price,rackLv,rackCap,rackFull,recUp,mul,hs,evOf,cutline,cutOf,fmt,newRun,nMold,speedF,tSide,upCost,buy,ticketCost,buyTicket,newDay,replay,qOf,perfMark,moldTap,selFl,serve,canServe,pickR,step,dayResult,endDay,weekId,L}})();
 if(typeof module!=='undefined')module.exports=BP2;

@@ -52,6 +52,16 @@ else{
     /* 🚩 신고 (챌린지 순위표): 한 사람이 한 대상에 한 번 */
     async report(u,r){const me=await login();LBo.uid=me;if(me===u)return false;await setDoc(doc(db,'reports',me+'_'+u),{u,r:r|0,k:'c',t:serverTimestamp()});return true}
    };
+   /* ⚡ 단판 순위 (12/11): weeks/{w}/quick/{uid} = {w,n,sc,lv,t,v,ts}, 재생 기록은 weeks/{w}/qproofs/{uid} */
+   LBo.qtop=async w=>{const k='q:'+w,c=cache.get(k);if(c&&Date.now()-c.t<300000)return c.rows;const H=await hid();
+    const snap=await getDocs(query(collection(db,'weeks',String(w),'quick'),orderBy('sc','desc'),limit(40))).catch(full);
+    const seen=new Set(),rows=[];for(const d of snap.docs){const x=d.data(),nk=String(x.n||'').trim();if(H(d.id))continue;if(nk&&seen.has(nk))continue;seen.add(nk);rows.push({u:d.id,n:x.n,sc:x.sc,lv:x.lv,t:x.t});if(rows.length>=30)break}
+    cache.set(k,{t:Date.now(),rows});return rows};
+   LBo.qsubmit=e=>{chain=chain.then(async()=>{try{const uid=await login();LBo.uid=uid;
+     await setDoc(doc(db,'weeks',String(e.w),'quick',uid),{w:e.w,n:e.n,sc:e.sc,lv:e.lv,t:e.t,v:SIMV,ts:serverTimestamp()});cache.delete('q:'+e.w);
+     if(e.lg){const p=await pack(e.lg);if(p)await setDoc(doc(db,'weeks',String(e.w),'qproofs',uid),{w:e.w,v:SIMV,sd:e.seed>>>0,p})}return true
+    }catch(err){console.warn('LB qsubmit',err&&err.code||err);if(err&&err.code==='resource-exhausted')LBo.full=Date.now();return false}});return chain};
+   LBo.qrank=async(w,sc)=>{const n=(await getCountFromServer(query(collection(db,'weeks',String(w),'quick'),where('sc','>',sc))).catch(full)).data().count;return n+1};
    /* 내 순위 = 나보다 점수 높은 사람 수 + 1 (개수 세기는 읽기 1번) */
    /* 숨김 목록에 있는 사람이 나보다 위면 빼고 세요 (숨김 인원만큼 읽기) */
    LBo.rank=async(w,sc)=>{const k='rk:'+w+':'+sc,c=cache.get(k);if(c&&Date.now()-c.t<300000)return c.v;
