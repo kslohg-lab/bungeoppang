@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.50.1';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.51.0';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -19,7 +19,7 @@ const mus=n=>{if(AU)AU.music(n)};
 if(save.snd===false&&AU){try{if(!localStorage.getItem('bpAudio'))AU.set('fx',0)}catch(e){}}
 
 /* ---------- 화면 전환 ---------- */
-const show=n=>{['menu','shop','over','pause','set','how','nick','lb','rv','wel','goal','nwk'].forEach(i=>$(i).style.display=i===n?'block':'none');$('home').style.display=scr==='game'?'block':'none';$('toast').classList.toggle('top',scr==='game'||scr==='tut'||scr==='demo')};
+const show=n=>{['qm','menu','shop','over','pause','set','how','nick','lb','rv','wel','goal','nwk'].forEach(i=>$(i).style.display=i===n?'block':'none');$('home').style.display=scr==='game'?'block':'none';$('toast').classList.toggle('top',scr==='game'||scr==='tut'||scr==='demo')};
 function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1700)}
 function ask(btn,label,fn){if(btn.dataset.a!=='1'){btn.dataset.a='1';btn.dataset.o=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.dataset.a==='1'){btn.dataset.a='0';btn.textContent=btn.dataset.o}},3000)}else{btn.dataset.a='0';btn.textContent=btn.dataset.o;fn()}}
 const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
@@ -34,10 +34,19 @@ function renderMenu(){
  {const wr=B.wkRule(wid());$('mi').innerHTML=wr?'<span style="display:inline-block;background:#fff0c8;border-radius:14px;padding:4px 12px;margin-bottom:4px">📅 이번 주 규칙: '+wr.e+' <b>'+wr.n+'</b></span><br><small>'+wr.d+'</small><br><small style="opacity:.7">모두 같은 규칙 · 순위표에서 겨뤄요</small>':'컷트라인을 넘기며 몇 단계까지 갈까요? 🔥<br><small style="opacity:.7">이번 주엔 모두 같은 손님 · 순위표에서 겨뤄요</small>'}
  if(sr&&sr.run&&!sr.run.over&&sr.run.mode==='week'&&sr.run.wid===wid()){$('m1').textContent='▶ 이어서 하기 · '+sr.run.day+'일차';$('m5').style.display='block';$('m5').textContent='🆕 처음부터 다시 시작'}
  else if(cpOK()){$('m1').textContent='▶ 이번 주 판 1단계부터';$('m5').style.display='block';$('m5').textContent='🔁 '+(save.cp.stage+1)+'단계부터 다시 (체크포인트)'}
- else{$('m1').textContent='▶ 이번 주 판 시작';$('m5').style.display='none'}
- {const q=qWk();$('mq').innerHTML='⚡ 단판 챌린지<small>'+(q.sc?'이번 주 내 최고 '+fmt(q.sc)+' · '+(q.lv+1)+'단계':'틀 8개로 한 판! 하트 3개 · 점수가 오르면 불·맛이 자동으로')+'</small>'}}
+ else{$('m1').textContent='▶ 이번 주 판 시작';$('m5').style.display='none'}}
 /* 🧭 12/2 첫날 길(퍼널) 재기: 처음 온 기기가 어느 단계까지 갔는지 단계마다 한 번만 (stat.js가 서버에 보냄, 12/2 이후 처음 온 기기만) */const fun=k=>{try{(window.FUNQ=window.FUNQ||[]).push(k);if(window.FUNGO)window.FUNGO()}catch(e){}};fun('c1');
-function toMenu(){scr='menu';s=null;paused=false;renderMenu();show('menu')}
+/* ⚡ 12/11 사용자 '처음 챌린지 화면이 단판으로 · 50단계 챌린지와 화면 구분 · 단판 순위 나오게': 첫 화면 #qm(단판), 50단계는 #menu */
+let homeScr='qm';
+function toQm(){scr='menu';s=null;paused=false;homeScr='qm';lastMode='quick';renderQm();show('qm')}
+function to50(){scr='menu';s=null;paused=false;homeScr='menu';lastMode='week';renderMenu();show('menu')}
+function toMenu(){if(lastMode==='quick'){toQm();return}to50()}
+async function renderQm(){const q=qWk();$('qmb').innerHTML=q.sc?'이번 주 내 최고 <b style="font-size:20px;color:#c0397a">'+fmt(q.sc)+'</b> · ⚡ '+(q.lv+1)+'단계':'아직 기록이 없어요 · 첫 판을 해 봐요!';$('qver').textContent='시험판 v'+VER;
+ const L=$('qml'),lb=LB();if(!lb||!lb.qtop){L.innerHTML='<p class="ht">순위표를 불러올 수 없어요</p>';return}L.innerHTML='<p class="ht">불러오는 중…</p>';let rows=null;try{rows=await lb.qtop(wid())}catch(e){}
+ if(scr!=='menu'||homeScr!=='qm')return;if(!rows){L.innerHTML='<p class="ht">불러오지 못했어요</p>';return}if(!rows.length){L.innerHTML='<p class="ht">아직 아무도 없어요. 첫 번째 주인공이 되어 보세요! ⚡</p>';return}
+ const me=lb.uid;L.innerHTML='';rows.slice(0,5).forEach((r,i)=>{const d=document.createElement('div');d.className='qr'+(r.u===me?' me':'');d.innerHTML='<i>'+(i<3?['🥇','🥈','🥉'][i]:(i+1))+'</i><span></span><em>'+fmt(r.sc)+'</em>';d.querySelector('span').textContent=r.n;L.appendChild(d)});
+ const mi=rows.findIndex(r=>r.u===me);if(mi>=5){const d=document.createElement('div');d.className='qr me';d.innerHTML='<i>'+(mi+1)+'</i><span>나</span><em>'+fmt(rows[mi].sc)+'</em>';L.appendChild(d)}}
+function openQlb(){lbWk=2;$('lbtabs').style.display='none';$('lbtt').textContent='⚡ 단판 순위표';show('lb');renderLb()}
 /* ⚡ 단판 챌린지 (12/11): 상점 없이 한 판. 끝나면 이번 주 단판 순위표(weeks/{w}/quick)에 점수 */
 const qWk=()=>save.q&&save.q.w===wid()?save.q:{w:wid(),sc:0,lv:0};
 let lastMode='week';
@@ -56,7 +65,7 @@ function finishQuick(){const sc=Math.max(0,Math.round(s.net)),lv=s.qL|0,t=Math.r
  if(!save.nick)setTimeout(()=>{if(scr==='over')openNick('after')},700)}
 
 /* ---------- 판 · 하루 흐름 ---------- */
-function startRun(mode){au();run=B.newRun(mode==='week'?weekSeed():(Math.random()*4294967296)>>>0,mode);B.giftAuto(run);run.wid=wid();run.sv=B.SIMV;pityApply();save.runs++;save.run={run};store();if(!save.goal){openGoal();return}startDay()}
+function startRun(mode){lastMode='week';homeScr='menu';au();run=B.newRun(mode==='week'?weekSeed():(Math.random()*4294967296)>>>0,mode);B.giftAuto(run);run.wid=wid();run.sv=B.SIMV;pityApply();save.runs++;save.run={run};store();if(!save.goal){openGoal();return}startDay()}
 /* 🎯 첫 판 전에 한 번: 오늘의 목표(컷트라인)를 크게 */
 function openGoal(){scr='goal';$('glc').textContent=fmt(B.cutRun(run,run.day))+'원';show('goal')}
 $('gl1').onclick=()=>{save.goal=1;store();snd('pop');startDay()};
@@ -184,18 +193,19 @@ $('m5').onclick=()=>{const sr=save.run;if(sr&&sr.run&&!sr.run.over&&sr.run.mode=
 function renderHow(){const wk=save.week.id===wid()?save.week:{stage:0,net:0};
  $('hw').innerHTML='<p class="ht"><b>🏅 내 기록</b></p><div class="sum">이번 주 판: <b>'+wk.stage+'단계</b> ('+fmt(wk.net)+'원)<br>전체 최고: <b>'+save.best.stage+'단계</b> · 도전 '+save.runs+'번 · 완주 '+save.clears+'번</div>'+
  '<p class="ht"><b>📖 이렇게 해요</b></p><div class="sum">• 하루는 90초! 번 돈이 <b>컷트라인</b>을 넘어야 다음 단계로 가요. 못 넘으면 끝!<br>• 아래에서 맛 고르기 → 빈 틀을 톡(반죽·속·덮개가 한 번에) → 앞면 굽기 → 뒤집기 → 꺼내기. <b style="color:#2a9a4a">초록 구간</b>에 누르면 좋은 빵이 돼요.<br>• <b>빵 등급</b>: 양면 모두 초록 구간 ✨<b>PERFECT</b>(값 ×1.4) · 한 면만 👍<b>GREAT</b>(×1.15) · 둘 다 노랑 🙂<b>GOOD</b> · 빨강은 😵<b>BURNT</b>(버려요)<br>• 손님을 톡 하면 좋은 빵부터 줘요. 평론가🎩는 PERFECT만 받아요. PERFECT를 이어서 주면 🔥콤보!<br>• 번 돈으로 업그레이드를 사요. <b>새 메뉴</b>는 비싸지만 굽기가 어렵고, <b>🫘 맛 강화</b>로 쉬운 맛의 값을 올릴 수도 있어요. 새 맛을 열면 손님 주문이 여러 맛으로 나뉘어요. 강화한 맛은 주문이 조금 더 들어와요.<br>• 틀은 최대 8개, 🍽️ 접시를 넓히면 미리 많이 구워 둘 수 있어요.<br>• 🃏 5단계마다 카드 3장 중 1장! ⚖️ <b>양날 카드</b>는 보너스가 크지만 손해도 있어요.<br>• 🧰 <b>10단계</b>부터 보조 칸: '+(wid()>=B.AS_WK?'🧊 여유 굽기(완벽 구간 +30%)':'🔮 눈치 반죽(손님이 원하는 맛 자동)')+' 또는 🙋 자동 서빙 중 하나, 5단계마다 바꿀 수 있어요.<br>'+(B.wkRule(wid())?'• 📅 <b>주간 규칙</b>: 매주 하나씩 바뀌어요 (축제 · 팥 · 장마 · 큰손 · 황금 · 한파 · 평론가 · 카드 부자). 이번 주: '+B.wkRule(wid()).e+' '+B.wkRule(wid()).n+'<br>':'')+''+(NEWR()?'• 🔥 접시에 둔 붕어빵은 식어요! 12초마다 한 등급씩 내려가고 40초가 지나면 🥶 식어서 값이 깎여요. 주문을 보고 제때 구워요.<br>':'')+'• 💪 같은 날('+(NEWR()?15:20)+'일차까지)에서 3번 떨어지면 다음 도전에 응원 보너스(컷트라인 −5~10%).<br>'+(NEWR()?'• 판은 <b>50단계</b>까지! 20단계부터 컷트라인이 가파르게 올라요. 50단계를 깬 사람끼리는':'• 51~60단계는 마지막 구간! 컷트라인이 가파르게 올라요. 60단계를 깬 사람끼리는')+' 누적 수익으로 겨뤄요.<br>• 🏅 <b>메달</b>: 이번 주 판에서 '+(NEWR()?'10단계 +5 · 20단계 +10 · 30단계 +15 · 40단계 +20 · 50단계 완주 +10':'10·20·30·40단계마다 +5, 50단계 +10, 60단계 완주 +20')+' (한 주 최대 '+(NEWR()?60:50)+'개). 🏆 지난 주 순위 보상: 1위 50 · 2~3위 30 · 4~10위 20 · 11~30위 10 · 그 밖 참가상 5 (월요일부터 들어오면 받아요). 메달로는 🏪 가게의 특별 스킨을 살 수 있어요 (곧 공개).<br>• 🎫 부활권: 탈락한 날을 한 번 더 해요. 미리 사 두거나, 탈락한 순간에 사도 돼요.<br>• 🔁 <b>체크포인트</b>: 10·20·30…단계를 통과하면 저장돼요. 예를 들어 27단계에서 탈락하면 21단계부터 다시 할 수 있어요 (그 주 판 안에서).<br>• 이번 주 판은 모두 같은 손님·날씨·이벤트로 겨뤄요. 🏆 순위표에서 친구들과 비교해요 (월요일 0시에 새로 시작).</div>'}
-$('m4').onclick=()=>{au();renderHow();show('how')};$('hx').onclick=()=>show('menu');
-$('m6').onclick=()=>{au();openLb(0)};$('mq').onclick=()=>{fun('c8');startQuick()};$('m7').onclick=()=>share();
+$('m4').onclick=()=>{au();renderHow();show('how')};$('hx').onclick=()=>show(homeScr);
+$('m6').onclick=()=>{au();openLb(0)};
+$('qm1').onclick=()=>{fun('c8');startQuick()};$('qm6').onclick=()=>{au();openQlb()};$('qm2').onclick=()=>{au();to50()};$('m0').onclick=()=>{au();toQm()};$('qm7').onclick=()=>$('m7').onclick();$('qm4').onclick=()=>$('m4').onclick();$('qm3').onclick=()=>$('m3').onclick();$('m7').onclick=()=>share();
 $('o6').onclick=()=>share({stage:run?run.stage:0,net:run?run.tot:0});
 const sndLbl=()=>{const c=AU?AU.get():{mu:0,fx:0};$('smu').textContent=c.mu?'🎵 음악 켜짐':'🎵 음악 꺼짐';$('sfx').textContent=c.fx?'🔊 효과음 켜짐':'🔇 효과음 꺼짐';$('smu').classList.toggle('on',!!c.mu);$('sfx').classList.toggle('on',!!c.fx)};
 $('m3').onclick=()=>{au();sndLbl();$('sk').textContent='✏️ 닉네임 바꾸기 ('+save.nick+')';$('rs').textContent='🗑️ 기록·저장 지우기';show('set')};
 $('sk').onclick=()=>openNick(false);
 $('smu').onclick=()=>{if(AU){AU.set('mu',!AU.get().mu);sndLbl()}};$('sfx').onclick=()=>{if(AU){AU.set('fx',!AU.get().fx);sndLbl();snd('ui')}};
-$('sc').onclick=()=>show('menu');
+$('sc').onclick=()=>show(homeScr);
 $('rs').onclick=()=>ask($('rs'),'⚠️ 정말 지울까요? 한 번 더!',()=>{save={snd:save.snd,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null};store();renderMenu();toast('모두 지웠어요')});
 $('s1').onclick=()=>{au();startDay()};
 $('sm1').onclick=()=>openLb(0);$('sm2').onclick=()=>{toMenu();toast('판은 저장됐어요. ▶ 이어서 하기로 돌아와요')};
-$('o4').onclick=()=>openLb(lastMode==='quick'?2:0);$('o1').onclick=()=>{if(lastMode==='quick')startQuick();else startRun('week')};$('o3').onclick=toMenu;
+$('o4').onclick=()=>{if(lastMode==='quick')openQlb();else openLb(0)};$('o1').onclick=()=>{if(lastMode==='quick')startQuick();else startRun('week')};$('o3').onclick=toMenu;
 /* ---------- 닉네임 ---------- */
 let nickFrom=null;
 function cleanNick(t){return String(t).replace(/[\u0000-\u001f\u007f<>&"\\]/g,'').replace(/\s+/g,' ').trim().slice(0,10)}
@@ -212,8 +222,7 @@ $('nkx').onclick=()=>{if(nickFrom==='after'){scr='over';show('over');return}toMe
 let lbWk=0,lbBusy=false;
 /* 📮 못 보냈던 점수를 나중에 보냈으면 내 기록(등수 보상용)도 맞춰요 */
 addEventListener('lb-sent',e=>{const o=e.detail;if(!o||!o.w)return;const sc=o.st*1000000000+o.net,cur=save.sub&&save.sub.id===o.w?save.sub.stage*1000000000+save.sub.net:-1;if(sc>cur){if(save.sub&&save.sub.id&&save.sub.id!==o.w)save.subPrev=save.sub;save.sub={id:o.w,stage:o.st,net:o.net,live:false};store()}});
-function openLb(wk){lbWk=wk;show('lb');renderLb()}
-$('lbt2').onclick=()=>{lbWk=2;renderLb()};
+function openLb(wk){lbWk=wk;$('lbtabs').style.display='';$('lbtt').textContent='🏔️ 50단계 순위표';show('lb');renderLb()}
 async function renderQlb(L){const w=wid();$('lbh').textContent='⚡ 이번 주 단판 순위 · 한 판 최고 점수 · 월요일 0시에 새로 시작';
  const lb=LB();if(!lb||!lb.qtop){L.innerHTML='<p class="ht">순위표를 아직 연결하지 않았어요.</p>';return}
  L.innerHTML='<p class="ht">불러오는 중…</p>';let rows=null;try{rows=await lb.qtop(w)}catch(e){rows=null}if(scr==='game'||lbWk!==2)return;
@@ -221,7 +230,7 @@ async function renderQlb(L){const w=wid();$('lbh').textContent='⚡ 이번 주 �
  if(!rows.length){L.innerHTML='<p class="ht">아직 아무도 없어요. 첫 번째 주인공이 되어 보세요! ⚡</p>';return}
  const me=lb.uid;L.innerHTML='';rows.forEach((r,i)=>{const d=document.createElement('div');d.className='lr'+(r.u===me?' me':'');d.innerHTML='<b>'+(i<3?['🥇','🥈','🥉'][i]:(i+1))+'</b><span class="ln"></span><span class="ls"><i>'+fmt(r.sc)+'</i><small>⚡ '+((r.lv|0)+1)+'단계</small></span>';d.querySelector('.ln').textContent=r.n;L.appendChild(d)});
  const q=qWk();if(q.sc&&!rows.some(r=>r.u===me)){const d=document.createElement('p');d.className='ht';d.style.textAlign='center';d.textContent='내 이번 주 최고 '+fmt(q.sc)+(save.nick?'':' · 닉네임을 정하면 순위에 올라가요');L.appendChild(d)}}
-async function renderLb(){const L=$('lbl');$('lbt2').className='tab'+(lbWk===2?' on':'');if(lbWk===2){$('lbt0').className='tab';$('lbt1').className='tab';return renderQlb(L)}const w=wid()-lbWk;$('lbt0').className='tab'+(lbWk===0?' on':'');$('lbt1').className='tab'+(lbWk===1?' on':'');
+async function renderLb(){const L=$('lbl');if(lbWk===2)return renderQlb(L);const w=wid()-lbWk;$('lbt0').className='tab'+(lbWk===0?' on':'');$('lbt1').className='tab'+(lbWk===1?' on':'');
  $('lbh').textContent=lbWk===0?'이번 주 판 #'+w+' · 월요일 0시에 새로 시작':'지난 주 판 #'+w+' 최종 순위';
  const lb=LB();if(!lb){L.innerHTML='<p class="ht">순위표를 아직 연결하지 않았어요.<br>(firebase-config.js 설정 후 열려요)</p>';return}
  L.innerHTML='<p class="ht">불러오는 중…</p>';if(lbBusy)return;lbBusy=true;
@@ -242,7 +251,7 @@ async function renderLb(){const L=$('lbl');$('lbt2').className='tab'+(lbWk===2?'
    a.above.forEach((r,i)=>L.appendChild(mk(r,n-a.above.length+i,false)));L.appendChild(mk({n:save.nick,st:save.sub.stage,net:save.sub.net},n,true));a.below.forEach((r,i)=>L.appendChild(mk(r,n+1+i,false)))}).catch(()=>{h.textContent=''})}}
 /* 🚩 순위표 신고: 이상한 이름·점수 → 운영자가 확인하고 숨겨요 (자동으로 숨기지 않아요) */
 function reportLb(r){if(!window.JUICE)return;JUICE.ask('🚩 신고할까요?','「'+String(r.n||'').slice(0,12)+'」 · 이름이나 점수가 이상하면 알려 주세요. 운영자가 확인해서 숨겨요.','🚩 신고하기',()=>{const lb=LB();if(!lb||!lb.report)return;lb.report(r.u,1).then(()=>toast('🚩 신고했어요. 고마워요!')).catch(()=>toast('이미 신고했거나 잠시 뒤에 다시 해 주세요'))},'취소',null)}
-$('lbt0').onclick=()=>openLb(0);$('lbt1').onclick=()=>openLb(1);$('lbr').onclick=()=>{const lb=LB();if(lb&&lb.bust)lb.bust();renderLb()};$('lbx').onclick=()=>{if(scr==='over')show('over');else if(scr==='shop')show('shop');else show('menu')};
+$('lbt0').onclick=()=>openLb(0);$('lbt1').onclick=()=>openLb(1);$('lbr').onclick=()=>{const lb=LB();if(lb&&lb.bust)lb.bust();renderLb()};$('lbx').onclick=()=>{if(scr==='over')show('over');else if(scr==='shop')show('shop');else{if(homeScr==='qm')renderQm();show(homeScr)}};
 /* ---------- 공유 ---------- */
 /* 자랑하기: 그림 카드 + 링크 (js/share.js) */
 if(!window.ART_IMG.cook){const im=new Image();im.src='img/cook1.webp?v=2';window.ART_IMG.cook=im}
@@ -380,6 +389,6 @@ try{visualViewport.addEventListener('resize',()=>fit())}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 addEventListener('pagehide',pauseGame);
 window.__bp2={save,B,get run(){return run},get s(){return s},get tut(){return tut},tgt:()=>tut&&!tut.done?TS[tut.i].p():null,startRun,startDay,tap,drain,finishDay,get scr(){return scr}};
-$('snw').onclick=()=>{show('menu');NEWS.open()};INSTALL.bind($('sin'));INSTALL.bind($('mapp'));$('sxf').onclick=()=>{show('menu');INSTALL.xfer()};
-fit();renderMenu();show('menu');if(!save.nick&&!save.tut){NEWS.check(true);if(!showInvite())openWel();INSTALL.nudge(false)}else if(showInvite()){}else if(oldRun){store();toast('규칙이 새로 바뀌어서 이번 판은 처음부터 해요')}else if(!NEWS.check(false))newWeek();INSTALL.nudge(!!save.nick||!!save.tut);setTimeout(()=>rankReward(0),2500);requestAnimationFrame(loop);
+$('snw').onclick=()=>{show(homeScr);NEWS.open()};INSTALL.bind($('sin'));INSTALL.bind($('mapp'));INSTALL.bind($('qmapp'));$('sxf').onclick=()=>{show(homeScr);INSTALL.xfer()};
+fit();renderMenu();toQm();if(!save.nick&&!save.tut){NEWS.check(true);if(!showInvite())openWel();INSTALL.nudge(false)}else if(showInvite()){}else if(oldRun){store();toast('규칙이 새로 바뀌어서 이번 판은 처음부터 해요')}else if(!NEWS.check(false))newWeek();INSTALL.nudge(!!save.nick||!!save.tut);setTimeout(()=>rankReward(0),2500);requestAnimationFrame(loop);
 })();
