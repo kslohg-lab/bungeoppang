@@ -325,7 +325,7 @@ function custStreet(c,i){if(!c)return;const ag=c.ag||0,R=BP2.R;
  cx.globalAlpha=1}
 /* 접시 줄: 맛마다 개수, ✨완벽·👍좋음 */
 function rackRow(CB){const B=BP2,R=B.R,nf=run.nf,rw=(450-50)/nf,lv=B.rackLv(run),cap=B.rackCap(run);
- tx('접시',24,338,14,'#fff','center','#7a4a22');if(lv>=2){tx('맛마다',24,355,10,'#ffe9a0','center','#7a4a22');tx('10개',24,368,10,'#ffe9a0','center','#7a4a22')}else tx(s.rack.length+'/'+cap,24,358,13,s.rack.length>=cap?'#ff9a8a':'#ffe9a0','center','#7a4a22');
+ tx('접시',24,338,14,'#fff','center','#7a4a22');if(run.mode==='quick')tx(s.rack.length+'개',24,358,13,'#ffe9a0','center','#7a4a22');else if(lv>=2){tx('맛마다',24,355,10,'#ffe9a0','center','#7a4a22');tx('10개',24,368,10,'#ffe9a0','center','#7a4a22')}else tx(s.rack.length+'/'+cap,24,358,13,s.rack.length>=cap?'#ff9a8a':'#ffe9a0','center','#7a4a22');
  for(let f=0;f<nf;f++){let ps=0,os=0,n=0,cs=0;for(const r of s.rack)if(r.f===f){n++;const q=B.rq?B.rq(s,run,r):r.q;if(q==='p')ps++;else if(q==='o')os++;else if(q==='c')cs++}const rx=48+f*rw+rw/2,sm=nf>4;
   /* 0개인 맛은 흐리게 → 구워 둔 맛만 눈에 띄어요 */cx.globalAlpha=n?1:.38;
   {const pl=CB&&pim('plate');if(pl){const pw=Math.min(rw-4,58),ph=pw*pl.naturalHeight/pl.naturalWidth*.55;cx.drawImage(pl,rx-rw/2+(sm?2:4),366-ph/2,pw,ph);if(lv>=2&&n>=10){cx.fillStyle='rgba(255,120,100,.3)';cx.beginPath();cx.ellipse(rx-rw/2+(sm?2:4)+pw/2,366,pw/2,ph/2,0,0,7);cx.fill()}}else rr(rx-rw/2+3,346,rw-6,42,12,lv>=2&&n>=10?'rgba(255,120,100,.35)':n?'rgba(255,255,255,.45)':'rgba(255,255,255,.2)')}

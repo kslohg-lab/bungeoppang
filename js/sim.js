@@ -63,6 +63,7 @@ const nMold=run=>Math.min(8,2+run.up.mold+cn(run,'mold')),MOLDS=8;
 /* ⚡ 단판 챌린지 (12/11 사용자 '단판 챌린지 모드 하자 · 8개 틀 다 열고 팥맛만 하다가 점수가 올라가면서 자동으로 불 조절도 올라가고 맛도 늘어가는 방식'):
    상점 없이 한 판. 틀 8·자동 반죽기·접시 넓히기로 시작, 번 돈(점수)이 QK를 넘을 때마다 단계↑ → 홀수 단계 🔥불(빨리 굽고 빨리 탐), 짝수 단계 새 맛, 손님은 단계마다 많아지고 급해져요(d).
    하트 3개: 화나서 간 손님 · 까맣게 탄 붕어빵마다 하나. 다 잃으면 끝 */
+const QPAT=1.25; /* 단판: 손님이 끊없이 와서 기다리는 시간을 조금 길게 */
 const QK=[0,1200,3000,5500,9000,13500,19000,26000,35000,46000,60000,78000,100000,130000,170000,220000,285000,370000,480000,620000];
 const qAt=l=>l<QK.length?QK[l]:Math.round(QK[QK.length-1]*Math.pow(1.3,l-QK.length+1)/1000)*1000;
 const qLv=net=>{let l=0;while(net>=qAt(l+1)&&l<99)l++;return l};
@@ -131,7 +132,8 @@ function pickCard(run,k){const st=cardStage(run);if(!st||!cardOffer(run).include
 /* 접시: 0단계 전체 10개, 1단계 전체 16개, 2단계 맛마다 10개 */
 const rackLv=run=>run.up.rack|0;
 const rackCap=run=>[10,16,10][rackLv(run)];
-const rackFull=(s,run,f)=>rackLv(run)>=2?s.rack.filter(r=>r.f===f).length>=10:s.rack.length>=rackCap(run);
+/* ⚡ 단판(12/11 사용자 '접시 제한 없애죠'): 접시는 끝없이 */
+const rackFull=(s,run,f)=>run.mode==='quick'?false:rackLv(run)>=2?s.rack.filter(r=>r.f===f).length>=10:s.rack.length>=rackCap(run);
 function upCost(run,k){if(k==='fl')return run.nf>=R.menu.length?null:R.menu[run.nf].unlock;
  if(k[0]==='f'&&k[1]==='u'){const f=+k[2];if(!(f<run.nf))return null;const lv=fuLv(run,f);return lv>=R.fuC.length?null:Math.round(R.menu[f].p*R.fuC[lv]/100)*100}const u=R.up[k],lv=run.up[k]|0;return lv>=u.max?null:u.cost[lv]}
 function buy(run,k){if(run.lg)run.lg.push(['B',k]);const c=upCost(run,k);if(c==null||run.coins<c)return false;run.coins-=c;if(k==='fl')run.nf++;else if(k[0]==='f'&&k[1]==='u'){if(!run.fu)run.fu=[0,0,0,0,0,0];run.fu[+k[2]]++}else run.up[k]=(run.up[k]|0)+1;return true}
@@ -194,7 +196,7 @@ function spawnC(s,run){const free=[0,1,2].filter(i=>!s.cust[i]);if(!free.length)
  const ord=[0,0,0,0,0,0],nf=run.nf,wt=[],v5=V5(run),v6=V6(run);let tot=0,wv=1;const gk=wkr(run)==='gold';for(let f=0;f<nf;f++){const w=(v5?wv*(1+(v6?R.fuOrd6:R.fuOrd)*fuLv(run,f)):wv)*(gk&&f===5?2:1);wt.push(w);tot+=w;wv*=v6?R.ordG6:v5?R.ordG5:R.ordG}
  for(let i=0;i<n;i++){let x=rng()*tot,f=0;while(f<nf-1&&x>=wt[f]){x-=wt[f];f++}ord[f]++}
  const an=ty==='critic'?'🧐':R.an[Math.floor(rng()*R.an.length)];
- const base=({n:34,reg:38,hurry:19,vip:52,group:80,critic:42})[ty]*Math.max(.7,1-d*.02)*(1+.08*run.up.pat)*s.wea.pat*(1+.15*cn(run,'pat'))*Math.max(.6,1-.08*cn(run,'rush'))*(cn(run,'big')?.75:1);
+ const base=({n:34,reg:38,hurry:19,vip:52,group:80,critic:42})[ty]*Math.max(.7,1-d*.02)*(1+.08*run.up.pat)*s.wea.pat*(1+.15*cn(run,'pat'))*Math.max(.6,1-.08*cn(run,'rush'))*(cn(run,'big')?.75:1)*(run.mode==='quick'?QPAT:1);
  s.cust[sl]={an,ty,ord,got:[0,0,0,0,0,0],pat:base,max:base,in:0,leave:0,sh:0};return true}
 function step(s,run,dt){
  s.tk++;
@@ -206,7 +208,9 @@ function step(s,run,dt){
  const baking=s.mold.some((m,i)=>i<nMold(run)&&(m.s===3||m.s===4||m.s===1||m.s===2));
  if(!present&&!baking)s.idleT+=dt;else s.busyT+=dt;
  s.spawnT-=dt;if(s.emp>R.emptyMax&&s.spawnT>0)s.spawnT=0;
- if(s.spawnT<=0){if(spawnC(s,run)){const iv=Math.max(R.ivMin,R.ivBase-R.ivDay*s.d)/(s.wea.sp*(1+.06*run.up.deco)*L(run).sp*(s.ev==='fest'?1.6:s.ev==='bomb'?.8:1)*(1+.18*cn(run,'rush')))*(s.rushed?Math.min(1,.65+.15*cn(run,'calm')):1);s.spawnT=iv*(.8+.4*s.rng())}else s.spawnT=1}
+ /* ⚡ 단판(12/11 사용자 '손님들 끊없이 오게'): 자리가 비면 0.6~1.2초 뒤 바로 다음 손님 */
+ if(QM&&s.spawnT<=0){if(spawnC(s,run))s.spawnT=.6+.6*s.rng();else s.spawnT=.25}
+ else if(s.spawnT<=0){if(spawnC(s,run)){const iv=Math.max(R.ivMin,R.ivBase-R.ivDay*s.d)/(s.wea.sp*(1+.06*run.up.deco)*L(run).sp*(s.ev==='fest'?1.6:s.ev==='bomb'?.8:1)*(1+.18*cn(run,'rush')))*(s.rushed?Math.min(1,.65+.15*cn(run,'calm')):1);s.spawnT=iv*(.8+.4*s.rng())}else s.spawnT=1}
  s.cust.forEach((c,i)=>{if(!c)return;c.in=Math.min(1,c.in+dt*3);if(c.sh>0)c.sh-=dt;
   if(c.leave>0){c.leave-=dt;if(c.leave<=0)s.cust[i]=null;return}
   c.pat-=dt;if(c.pat<=0){c.leave=.8;c.angry=1;s.lost++;s.combo=0;fx(s,{k:'rx',i,ang:1});fx(s,{k:'ft',t:'😡',a:'c',i,c:'#ff8080'});fx(s,{k:'snd',n:'angry'});if(QM)qHit(s,run,'angry')}});
