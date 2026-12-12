@@ -63,13 +63,13 @@ const nMold=run=>Math.min(8,2+run.up.mold+cn(run,'mold')),MOLDS=8;
 /* ⚡ 단판 챌린지 (12/11 사용자 '단판 챌린지 모드 하자 · 8개 틀 다 열고 팥맛만 하다가 점수가 올라가면서 자동으로 불 조절도 올라가고 맛도 늘어가는 방식'):
    상점 없이 한 판. 틀 8·자동 반죽기·접시 넓히기로 시작, 번 돈(점수)이 QK를 넘을 때마다 단계↑ → 홀수 단계 🔥불(빨리 굽고 빨리 탐), 짝수 단계 새 맛, 손님은 단계마다 많아지고 급해져요(d).
    하트 3개: 화나서 간 손님 · 까맣게 탄 붕어빵마다 하나. 다 잃으면 끝 */
-const QPAT=1.25; /* 단판: 손님이 끊없이 와서 기다리는 시간을 조금 길게 */
+const QPAT=1; /* 단판: 12/11 1.25 → 12/12 사용자 '손님 기다리는 시간을 늘리지 말고' → 1 */
 const QK=[0,1200,3000,5500,9000,13500,19000,26000,35000,46000,60000,78000,100000,130000,170000,220000,285000,370000,480000,620000];
 const qAt=l=>l<QK.length?QK[l]:Math.round(QK[QK.length-1]*Math.pow(1.3,l-QK.length+1)/1000)*1000;
 const qLv=net=>{let l=0;while(net>=qAt(l+1)&&l<99)l++;return l};
 const qD=l=>Math.min(24,1+Math.round(l*1.2));
-const qInfo=l=>{const sp=Math.min(5,Math.floor((l+1)/2)),nf=1+Math.min(5,Math.floor(l/2));return{sp,nf,d:qD(l)}};
-const qWhat=l=>l<=10?(l%2?'🔥 불이 세져요':'🆕 '+R.menu[Math.min(5,l/2)].e+' '+R.menu[Math.min(5,l/2)].n+' 주문'):'😵 손님이 더 몰려와요';
+const qInfo=l=>{const sp=l<=10?Math.min(5,Math.floor((l+1)/2)):5+(l-10),nf=1+Math.min(5,Math.floor(l/2));return{sp,nf,d:qD(l)}};
+const qWhat=l=>l<=10?(l%2?'🔥 불이 세져요':'🆕 '+R.menu[Math.min(5,l/2)].e+' '+R.menu[Math.min(5,l/2)].n+' 주문'):'🔥 불이 더 세져요 ('+(l-4)+'단)';
 function qApply(s,run,l){const q=qInfo(l);run.up.speed=q.sp;run.nf=q.nf;s.d=q.d;s.qL=l}
 function qHit(s,run,why){if(s.ph!=='play')return;s.hp=Math.max(0,(s.hp|0)-1);fx(s,{k:'heart',hp:s.hp,why});fx(s,{k:'snd',n:'angry'});if(s.hp<=0){s.ph='end';s.endT=2.6;s.qEnd=why;fx(s,{k:'snd',n:'burn'})}}
 const fuLv=(run,f)=>(run.fu&&run.fu[f])|0;
@@ -79,7 +79,8 @@ const fuXf=(run,f)=>(V5(run)?R.fuX5:R.fuX)[f];
 const MN=(run,f)=>(run&&run.rx&&run.rx[f])||R.menu[f];
 const price=(run,f)=>priceL(run,f,fuLv(run,f));
 const priceL=(run,f,lv)=>{let v=MN(run,f).p*(1+(fuXf(run,f)-1)*lv/R.fuC.length);if(f===0&&wkr(run)==='pat')v*=2;if(run.cards){for(const c of run.cards)if(c==='flav:'+f)v*=1.25;if(cn(run,'big'))v*=1.12}return Math.round(v)};
-const speedF=run=>Math.max(.6,(1-.06*run.up.speed)*(1-.08*cn(run,'fast')));
+/* ⚡ 단판(12/12 사용자 '손님 기다리는 시간 늘리지 말고 불 속도를 더 올릴 수 있게 · 뒤로 가니 지루해 안 끝나'): 불 6단계부터는 한 단계마다 0.9배씩 끝없이 빨라져요 (빨리 굽고 빨리 탐) */
+const speedF=run=>run.mode==='quick'&&run.up.speed>5?.7*Math.pow(.9,run.up.speed-5):Math.max(.6,(1-.06*run.up.speed)*(1-.08*cn(run,'fast')));
 const tSide=(run,f)=>MN(run,f).t*speedF(run);
 const L=run=>R.loc[run.up.loc];
 /* ---- 🃏 카드: 5단계를 넘길 때마다 3장 중 1장 (주 시드로 모두 같은 3장). 같은 카드는 겹쳐요. 2966주(11/2)부터 ---- */
