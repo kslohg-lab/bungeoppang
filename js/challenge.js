@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.53.0';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.53.1';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -42,7 +42,7 @@ function toQm(){scr='menu';s=null;paused=false;homeScr='qm';lastMode='quick';ren
 function to50(){scr='menu';s=null;paused=false;homeScr='menu';lastMode='week';renderMenu();show('menu')}
 function toMenu(){if(lastMode==='quick'){toQm();return}to50()}
 async function renderQm(){const q=qWk();$('qmb').innerHTML=q.sc?'이번 주 내 최고 <b style="font-size:20px;color:#c0397a">'+fmt(q.sc)+'</b> · ⚡ '+(q.lv+1)+'단계':'아직 기록이 없어요 · 첫 판을 해 봐요!';$('qver').textContent='시험판 v'+VER;
- const L=$('qml'),lb=LB();if(!lb||!lb.qtop){L.innerHTML='<p class="ht">순위표를 불러올 수 없어요</p>';return}L.innerHTML='<p class="ht">불러오는 중…</p>';let rows=null;try{rows=await lb.qtop(wid())}catch(e){}
+ const L=$('qml');let lb=LB();if(!lb&&!window.LB){L.innerHTML='<p class="ht">불러오는 중…</p>';lb=await waitLB(()=>scr==='menu'&&homeScr==='qm');if(scr!=='menu'||homeScr!=='qm')return}if(!lb||!lb.qtop){L.innerHTML='<p class="ht">순위표를 불러올 수 없어요</p>';return}L.innerHTML='<p class="ht">불러오는 중…</p>';let rows=null;try{rows=await lb.qtop(wid())}catch(e){}
  if(scr!=='menu'||homeScr!=='qm')return;if(!rows){L.innerHTML='<p class="ht">불러오지 못했어요</p>';return}if(!rows.length){L.innerHTML='<p class="ht">아직 아무도 없어요. 첫 번째 주인공이 되어 보세요! ⚡</p>';return}
  const me=lb.uid;L.innerHTML='';rows.slice(0,5).forEach((r,i)=>{const d=document.createElement('div');d.className='qr'+(r.u===me?' me':'');d.innerHTML='<i>'+(i<3?['🥇','🥈','🥉'][i]:(i+1))+'</i><span></span><em>'+fmt(r.sc)+'</em>';d.querySelector('span').textContent=r.n;L.appendChild(d)});
  const mi=rows.findIndex(r=>r.u===me);if(mi>=5){const d=document.createElement('div');d.className='qr me';d.innerHTML='<i>'+(mi+1)+'</i><span>나</span><em>'+fmt(rows[mi].sc)+'</em>';L.appendChild(d)}}
@@ -97,6 +97,8 @@ const cardPill=()=>run&&run.cards&&run.cards.length?'<span class="pill" style="b
 function startDay(){if(run&&B.cardStage(run)&&scr!=='cards'){openCards(()=>startDay());return}if(run&&B.canAssist&&B.canAssist(run)&&!run.as&&scr!=='cards'){openAssist(()=>startDay());return}fun('c4');s=B.newDay(run);ui=A.newUi();A.use(s,run,ui);prevBest=run.mode==='week'?ghostGet(run.day):null;ui.gh=prevBest;scr='game';paused=false;acc=0;last=0;show('none');mus('chal')}
 /* ---------- 순위표 보내기 ---------- */
 const LB=()=>window.LB&&!window.LB.off?window.LB:null;
+/* 12/12 VOC '처음엔 순위를 불러올 수 없어요, 들어가야 나와요': 순위 서버(lb.js)는 늦게 연결돼요 → 첫 화면이 먼저 뜨면 최대 15초 기다려요 */
+const waitLB=async ok=>{for(let i=0;i<50&&!window.LB;i++){await new Promise(r=>setTimeout(r,300));if(ok&&!ok())return null}return LB()};
 /* 매 단계 통과 때 진행 중(live)으로 올리고, 판이 끝나면(fin) 무조건 한 번 더 보내 확정해요. 더 나쁜 기록으로는 덮지 않아요 */
 function submit(withProof,fin){if(!run||run.mode!=='week'||run.wid!==wid()||!save.nick||run.stage<1)return;const lb=LB();if(!lb)return;
  const st=run.stage,net=run.tot,sb=save.sub,same=sb.id===run.wid&&st===sb.stage&&net===sb.net;
@@ -224,7 +226,7 @@ let lbWk=0,lbBusy=false;
 addEventListener('lb-sent',e=>{const o=e.detail;if(!o||!o.w)return;const sc=o.st*1000000000+o.net,cur=save.sub&&save.sub.id===o.w?save.sub.stage*1000000000+save.sub.net:-1;if(sc>cur){if(save.sub&&save.sub.id&&save.sub.id!==o.w)save.subPrev=save.sub;save.sub={id:o.w,stage:o.st,net:o.net,live:false};store()}});
 function openLb(wk){lbWk=wk;$('lbtabs').style.display='';$('lbtt').textContent='🏔️ 50단계 순위표';show('lb');renderLb()}
 async function renderQlb(L){const w=wid();$('lbh').textContent='⚡ 이번 주 단판 순위 · 한 판 최고 점수 · 월요일 0시에 새로 시작';
- const lb=LB();if(!lb||!lb.qtop){L.innerHTML='<p class="ht">순위표를 아직 연결하지 않았어요.</p>';return}
+ let lb=LB();if(!lb&&!window.LB){L.innerHTML='<p class="ht">불러오는 중…</p>';lb=await waitLB(()=>scr!=='game'&&lbWk===2);if(scr==='game'||lbWk!==2)return}if(!lb||!lb.qtop){L.innerHTML='<p class="ht">순위표를 아직 연결하지 않았어요.</p>';return}
  L.innerHTML='<p class="ht">불러오는 중…</p>';let rows=null;try{rows=await lb.qtop(w)}catch(e){rows=null}if(scr==='game'||lbWk!==2)return;
  if(!rows){L.innerHTML='<p class="ht">불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.</p>';return}
  if(!rows.length){L.innerHTML='<p class="ht">아직 아무도 없어요. 첫 번째 주인공이 되어 보세요! ⚡</p>';return}
@@ -232,7 +234,7 @@ async function renderQlb(L){const w=wid();$('lbh').textContent='⚡ 이번 주 �
  const q=qWk();if(q.sc&&!rows.some(r=>r.u===me)){const d=document.createElement('p');d.className='ht';d.style.textAlign='center';d.textContent='내 이번 주 최고 '+fmt(q.sc)+(save.nick?'':' · 닉네임을 정하면 순위에 올라가요');L.appendChild(d)}}
 async function renderLb(){const L=$('lbl');if(lbWk===2)return renderQlb(L);const w=wid()-lbWk;$('lbt0').className='tab'+(lbWk===0?' on':'');$('lbt1').className='tab'+(lbWk===1?' on':'');
  $('lbh').textContent=lbWk===0?'이번 주 판 #'+w+' · 월요일 0시에 새로 시작':'지난 주 판 #'+w+' 최종 순위';
- const lb=LB();if(!lb){L.innerHTML='<p class="ht">순위표를 아직 연결하지 않았어요.<br>(firebase-config.js 설정 후 열려요)</p>';return}
+ let lb=LB();if(!lb&&!window.LB){const k=lbWk;L.innerHTML='<p class="ht">불러오는 중…</p>';lb=await waitLB(()=>scr!=='game'&&lbWk===k);if(scr==='game'||lbWk!==k)return}if(!lb){L.innerHTML='<p class="ht">순위표를 아직 연결하지 않았어요.<br>(firebase-config.js 설정 후 열려요)</p>';return}
  L.innerHTML='<p class="ht">불러오는 중…</p>';if(lbBusy)return;lbBusy=true;
  let rows=null;try{rows=await lb.top(w)}catch(e){rows=null}lbBusy=false;if(scr==='game')return;
  if(w!==wid()-lbWk)return;
