@@ -951,18 +951,41 @@ const b2Lv=()=>(save.b2&&save.b2.iv||[]).reduce((a,b)=>a+(b|0),0),b2P=()=>.15+.0
 const B2Z={alley:{k:0,m:0},school:{k:3e6,m:.05},station:{k:3e6,m:.05},night:{k:3e6,m:.05},park:{k:1e7,m:.08},mall:{k:5e7,m:.12},prime:{k:2e8,m:.2}};
 const b2Zm=()=>save.b2&&save.b2.l&&B2Z[save.b2.z]?1+B2Z[save.b2.z].m:1;
 const B2TH=[{n:'카페',e:'☕',s:['cafe'],w:19,f:8},{n:'봄 소풍',e:'🌸',s:['spring'],w:11,f:7},{n:'구름',e:'☁️',s:['cloud'],w:18,f:17},{n:'디저트',e:'🍰',s:['dessert'],w:21,f:18},{n:'바다',e:'🏖️',s:['sea'],w:1,f:9},{n:'왕궁',e:'👑',s:['royal'],w:22,f:20},{n:'겨울',e:'❄️',s:['winter','xmas2'],w:13,f:16},{n:'크리스마스',e:'🎄',s:['xmas'],w:13,f:5},{n:'붕어빵',e:'🐟',s:['bungeo'],w:14,f:12}];
-const b2Room=()=>Math.min(11,5+Math.floor(b2Lv()/5));
+/* 12/13 VOC '업글해도 안 넓어져요' (사용자 승인): 5레벨마다 → 3레벨마다 1칸 (18레벨에 11칸) · 보이기만 */
+const b2RoomOf=L=>Math.min(11,5+Math.floor((L|0)/3)),b2Room=()=>b2RoomOf(b2Lv());
 const b2Name=()=>{const n=String((myD(null).n)||'붕어빵');return (n.length>8?n.slice(0,8):n)+' 2호점'};
 /* 🏠 11/27 2호점 외관: 기본은 본점과 같게, 고르면 2호점만 따로 (가진 것 중에서) */
 const b2Ex=()=>{const d=myD(null),x=save.b2&&save.b2.ex,own=(k,i)=>Array.isArray(save.own[k])&&save.own[k].includes(i);return x?{sk:own('skin',x.sk|0)?x.sk|0:d.skin|0,aw:own('awn',x.aw|0)?x.aw|0:d.awn|0,sg:own('sign',x.sg|0)?x.sg|0:d.sign|0}:{sk:d.skin|0,aw:d.awn|0,sg:d.sign|0}};
 const b2Mk=()=>{const k=mgr().k;return MGK.some(x=>x.k===k)?k:''};
 const b2Look=f=>{const d=myD(null),e=b2Ex(),mk=b2Mk();return{n:b2Name(),nk:String(d.nk||'').slice(0,12),g:d.g|0,room:b2Room(),sk:e.sk,aw:e.aw,sg:e.sg,r5:1,rt:Math.max(0,Math.min(50,Math.round(BIZ.rt(save).v*10))),tw:Math.floor(f/1000),z:SV.LID.get(f%1000).z,b:2,th:(save.b2.th|0)%B2TH.length,lv:b2Lv(),...(mk?{mk}:{})}};
-/* 점장이 꾸민 2호점 안: 테마 세트 가구를 투자 레벨만큼, 주마다 배치가 바뀌어요 (서버엔 숫자만) */
-function b2Fur(row){const th=B2TH[(row.th|0)%B2TH.length]||B2TH[0],L=row.lv|0,N=Math.max(5,Math.min(11,row.room|0));let x=(uh(String(row.u)+'b2')^Math.floor(dayKey()/7))>>>0;const rnd=()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296};
- const pool=IS.FUR.filter(f=>th.s.includes(f.set)).sort((a,b)=>a.p-b.p),base=IS.FUR.filter(f=>['chair','table','stool','plant'].includes(f.k)),cut=Math.max(3,Math.ceil(pool.length*(.35+.65*L/30))),use=pool.slice(0,cut).concat(base);
- const cells=[];for(let yy=2;yy<N;yy++)for(let xx=0;xx<N-1;xx++)cells.push([xx,yy]);for(let i=cells.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}
- const n=Math.min(cells.length,6+L*1.4|0),out=[];for(let i=0;i<n;i++){const f=i<use.length&&i<pool.length?use[i]:use[Math.floor(rnd()*use.length)];out.push(f.k+','+cells[i][0]+','+cells[i][1]+','+(rnd()*4|0))}return out}
-function visitB(it){const r=it.row;visit(r.u,'street',{n:r.n,nk:r.nk,g:r.g,room:r.room,rt:r.rt,sc:0,lk:0,br:1,mk:r.mk||'',th:r.th|0,lv:r.lv|0,z:r.z,eq:{wall:(B2TH[(r.th|0)%B2TH.length]||B2TH[0]).w,floor:(B2TH[(r.th|0)%B2TH.length]||B2TH[0]).f,skin:r.sk,awn:r.aw,sign:r.sg,r5:1},fur:b2Fur(r)})}
+/* 점장이 꾸민 2호점 안: 테마 세트 가구를 투자 레벨만큼 (서버엔 숫자만)
+   12/13 VOC '별로 예쁘지 않아요' (사용자 승인): 무작위로 흩어 놓던 것 → 정해진 배치.
+   탁자 세트(탁자 + 뒤쪽 의자 2개가 탁자를 봄)를 3칸 간격 격자에, 왼쪽·오른쪽 벽을 따라 장식·화분, 앞 모서리에 화분.
+   레벨이 오르면 카운터 가까운 데부터 세트·장식이 하나씩 늘어요. 주마다 바뀌는 건 벽 장식 순서만(자리는 그대로) */
+function b2Fur(row){const th=B2TH[(row.th|0)%B2TH.length]||B2TH[0],L=row.lv|0,N=Math.max(5,Math.min(11,row.room|0)),wk=Math.floor(dayKey()/7);
+ const pool=IS.FUR.filter(f=>th.s.includes(f.set)&&!IS.isWide(f.k)).sort((a,b)=>a.p-b.p),cut=Math.max(3,Math.ceil(pool.length*(.35+.65*L/30))),open=pool.slice(0,cut);
+ const tabs=open.filter(f=>(f.as==='table'||/table/.test(f.k))&&!f.seat),seats=open.filter(f=>f.seat),walls=open.filter(f=>!f.seat&&!f.flat&&!tabs.includes(f)&&f.c!=='sit'),plants=open.filter(f=>f.c==='plant'&&!f.flat);
+ const pick=(a,i,dflt)=>a.length?a[((i%a.length)+a.length)%a.length].k:dflt;
+ const sets=[],wallS=[],edge=[];for(let ty=3;ty<N;ty+=3)for(let tx=2;tx<N;tx+=3)sets.push([tx,ty]);sets.sort((a,b)=>a[0]+a[1]-b[0]-b[1]||a[1]-b[1]);
+ for(let i=0;;i++){const a=i+2,b=i+3;let any=false;if(a<N){wallS.push([0,a,0]);any=true}if(b<N-1){wallS.push([b,0,2]);any=true}if(!any)break}
+ edge.push([N-1,N-1]);for(let t=3;t<N-1;t+=3){if(N-1>t+1)edge.push([N-1,t]);edge.push([t-1>0?t:t,N-1])}
+ const used=new Set(),out=[],add=(k,x,y,d)=>{const key=x+','+y;if(used.has(key)||x<0||y<0||x>=N||y>=N||!IS.CK(k))return false;if((y===1&&(x===1||x===2))||(x===N-1&&y===0)||y===1)return false;used.add(key);out.push(k+','+x+','+y+','+d);return true};
+ const n=Math.min(60,6+(L*1.4|0));let si=0,wi=0,ei=0,wn=0;
+ while(out.length<n&&(si<sets.length||wi<wallS.length||ei<edge.length)){
+  if(si<sets.length){const [tx,ty]=sets[si];const tk=pick(tabs,si,'table'),ck=pick(seats,si,'chair');if(!used.has(tx+','+ty)){add(tk,tx,ty,0);add(ck,tx-1,ty,0);if(out.length<n)add(ck,tx,ty-1,2)}si++}
+  for(let j=0;j<2&&out.length<n&&wi<wallS.length;j++){const [x,y,d]=wallS[wi++];add(pick(walls,wn+wk,'plant'),x,y,d)&&wn++}
+  if(out.length<n&&ei<edge.length&&si>=2){const [x,y]=edge[ei++];add(pick(plants,ei+wk,'plant'),x,y,0)}}
+ return out.slice(0,n)}
+/* 🎨 12/13 VOC '2호점에서 바로 꾸미기 설정' (사용자 승인): 내 2호점 구경 중 테마·외관을 바꾸면 그 자리에서 다시 그려요 (서버 저장은 뒤에서) */
+function b2Deco(){const b=save.b2;if(!b||!b.l)return;const x=b.ex,e=b2Ex(),cur=(b.th|0)%B2TH.length;
+ const row=(t,k,L,c)=>'<div style="margin-top:8px"><small>'+t+'</small><div class="chips">'+L.map((o,i)=>(save.own[k]||[]).includes(i)?'<span class="chip b2x2'+(x&&c===i?' ok':'')+'" data-k="'+k+'" data-i="'+i+'" style="cursor:pointer">'+o.e+' '+o.n+'</span>':'').join('')+'</div></div>';
+ let h='<div class="sum"><b>🎨 꾸밈 테마</b> <small>점장이 이 테마 가구로 꾸며요 · 누르면 바로 보여 줘요</small><div class="chips">'+B2TH.map((t,i)=>'<span class="chip b2t2'+(i===cur?' ok':'')+'" data-i="'+i+'" style="cursor:pointer">'+t.e+' '+t.n+'</span>').join('')+'</div></div>';
+ h+='<div class="sum"><b>🏠 2호점 외관</b> <small>동네 지도에 보이는 건물 모습이에요</small><div class="chips"><span class="chip b2x2'+(x?'':' ok')+'" data-k="same" style="cursor:pointer">🔗 본점과 같게</span></div>'+row('가게 모양','skin',SKIN,e.sk)+row('차양','awn',AWN,e.aw)+row('간판','sign',SIGN,e.sg)+'</div>';
+ bzShow('🎨','2호점 꾸밈 바꾸기',h,'다 했어요',()=>bzHide());
+ const redo=keep=>{store();snd('tap');lotPutB(b.l);b2LotFix();const sc=$('bzb').scrollTop;visitB({row:Object.assign({u:meUid()},b2Look(b.l))});if(keep){b2Deco();$('bzb').scrollTop=sc}else bzHide()};
+ document.querySelectorAll('.b2t2').forEach(bt=>bt.onclick=()=>{const i=+bt.dataset.i;if(i===cur)return;b.th=i;toast(B2TH[i].e+' '+B2TH[i].n+' 테마로 바꿨어요 · 다시 바꾸려면 🎨');redo(false)});
+ document.querySelectorAll('.b2x2').forEach(bt=>bt.onclick=()=>{const k=bt.dataset.k;if(k==='same'){if(!b.ex)return;delete b.ex;toast('🔗 2호점 외관을 본점과 같게 해요')}else{const i=+bt.dataset.i;b.ex=Object.assign(b2Ex(),{[{skin:'sk',awn:'aw',sign:'sg'}[k]]:i});toast('🏠 2호점 외관을 바꿨어요 · 동네 지도에서 보여요')}redo(true)})}
+function visitB(it){let r=it.row;if(save.b2&&save.b2.l&&r&&r.u===meUid())try{r=Object.assign({},r,b2Look(save.b2.l),{u:r.u})}catch(e){}r=Object.assign({},r,{room:Math.max(r.room|0,b2RoomOf(r.lv))});visit(r.u,'street',{n:r.n,nk:r.nk,g:r.g,room:r.room,rt:r.rt,sc:0,lk:0,br:1,mk:r.mk||'',th:r.th|0,lv:r.lv|0,z:r.z,eq:{wall:(B2TH[(r.th|0)%B2TH.length]||B2TH[0]).w,floor:(B2TH[(r.th|0)%B2TH.length]||B2TH[0]).f,skin:r.sk,awn:r.aw,sign:r.sg,r5:1},fur:b2Fur(r)})}
 /* 2호점 자리 고르기: 동네 지도에서 빈 땅 톡 */
 let stPickB=false;
 function b2Move(h){if(!window.NET||NET.off||!NET.lotMoveB){toast('📶 인터넷이 연결되면 2호점을 낼 수 있어요');return}const b=save.b2;if(!b)return;const zk=h.zone||SV.LID.get(h.lot).z,Z=B2Z[zk]||B2Z.alley,zi=BIZ.ZK[zk],same=b.l&&b.z===zk,back=same?0:Math.floor((b.paid|0)/2),cost=same?0:Math.max(0,Z.k-back),f=stTown*1000+h.lot;
@@ -973,9 +996,10 @@ function b2Move(h){if(!window.NET||NET.off||!NET.lotMoveB){toast('📶 인터넷
 const lotPutB=f=>{const me=meUid(),t=Math.floor(f/1000),K=LOT_K+'_'+t,c=lsJ(K),rows=((c&&c.rows)||[]).filter(x=>!(x.u===me&&x.b)&&x.l!==f);rows.push(Object.assign({l:f,u:me,t:Date.now()},b2Look(f)));lsJ(K,{d:dayKey(),rows});if(t===stTown)stLots=rows};
 /* 2호점 칸 지키기: 하루 한 번 모습 맞추기, 14일 비운 사이 뺏겼으면 자리 없음으로 (권리금은 돌려주지 않아요 — 본점과 같은 규칙) */
 let b2Busy=false;
-async function b2LotFix(){const b=save.b2;if(!b||!b.l||b2Busy||!window.NET||NET.off||!NET.lotMoveB)return;const me=meUid();if(!me)return;b2Busy=true;
+let b2Again=false;
+async function b2LotFix(){const b=save.b2;if(b2Busy){b2Again=true;return}if(!b||!b.l||!window.NET||NET.off||!NET.lotMoveB)return;const me=meUid();if(!me)return;b2Busy=true;
  try{const rows=await lotsLoad(Math.floor(b.l/1000),false),o=rows.find(x=>x.l===b.l);if(o&&o.u!==me){b.l=null;b.z=null;store();toast('🏪 오래 비운 사이 2호점 자리를 다른 가게가 가져갔어요 · 2호점 카드에서 다시 골라 주세요');return}
-  const lk=JSON.stringify(b2Look(b.l));if(!o||Date.now()-(b.st||0)>20*3600e3||b.h!==lk){await NET.lotSync(b.l,b2Look(b.l));b.st=Date.now();b.h=lk;lotPutB(b.l);store()}}catch(e){console.warn('b2LotFix',e&&e.code||e)}finally{b2Busy=false}}
+  const lk=JSON.stringify(b2Look(b.l));if(!o||Date.now()-(b.st||0)>20*3600e3||b.h!==lk){await NET.lotSync(b.l,b2Look(b.l));b.st=Date.now();b.h=lk;lotPutB(b.l);store()}}catch(e){console.warn('b2LotFix',e&&e.code||e)}finally{b2Busy=false;if(b2Again){b2Again=false;setTimeout(b2LotFix,300)}}}
 function b2Tick(){const b=save.b2;if(!b)return{acc:0,rate:0};const hr=attHr0();if(hr>(save.rHi|0))save.rHi=Math.round(hr);const rate=hr*b2P()*b2Zm(),now=Date.now(),dt=Math.max(0,Math.min(12,(now-(b.t||now))/36e5));const a0=Math.max(0,+b.acc||0);b.acc=Math.min(a0+rate*dt,Math.max(a0,rate*12)); /* 수입이 잠깐 0이어도 모아 둔 돈은 안 줄어요 */b.t=now;return{acc:b.acc,rate}}
 const b2Cost=L=>Math.max(10000,r1k(Math.max(save.rHi|0,attHr0())*B2H[L]));
 function b2Card(){const b=b2Tick(),o=mgOf(),iv=save.b2.iv,cap=b.rate*12;store();
@@ -985,7 +1009,7 @@ function b2Card(){const b=b2Tick(),o=mgOf(),iv=save.b2.iv,cap=b.rate*12;store();
   h+='<div class="sum"><b>🎨 2호점 꾸밈 테마</b> <small>점장이 이 테마 가구로 알아서 꾸며요 (투자할수록 더 많이·더 좋게)</small><div class="chips">'+B2TH.map((t,i)=>'<span class="chip b2t'+(i===(save.b2.th|0)%B2TH.length?' ok':'')+'" data-i="'+i+'" style="cursor:pointer">'+t.e+' '+t.n+'</span>').join('')+'</div></div>';
   const x=save.b2.ex,e=b2Ex(),row=(t,k,L,cur)=>'<div style="margin-top:6px"><small>'+t+'</small><div class="chips">'+L.map((o,i)=>(save.own[k]||[]).includes(i)?'<span class="chip b2x'+(x&&cur===i?' ok':'')+'" data-k="'+k+'" data-i="'+i+'" style="cursor:pointer">'+o.e+' '+o.n+'</span>':'').join('')+'</div></div>';
   h+='<div class="sum"><b>🏠 2호점 외관</b> <small>가진 외관 중에서 2호점만 따로 골라요</small><div class="chips"><span class="chip b2x'+(x?'':' ok')+'" data-k="same" style="cursor:pointer">🔗 본점과 같게</span></div>'+row('가게 모양','skin',SKIN,e.sk)+row('차양','awn',AWN,e.aw)+row('간판','sign',SIGN,e.sg)+'</div>'}
- h+='<div class="sum"><b>💼 2호점 투자</b> <small>1레벨마다 2호점 +2% · <b>본점 순이익 +0.5%</b> (최대 75% · 본점 +15%)</small><div class="chips" style="margin-top:6px"><span class="chip ok">🏪 2호점 비율 '+Math.round(b2P()*100)+'%</span><span class="chip ok">🏠 본점 +'+(Math.round(BIZ.b2Bonus(save)*1000)/10)+'%</span></div>';B2K.forEach((k,i)=>{const L=iv[i]|0,mx=L>=10;h+='<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><div style="flex:1"><b>'+k.e+' '+k.n+' Lv'+L+'</b><br><small>'+k.d+'</small>'+mbar(L,10,'#7cc86a')+'</div><button class="b2i" data-i="'+i+'" style="height:44px;padding:0 10px;font-size:15px;'+(mx?'background:#e8e8e8':'')+'"'+(mx?' disabled':'')+'>'+(mx?'최고!':'🪙 '+fmtK(b2Cost(L)))+'</button></div>'});h+='</div>';
+ h+='<div class="sum"><b>💼 2호점 투자</b> <small>1레벨마다 2호점 +2% · <b>본점 순이익 +0.5%</b> (최대 75% · 본점 +15%)</small><div class="chips" style="margin-top:6px"><span class="chip ok">🏪 2호점 비율 '+Math.round(b2P()*100)+'%</span><span class="chip ok">🏠 본점 +'+(Math.round(BIZ.b2Bonus(save)*1000)/10)+'%</span>'+(()=>{const L=b2Lv(),R=b2Room();return'<span class="chip">📐 넓이 '+R+'칸'+(R<11?' · Lv'+(3*(Math.floor(L/3)+1))+'에 넓어져요':' · 최대')+'</span>'})()+'</div>';B2K.forEach((k,i)=>{const L=iv[i]|0,mx=L>=10;h+='<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><div style="flex:1"><b>'+k.e+' '+k.n+' Lv'+L+'</b><br><small>'+k.d+'</small>'+mbar(L,10,'#7cc86a')+'</div><button class="b2i" data-i="'+i+'" style="height:44px;padding:0 10px;font-size:15px;'+(mx?'background:#e8e8e8':'')+'"'+(mx?' disabled':'')+'>'+(mx?'최고!':'🪙 '+fmtK(b2Cost(L)))+'</button></div>'});h+='</div>';
  bzShow('🏪','2호점',h,b.acc>=1?'🪙 '+fmt(Math.floor(b.acc))+' 받기':'아직 모인 돈이 없어요',()=>{const t=b2Tick();const g=Math.floor(t.acc);if(g<1){toast('조금 뒤에 다시 와 주세요');return}save.b2.acc-=g;save.coins+=g;store();bizBtn();snd('coins');if(window.JUICE)JUICE.confetti(60);toast('🏪 2호점에서 🪙'+fmt(g)+' 받았어요');b2Card()},'닫기',()=>{bzHide();renderHome()});
  {const m=$('b2map');if(m)m.onclick=()=>{bzHide();stPickB=true;openStreet();setTimeout(()=>toast('🏪 2호점을 낼 빈 땅(점선 칸)을 눌러 주세요'),400)}}
  document.querySelectorAll('.b2t').forEach(bt=>bt.onclick=()=>{save.b2.th=+bt.dataset.i;store();snd('tap');toast(B2TH[save.b2.th].e+' '+B2TH[save.b2.th].n+' 테마로 꾸밀게요');if(save.b2.l)b2LotFix();b2Card()});
@@ -1116,7 +1140,7 @@ function visit(uid,from,pre){vFrom=from||'home';vBr=!!pre;/* 11/24: 돌아갈 �
   if(vFrom==='url'&&uid!==N.uid)toast('💌 '+((d.nk&&!BADW.bad(d.nk))?d.nk+'님이':'친구가')+' 가게 구경에 초대했어요!');
   $('vnm').innerHTML='';const a=document.createElement('span');a.textContent='🏪 '+(d.n||'');const b=document.createElement('small');b.textContent=(d.nk?'🙂 '+d.nk+' 님의 가게':'')+'';$('vnm').append(a,b);renderVisit();
   $('vmk').style.display=save.name?'none':'block';
-  /* 🏪 2호점 구경: 좋아요·스티커·신고는 본점에서만 */['vlk','vnt'].forEach(k=>$(k).style.display=vBr?'none':'');
+  /* 🏪 2호점 구경: 좋아요·스티커·신고는 본점에서만 */['vlk','vnt'].forEach(k=>$(k).style.display=vBr?'none':'');$('vb2').style.display=vBr&&uid===N.uid&&save.b2&&save.b2.l?'':'none';
   $('vrp').style.display=uid===N.uid||vBr?'none':'block';$('vloc').style.display=vBr||vFrom==='street'?'none':'block';if(uid===N.uid){$('vlk').className='done';$('vlk').textContent='🏠 내 가게';$('vnt').className='done'}else{N.liked(uid).then(l=>{if(l&&vuid===uid){$('vlk').className='done';$('vlk').textContent='❤️ 오늘 눌렀어요'}}).catch(()=>{});if(N.noteMine)N.noteMine(uid).then(k=>{if(k>=0&&vuid===uid){$('vnt').className='done';$('vnt').textContent=STK[k][0]}}).catch(()=>{})}}).catch(()=>{toast(busyMsg()||'불러오지 못했어요');leaveVisit()})},()=>{toast('지금은 연결할 수 없어요');leaveVisit()})}
 function renderVisit(){if(!vd)return;if(vd.br){const zi=BIZ.ZK[vd.z]||{e:'🏘️',n:'골목'},th=B2TH[(vd.th|0)%B2TH.length]||B2TH[0];const mo=MGK.find(x=>x.k===vd.mk);$('vinfo').innerHTML='🏪 2호점 · '+zi.e+' '+zi.n+(mo?' · '+mo.e+' '+mo.n+' 점장':'')+'<br>'+th.e+' '+th.n+' 테마 · 💼 투자 Lv'+(vd.lv|0);return}$('vinfo').innerHTML=(GR[vd.g]?GR[vd.g].e+' '+GR[vd.g].n:'')+' · 🏪Lv'+lvOf(vd.sc)+((vd.rt|0)>=10?' · ⭐'+((vd.rt|0)/10).toFixed(1):'')+'<br>✨ 꾸미기 '+fmt(Number.isInteger(vd.rs)?vd.rs:vd.sc|0)+' · ❤️ '+fmt(vd.lk|0)}
 function leaveVisit(){try{sessionStorage.removeItem('bpVisitQ')}catch(e){}vd=null;hPre=0;IS.reset();IS.resetPan();applyCook();$('vmk').style.display='none';if(vFrom==='street'){openStreet()}else if(vFrom==='rk'){openRank()}else if(vFrom==='gb'){openNotes()}else if(vFrom==='fd'){openFind()}else if(!save.name){scr='home';renderHome();openName(true)}else toHome()}
@@ -1130,7 +1154,7 @@ $('nbs').onclick=()=>{au();syncShop();const n0=(save.ivR||[]).length,share=()=>w
  function go(uid){const url=location.origin+'/shop.html'+(uid?'?visit='+uid:'');const txt='🏪 내 붕어빵 가게 「'+nm()+'」 구경 와! ❤️ 눌러주고, 너도 가게 만들어 봐 🐟 (가게 만들고 3일 들어오면 선물 🎁)';
   SHARE.send(SHARE.shop({name:nm(),lv:shopLv(),sc:decoScore(),lk:0,snap:shopSnap(),url}),txt,url,'붕어빵 가게')}};
 /* ❤️ 좋아요: 보냈을 때 · 이미 눌렀을 때 · 못 보냈을 때를 다르게 보여 줘요 (못 보냈으면 이유 코드도) */
-$('vlk').onclick=()=>{if(!vd||$('vlk').className==='done')return;whenNet(N=>{if(vuid===N.uid)return;const uid=vuid;$('vlk').className='done';$('vlk').textContent='❤️ 보내는 중…';
+$('vb2').onclick=()=>b2Deco();$('vlk').onclick=()=>{if(!vd||$('vlk').className==='done')return;whenNet(N=>{if(vuid===N.uid)return;const uid=vuid;$('vlk').className='done';$('vlk').textContent='❤️ 보내는 중…';
  N.like(uid).then(()=>{if(vuid!==uid)return;vd.lk=(vd.lk|0)+1;renderVisit();$('vlk').textContent='💖 보냈어요';snd('win');if(window.JUICE)JUICE.burst(330,700,'💖',8);{const tw=twNow();if(tw.lg<10){tw.lg++;const c=Math.max(500,Math.min(30000,r1k(attHr()*.05)));save.coins+=c;store();toast('💖 좋아요 +1! 고마움 +🪙'+fmt(c)+' ('+tw.lg+'/10) · 내일 또 누를 수 있어요')}else toast('💖 좋아요 +1! 내일 또 누를 수 있어요')}})
  .catch(e=>{const code=(e&&e.code||'').replace('firestore/','');N.liked(uid).then(l=>{if(vuid!==uid)return;if(l){$('vlk').textContent='❤️ 오늘 눌렀어요';toast('❤️ 이 가게엔 오늘 이미 눌렀어요 · 내일 또 눌러요')}else{$('vlk').className='';$('vlk').textContent='❤️ 좋아요';toast((busyMsg()||'좋아요를 못 보냈어요 · 잠시 뒤에 다시 눌러 주세요')+(code?' ('+code+')':''))}}).catch(()=>{$('vlk').className='';$('vlk').textContent='❤️ 좋아요';toast('좋아요를 못 보냈어요'+(code?' ('+code+')':''))})})})};
 /* ---------- 💌 구경 반응: 스티커 방명록 (정해진 스티커만, 가게마다 하루 한 번) ---------- */
