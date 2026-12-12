@@ -47,10 +47,14 @@ function buyBean(save){const c=cafe(save),cost=beanCost(save);if(!c.on||cost==nu
 /* 알바 최대 50레벨. 11/10 VOC '알바가 너무 비싸다' → 값·월급 다시 정함:
    한 레벨 올렸을 때 늘어나는 이득으로 본전이 중반 2~3일·후반 5~7일(자리 비움 수입 기준)이 되게, 월급 인상은 이득의 20% 정도.
    대신 가게 크기가 알바 최대 레벨을 정해요(STCAP) → 넓히기가 알바 성장의 열쇠. */
-const SMAX=80,SCOST=[2000,6000,15000,36000,51000,73000,100000,140000,170000,210000,250000,280000,300000,330000,370000,410000,450000,460000,470000,480000,490000,500000,510000,520000,530000,550000,570000,590000,610000,630000,650000,670000,690000,710000,730000,750000,780000,800000,820000,840000,860000,880000,900000,920000,940000,960000,980000,1000000,1020000,1040000],
+const SMAX=100,SCOST=[2000,6000,15000,36000,51000,73000,100000,140000,170000,210000,250000,280000,300000,330000,370000,410000,450000,460000,470000,480000,490000,500000,510000,520000,530000,550000,570000,590000,610000,630000,650000,670000,690000,710000,730000,750000,780000,800000,820000,840000,860000,880000,900000,920000,940000,960000,980000,1000000,1020000,1040000],
  WAGE=[0,100,300,500,800,1200,1600,2100,2700,3400,4200,5100,6000,7000,8200,9500,10900,12500,14100,15700,17300,18900,20500,22100,23700,25300,26900,28500,30100,31700,33300,34900,36500,38100,39700,41300,42900,44500,46100,47700,49300,50900,52500,54100,55700,57300,58900,60500,62100,63700,65300];
 /* 👑 11/28 Lv51~80 (사용자 승인): 1층·2층 모두 11×11이면 열려요. 끝판 가게는 오는 손님이 처리량보다 많아서(실측 286.7 > 254) 레벨이 수입으로 이어져요.
    값 = Lv51 200만부터 ×1.05씩(만 원 단위, Lv80 약 820만) → 굽기·계산 한 쌍 본전 Lv51 약 7일 · Lv80 약 29일. 월급 = Lv50 65,300 + 레벨마다 1,600 */
+/* ⚖️ 12/12 VOC '홍보만 너무 좋다·만렙이어도 음료 밀림' (사용자 승인): 굽기·계산·2호·바리스타는 Lv100까지(홍보는 80 그대로).
+   Lv81~100은 레벨당 효과 2배(EF) · 값은 계속 ×1.05(Lv81 약 864만 → Lv100 약 2,184만) · 월급 +1,600씩. 바리스타 레벨당 3 → 3.6잔.
+   다 만렙: 굽기·계산 404 → 604, 바리스타 242 → 434잔 (홍보 80 '아주 비싸게' 손님 약 675명과 거의 맞음) */
+const PMAX=80,maxOf=k=>k==='promo'?PMAX:SMAX,EF=l=>(l|0)+Math.max(0,(l|0)-80),BRS=3.6;
 while(SCOST.length<SMAX)SCOST.push(Math.round(2e6*Math.pow(1.05,SCOST.length-50)/1e4)*1e4);
 while(WAGE.length<=SMAX)WAGE.push(WAGE[WAGE.length-1]+1600);
 /* 가게 크기 → 알바 최대 레벨 · 매력 상한 */
@@ -64,7 +68,7 @@ const F3ROOM=F2ROOM.map(q=>({n:q.n,p:q.p*2})),F3CH={5:.01,6:.015,7:.02,8:.025,9:
 const f3Of=save=>{const v=save.f3|0;return f2Of(save)>=11&&v>=5&&v<=11?v:0},f3Next=save=>{const v=f3Of(save);return f2Of(save)>=11?F3ROOM.find(q=>q.n===(v?v+1:5))||null:null};
 function buyF3(save){const q=f3Next(save);if(!q||save.coins<q.p)return false;save.coins-=q.p;save.f3=q.n;if(!Array.isArray(save.fur3))save.fur3=[];return true}
 function buyF2(save){const q=f2Next(save);if(!q||save.coins<q.p)return false;save.coins-=q.p;save.f2=q.n;if(!Array.isArray(save.fur2))save.fur2=[];return true}
-const rmOf=save=>Math.min(11,Math.max(5,save.room|0)),XCAP=save=>rmOf(save)>=11&&f2Of(save)>=11?30:0,capOf=(save,k)=>(k==='bake2'||k==='serve2'?(f2Of(save)?STCAP[f2Of(save)]:0):STCAP[rmOf(save)])+XCAP(save),charmCap=save=>CHCAP[rmOf(save)]+(F2CH[f2Of(save)]||0)+(F3CH[f3Of(save)]||0);
+const rmOf=save=>Math.min(11,Math.max(5,save.room|0)),XCAP=(save,k)=>rmOf(save)>=11&&f2Of(save)>=11?maxOf(k)-50:0,capOf=(save,k)=>(k==='bake2'||k==='serve2'?(f2Of(save)?STCAP[f2Of(save)]:0):STCAP[rmOf(save)])+XCAP(save,k),charmCap=save=>CHCAP[rmOf(save)]+(F2CH[f2Of(save)]||0)+(F3CH[f3Of(save)]||0);
 /* 예전(5.7.2까지) 알바 값 → 차액 돌려주기(ec2) */
 const OLD_SCOST=[2000,6000,15000,36000,80000,170000,350000,700000,700000,1100000,1500000,2000000,2600000,3300000,4200000,5200000,6500000,8000000,10000000,12500000];
 while(OLD_SCOST.length<50){const c=OLD_SCOST[OLD_SCOST.length-1]*1.1,m=c>=1e8?1e6:1e5;OLD_SCOST.push(Math.round(c/m)*m)}
@@ -102,7 +106,7 @@ const lvOf=(save,k)=>st(save)[k]|0;
 const useOf=(save,k)=>{const l=lvOf(save,k),u=save.su&&save.su[k];return u==null||!(u>=0)?l:Math.min(l,u|0)};
 function setUse(save,k,v){const l=lvOf(save,k);v=Math.max(0,Math.min(l,v|0));if(!save.su||typeof save.su!=='object')save.su={};if(v>=l)delete save.su[k];else save.su[k]=v;return v}
 const useSt=save=>{const o={};STAFF.forEach(x=>o[x.k]=useOf(save,x.k));return o};
-const hireCost=(save,k)=>{const l=lvOf(save,k);return l>=SMAX?null:SCOST[l]};
+const hireCost=(save,k)=>{const l=lvOf(save,k);return l>=maxOf(k)?null:SCOST[l]};
 const canHire=(save,k)=>k==='barista'?cafeOn(save):k==='bake2'||k==='serve2'?f2Of(save)>0:true;
 const wageOf=l=>WAGE[l|0]||0;
 /* 11/10 값 내림: 예전 값으로 이미 올린 만큼의 차액을 한 번 계산해 save.rfd {l 남은 돈, t 전체}에 담아요 (코인은 shop.js가 나눠서 줘요) */
@@ -114,14 +118,14 @@ const b2Bonus=save=>{const b=save&&save.b2;if(!b||!Array.isArray(b.iv))return 0;
 function rates(save,ctx){ctx=ctx||{};const s=useSt(save),lv=ctx.lv||1,debt=save.debt>0?.5:1;
  const loc=R.loc[(save.up&&save.up.loc)|0]||R.loc[0];
  const co=cafeOn(save),pb=prB(save),pd=prD(save),em=evMul(save,ctx.ms||Date.now(),ctx.noEv),zm=ctx.noZ?{a:1,p:1,pk:0}:zMul(save,ctx.ms||Date.now()),arrive=zm.a*5*(1+.05*(lv-1))*(1+.15*(s.promo|0))*loc.sp*place(save).mul*(1+(F2MUL[f2Of(save)]||0)+(F3MUL[f3Of(save)]||0))*(1+(ctx.charm||0))*(co?1.1:1)*pb.a*(ctx.noRt?1:rtMul(save))*em.a;
- const bake=4+2.5*((s.bake|0)+(s.bake2|0))*debt,serve=4+2.5*((s.serve|0)+(s.serve2|0))*debt;
+ const bake=4+2.5*(EF(s.bake)+EF(s.bake2))*debt,serve=4+2.5*(EF(s.serve)+EF(s.serve2))*debt;
  const cust=Math.min(arrive,bake,serve);
  const nu=Math.max(1,Math.min(save.nfUse||1,save.nf||1));let p=0,c=0;for(let f=0;f<nu;f++){p+=B.price(save,f);c+=R.menu[f].c}p/=nu;c/=nu;
  const seatB=Math.min(.3,(ctx.seats|0)*.03);
  const perCust=BPC*p*loc.pm*(1+seatB)*pb.p*em.p*zm.p*rcpMul(save,ctx.ms);
  /* 카페: 손님 중 일부가 음료도 사요 (음료 종류가 많을수록 많이). 바리스타가 만들 수 있는 만큼만 */
  const md=myDrinks(save);let drk=0,dPer=0,dMat=0,dWant=0,dCap=0;
- if(md.length){const dr=Math.min(.6,Math.min(.5,.25+.04*md.length)+(cafe(save).set?.1:0))*Math.min(1.2,pd.a);dWant=cust*dr;dCap=(2+3*(s.barista|0)*debt);drk=Math.min(dWant,dCap);dPer=md.reduce((a,d)=>a+dPrice(save,d),0)/md.length*beanMul(save)*loc.pm*pd.p*zm.p;dMat=md.reduce((a,d)=>a+d.c,0)/md.length}
+ if(md.length){const dr=Math.min(.6,Math.min(.5,.25+.04*md.length)+(cafe(save).set?.1:0))*Math.min(1.2,pd.a);dWant=cust*dr;dCap=(2+BRS*EF(s.barista)*debt);drk=Math.min(dWant,dCap);dPer=md.reduce((a,d)=>a+dPrice(save,d),0)/md.length*beanMul(save)*loc.pm*pd.p*zm.p;dMat=md.reduce((a,d)=>a+d.c,0)/md.length}
  const rev=cust*perCust+drk*dPer,mat=cust*BPC*c+drk*dMat,tax=Math.max(0,(rev-mat)*TAX);
  const rent=rentOf(save),wage=STAFF.reduce((a,x)=>a+wageOf(s[x.k]),0)*debt; /* 밀린 돈이 있으면 알바가 절반만 일하고 월급도 절반 */
  const neck=cust>=arrive-1e-9?'arrive':Math.abs(bake-serve)<1e-9?'both':bake<serve?'bake':'serve';
@@ -198,5 +202,5 @@ function settle(save,ms,ctx){if(!(save.lt>0)){save.lt=ms;return null}
  const L=ledger(save,ms);L.cust+=g.cust;L.drk=(L.drk||0)+g.drk;L.rev+=g.rev;L.mat+=g.mat;L.tax+=g.tax;L.rent+=g.rent;L.wage+=g.wage;L.zr=(L.zr||0)+g.zr;L.h+=dt;g.whole=whole;g.custWhole=wc;return g}
 function hire(save,k){const c=hireCost(save,k);if(c==null||!canHire(save,k)||lvOf(save,k)>=capOf(save,k)||save.coins<c)return false;save.coins-=c;st(save)[k]=lvOf(save,k)+1;if(save.su)delete save.su[k];return true}
 function buyPlace(save){const p=place(save);if(!p.buy||owned(save)||save.coins<p.buy)return false;save.coins-=p.buy;if(!Array.isArray(save.bought))save.bought=[];save.bought.push(save.room|0);return true}
-return{b2Bonus,XCAP,ZONES,ZK,zoneOf,zHelp,zKey,dayInc,zPeak,zMul,zMoveCost,zMove,rt,rtMul,rtAdd,rtHelp,rtDaily,EVS,evNew,evMul,evCost,evChoose,evHelp,evCheck,GRP_NEED,PRICE,prB,prD,setPrice,ING,ING_MUL,ingLv,ingCost,buyIng,dPrice,SET_COST,buySet,DRINKS,DK,MACHINE,BEAN,cafe,cafeOn,myDrinks,beanMul,beanCost,buyMachine,buyDrink,buyBean,canHire,CAP_H,TAX,STAFF,SMAX,SCOST,WAGE,STCAP,CHCAP,capOf,charmCap,ec2,F2ROOM,F2CH,F2MUL,f2Of,f2Next,buyF2,F3ROOM,F3CH,F3MUL,f3Of,f3Next,buyF3,PLACE,st,lvOf,useOf,setUse,useSt,hireCost,wageOf,place,owned,rentOf,rates,settle,ledger,hire,buyPlace,dayKey,rcpMul,rcpTrend,RCP_P}})();
+return{b2Bonus,XCAP,PMAX,maxOf,EF,BRS,ZONES,ZK,zoneOf,zHelp,zKey,dayInc,zPeak,zMul,zMoveCost,zMove,rt,rtMul,rtAdd,rtHelp,rtDaily,EVS,evNew,evMul,evCost,evChoose,evHelp,evCheck,GRP_NEED,PRICE,prB,prD,setPrice,ING,ING_MUL,ingLv,ingCost,buyIng,dPrice,SET_COST,buySet,DRINKS,DK,MACHINE,BEAN,cafe,cafeOn,myDrinks,beanMul,beanCost,buyMachine,buyDrink,buyBean,canHire,CAP_H,TAX,STAFF,SMAX,SCOST,WAGE,STCAP,CHCAP,capOf,charmCap,ec2,F2ROOM,F2CH,F2MUL,f2Of,f2Next,buyF2,F3ROOM,F3CH,F3MUL,f3Of,f3Next,buyF3,PLACE,st,lvOf,useOf,setUse,useSt,hireCost,wageOf,place,owned,rentOf,rates,settle,ledger,hire,buyPlace,dayKey,rcpMul,rcpTrend,RCP_P}})();
 if(typeof module!=='undefined')module.exports=BIZ;
