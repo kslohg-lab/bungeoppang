@@ -325,7 +325,7 @@ const DXT=[10,30];
 /* ---------- 집 화면 ---------- */
 const gdone=()=>{const dk=dayKey();if(!save.gd||save.gd.k!==dk)save.gd={k:dk,done:[0,0,0],all:0};return save.gd};
 /* 🔥 챌린지를 아직 안 해 본 사람: 도와주기 결과에 챌린지 안내 (메달 → 특별 외관) */
-const chLink=()=>{let ch=null;try{ch=JSON.parse(localStorage.getItem('bungeoppang2Pub1'))}catch(e){}if(ch&&ch.runs>0||(save.days|0)%3!==1)return'';return'<a href="./" class="sum" style="display:block;text-decoration:none;color:inherit;background:#ffe9d6;margin-top:6px"><b>🔥 챌린지도 해 봐요!</b><br><small>매주 친구들과 단계 겨루기 · 🏅 메달을 모아 특별한 가게 외관을 사요 ›</small></a>'};
+const chLink=()=>{let ch=null;try{ch=JSON.parse(localStorage.getItem('bungeoppang2Pub1'))}catch(e){}if(ch&&(ch.runs>0||ch.qruns>0)||(save.days|0)%3!==1)return'';return'<a href="./" class="sum" style="display:block;text-decoration:none;color:inherit;background:#ffe9d6;margin-top:6px"><b>⚡ 단판 챌린지 한 판 어때요?</b><br><small>1~3분이면 한 판 · 친구랑 점수 대결 · 매주 순위 🏅 메달 ›</small></a>'};
 /* 📺 앱에서만: 광고 보고 도와주기 번 돈 한 번 더 (하루 ADS.MAX번) */
 let adGain=0;
 const adBtn=g=>{adGain=0;if(!window.ADS||!ADS.on||g<=0)return'';const n=ADS.left();if(!n)return'<div class="tip">📺 오늘 광고 보너스를 다 받았어요 · 내일 또 '+ADS.MAX+'번!</div>';adGain=g;
@@ -465,7 +465,7 @@ function coachCard(){const C=CO();if(C.off||!save.name||!(save.f1done||!save.d0)
 function coachLed(){const T=coachTips().slice(0,3);if(!T.length)return'<div class="tip" style="margin-top:4px">💡 지금은 막힌 곳이 없어요 · 잘하고 있어요!</div>';
  return'<div class="sum" style="text-align:left;margin-top:6px"><b>💡 지금 할 일</b>'+T.map((x,i)=>'<div class="coL" data-co="'+i+'" style="display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer"><span style="font-size:22px">'+x.e+'</span><span style="flex:1;font-size:15px">'+x.t+'<br><small style="opacity:.75">'+(x.can?'🪙 '+fmt(x.c)+' · 지금 살 수 있어요':'🪙 '+fmt(x.c)+' 모으면 돼요 (지금 '+fmt(save.coins|0)+')')+'</small></span><b style="color:#e8642a">›</b></div>').join('')+'</div>'}
 /* 12/6 새 가게는 7일 선물을 맨 먼저 (가장 중요한 '다시 올 이유') · 💡 코치는 맨 마지막 */
-const popAny=()=>n7Card()||cbCard()||grCard()||(!f1Day()&&((advCan()&&advCard())||attCard()||coachCard()));
+const popAny=()=>n7Card()||cbCard()||grCard()||c50Card()||(!f1Day()&&((advCan()&&advCard())||attCard()||coachCard()));
 const popNext=()=>setTimeout(()=>{if(scr==='home'&&$('bz').style.display!=='block'&&!f1Busy()&&![...document.querySelectorAll('.ov')].some(o=>o.id!=='hm'&&o.style.display==='block'))popAny()},700);
 /* ---------- 📅 오늘의 사건 ---------- */
 const grpTxt=g=>!g?'':g.ok?'<div class="sum" style="background:#d8f5dc"><b>🚌 단체 주문 완료!</b> +'+fmt(g.rw)+'🪙 · ⭐ 평점 +0.2</div>':'<div class="sum">🚌 단체 주문 '+g.got+' / '+g.need+'명 · '+hm(Math.max(0,(save.ev.until-Date.now())/3600e3))+' 남았어요</div>';
@@ -1062,6 +1062,11 @@ $('h7').onclick=()=>{au();if(!save.name){openName(true);return}openShop()};
 let nmFirst=false;
 function cleanName(t){return String(t).replace(/[\u0000-\u001f\u007f<>&"\\]/g,'').replace(/\s+/g,' ').trim().slice(0,8)}
 /* 🎁 챌린지 따라 하기를 끝낸 사람: 가게 오픈 자금 한 번 */
+/* ⚡ 12/13 처음 온 사람이 가게 주소로 바로 왔으면(이번에 챌린지 화면을 안 거침): 단판 따라 하기부터 · 친구 가게 초대·구경 링크는 그대로 */
+function f1Bounce(){try{if(sessionStorage.getItem('bpCh')||localStorage.getItem('bpInv')||localStorage.getItem('bpQGift'))return false;const c=JSON.parse(localStorage.getItem('bungeoppang2Pub1')||'null');return !(c&&((c.runs|0)>0||(c.qruns|0)>0||c.tut))}catch(e){return false}}
+/* 🏔️ 12/13 50단계는 가게 3일째에 한 번만 소개 */
+function c50Card(){if((save.days|0)<3||save.c50||!save.name)return false;let c=null;try{c=JSON.parse(localStorage.getItem('bungeoppang2Pub1')||'null')}catch(e){}save.c50=1;store();if(c&&(c.runs|0)>0)return false;
+ bzShow('🏔️','더 긴 도전: 50단계 챌린지','<p style="text-align:center;margin:0;line-height:1.6">⚡ 단판이 짧은 한 판이라면<br><b>🏔️ 50단계</b>는 한 주 동안 단계를 오르는 긴 도전이에요<br><small>단계 사이 상점에서 키우기 · 주간 순위 · 🏅 메달</small></p>','🏔️ 해 볼래요',()=>{location.href='./?go=50'});return true}
 function giftCheck(then){let g=0;try{g=localStorage.getItem('bpGift1')==='1'}catch(e){}if(!g||save.g1||!save.name){then&&then();return false}
  save.g1=1;save.coins+=3000;store();if(window.JUICE)JUICE.confetti(130);snd('fanfare');
  bzShow('🎁','첫 선물 도착!','<p style="text-align:center;margin:0">붕어빵 첫 성공 축하해요!<br>가게 오픈 자금 <b style="font-size:24px;color:#e8642a">🪙3,000</b>을 받았어요</p>','🪙 고마워요!',then);return true}
@@ -1192,7 +1197,9 @@ $('nnt').onclick=openNotes;$('gbx').onclick=()=>{$('gbv').style.display='none';t
 var F1K=['f1_chair','f1_lamp','f1_flower'],f1Fx=null,f1Res=false,nmF1=false;
 /* 🗓️ 12/8 첫날 점검(신규 30~50%가 이름 짓기 전에 나감): 처음 온 사람은 입력창 대신 귀여운 사장님 고르기(톡)부터 → 외관 → 첫 장사 → 그다음 이름 짓기.
    그동안 이름은 '행복 붕어빵'(임시, save.f1nm=1). 퍼널: s2 = 첫 화면 통과(사장님 고름), s8 = 이름 지음 */
-function f1Begin(){save.name=save.name||'행복 붕어빵';save.f1nm=1;save.biz=1;if(!save.d0&&!(save.days|0))save.d0=dayKey();invStart();save.f1n=1;save.tour=1;if((save.fur||[]).length<=4)save.fur=[];store();attShown=true;evShown=true;toHome()}
+/* ⚡ 12/13 단판 첫 판 선물(점수의 10%, 600~3,000): 가게를 열면 바로 넣어요 · 한 번만 (옛 따라 하기 선물 3,000과 겹치지 않게 g1도 표시) */
+function qGiftTake(){let g=0;try{g=parseInt(localStorage.getItem('bpQGift'),10)||0;localStorage.removeItem('bpQGift')}catch(e){}g=Math.max(0,Math.min(3000,g));if(!g||save.qg)return 0;save.qg=g;save.g1=1;save.coins+=g;return g}
+function f1Begin(){const qg=qGiftTake();if(qg)setTimeout(()=>toast('⚡ 단판 선물 🪙 '+fmt(qg)+'이 가게에 들어왔어요!'),900);save.name=save.name||'행복 붕어빵';save.f1nm=1;save.biz=1;if(!save.d0&&!(save.days|0))save.d0=dayKey();invStart();save.f1n=1;save.tour=1;if((save.fur||[]).length<=4)save.fur=[];store();attShown=true;evShown=true;toHome()}
 function f1Name(){nmFirst=false;nmF1=true;$('nmh').textContent='🪧 우리 가게 이름을 지어요!';$('nm1').textContent='✅ 이 이름으로 정해요';$('nmx').style.display='none';$('nmi').value=save.name||'행복 붕어빵';$('nme').textContent='';show('nm')}
 /* 첫날(새로 연 가게의 첫 날짜)엔 달력·출석·사건·수습생 창을 쉬어요 → 첫날 끝 카드의 '내일 약속'이 묻히지 않게 */
 function f1Day(){return!!save.f1n&&!!save.d0&&dayKey()===save.d0}
@@ -1439,6 +1446,6 @@ fit();{const qm=new URLSearchParams(location.search).get('medal');if(qm!=null&&s
    → 이 탭(sessionStorage)에 10분 동안 기억해 새로고침 뒤에도 친구 가게로. 내 가게로 돌아가면 지워요 */
 {let qv=new URLSearchParams(location.search).get('visit');const qs=()=>{try{const q=JSON.parse(sessionStorage.getItem('bpVisitQ')||'null');return q&&q.u&&Date.now()-q.t<6e5?q.u:null}catch(e){return null}};
  if(qv){try{sessionStorage.setItem('bpVisitQ',JSON.stringify({u:qv,t:Date.now(),h:location.href}))}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}}else qv=qs();
- if(qv){renderHome();visit(qv,'url')}else if(save.name){const g=bizTick(false);toHome();if(!save.biz)setTimeout(bizIntro,350);else if(giftCheck()){}else if(g&&g.h>=3/60)setTimeout(()=>awayCard(g),350);setTimeout(()=>NEWS.check(false),400);INSTALL.nudge(true)}else{NEWS.check(true);renderHome();f1Begin();INSTALL.nudge(false)}}requestAnimationFrame(loop);try{const bt=$('boot');if(bt){bt.style.opacity='0';setTimeout(()=>bt.remove(),400)}}catch(e){}
+ if(qv){renderHome();visit(qv,'url')}else if(save.name){const g=bizTick(false);toHome();if(!save.biz)setTimeout(bizIntro,350);else if(giftCheck()){}else if(g&&g.h>=3/60)setTimeout(()=>awayCard(g),350);setTimeout(()=>NEWS.check(false),400);INSTALL.nudge(true)}else if(f1Bounce()){try{location.replace('./')}catch(e){}}else{NEWS.check(true);renderHome();f1Begin();INSTALL.nudge(false)}}requestAnimationFrame(loop);try{const bt=$('boot');if(bt){bt.style.opacity='0';setTimeout(()=>bt.remove(),400)}}catch(e){}
 setTimeout(syncShop,1500); /* 11/12 VOC(앱만 버벅): 광고는 앱 켜자마자 받지 않고 도와주기를 시작할 때 받아 둠 */
 })();

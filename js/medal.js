@@ -16,10 +16,13 @@ function claim(wid,stage){wid=wid|0;stage=stage|0;if(wid<WK||stage<10)return[];c
 function next(wid,stage){const got=(load().w[wid|0])||[];for(const [st,n] of msOf(wid))if(stage<st&&!got.includes(st))return{st,n};return null}
 /* 🏆 지난 주 등수 보상: 1위 50 · 2~3위 30 · 4~10위 20 · 11~30위 10 · 31위부터 참가상 5 (주마다 한 번, 2965주부터) */
 const RK=r=>!(r>=1)?0:r===1?50:r<=3?30:r<=10?20:r<=30?10:5;
+/* ⚡ 12/13 단판 등수 보상(사용자 '보상은 다음 주부터' → 2972주=12/14~ 판부터, 표는 50단계와 같아요): v.qr */
+const QRWK=2972,rankPaidQ=w=>{const v=load();return!!(v.qr&&v.qr[w])};
+function payRankQ(w,rank){const v=load();if(!v.qr||typeof v.qr!=='object')v.qr={};if(v.qr[w])return 0;const n=RK(rank);v.qr[w]=rank||-1;for(const k in v.qr)if(+k<w-8)delete v.qr[k];if(n){v.n+=n;v.t+=n}save(v);return n}
 const rankPaid=w=>{const v=load();return!!(v.r&&v.r[w])};
 function payRank(w,rank){const v=load();if(!v.r||typeof v.r!=='object')v.r={};if(v.r[w])return 0;const n=RK(rank);v.r[w]=rank||-1;for(const k in v.r)if(+k<w-8)delete v.r[k];if(n){v.n+=n;v.t+=n}save(v);return n}
 /* 출석 선물 등으로 메달 받기 (합계 t에도 더해요) */
 function add(n){n|=0;if(n<=0)return;const v=load();v.n+=n;v.t+=n;save(v)}
 function spend(n){const v=load();if(v.n<n)return false;v.n-=n;save(v);return true}
-return{get:()=>load(),claim,next,spend,add,MS,msOf,WK,RWK:2965,RK,rankPaid,payRank}})();
+return{get:()=>load(),claim,next,spend,add,MS,msOf,WK,RWK:2965,RK,rankPaid,payRank,QRWK,rankPaidQ,payRankQ}})();
 window.MEDAL=MEDAL;
