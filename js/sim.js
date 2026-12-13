@@ -67,10 +67,14 @@ const QPAT=1; /* 단판: 12/11 1.25 → 12/12 사용자 '손님 기다리는 시
 const QK=[0,1200,3000,5500,9000,13500,19000,26000,35000,46000,60000,78000,100000,130000,170000,220000,285000,370000,480000,620000];
 const qAt=l=>l<QK.length?QK[l]:Math.round(QK[QK.length-1]*Math.pow(1.3,l-QK.length+1)/1000)*1000;
 const qLv=net=>{let l=0;while(net>=qAt(l+1)&&l<99)l++;return l};
-const qD=l=>Math.min(24,1+Math.round(l*1.2));
-const qInfo=l=>{const sp=l<=10?Math.min(5,Math.floor((l+1)/2)):5+(l-10),nf=1+Math.min(5,Math.floor(l/2));return{sp,nf,d:qD(l)}};
-const qWhat=l=>l<=10?(l%2?'🔥 불이 세져요':'🆕 '+R.menu[Math.min(5,l/2)].e+' '+R.menu[Math.min(5,l/2)].n+' 주문'):'🔥 불이 더 세져요 ('+(l-4)+'단)';
-function qApply(s,run,l){const q=qInfo(l);run.up.speed=q.sp;run.nf=q.nf;s.d=q.d;s.qL=l}
+const qD=l=>Math.min(24,1+Math.round(l*1.8));
+/* 12/13 사용자 '난이도 앞당기기 (추천=빠르게)': 불은 단계마다 한 단씩 끝없이(5단계 = 5단), 손님 급해지는 속도 1.2 → 1.8 */
+const qInfo=l=>{const sp=l,nf=1+Math.min(5,Math.floor(l/2));return{sp,nf,d:qD(l)}};
+/* ⚡ 12/13 사용자 승인: 단판 새 맛은 짝수 단계에서 고르기(qPick) · 단판 맛 값은 팥 300부터 ×1.25씩(qP) · 🥶 식으면 버림 · 5단계부터 2단계마다 💖 하트 손님 / ⏳ 여유 손님 */
+const qWhat=(l,nf)=>'🔥 불 '+(l+1)+'단'+(l%2===0&&(nf|0)<6?' · 🆕 새 맛 고르기':'');
+const qP=f=>Math.round(R.menu[0].p*Math.pow(1.25,f)),QSL=8;
+function qApply(s,run,l){const q=qInfo(l);run.up.speed=q.sp;s.d=q.d;s.qL=l}
+function qPick(s,run,yes){if(s.ph!=='pick')return false;if(run.lg)run.lg.push([s.tk,3,yes?1:0]);if(yes&&run.nf<6){run.nf++;fx(s,{k:'qnew',f:run.nf-1})}s.ph='play';return true}
 function qHit(s,run,why){if(s.ph!=='play')return;s.hp=Math.max(0,(s.hp|0)-1);fx(s,{k:'heart',hp:s.hp,why});fx(s,{k:'snd',n:'angry'});if(s.hp<=0){s.ph='end';s.endT=2.6;s.qEnd=why;fx(s,{k:'snd',n:'burn'})}}
 const fuLv=(run,f)=>(run.fu&&run.fu[f])|0;
 const fuXf=(run,f)=>(V5(run)?R.fuX5:R.fuX)[f];
@@ -78,7 +82,7 @@ const fuXf=(run,f)=>(V5(run)?R.fuX5:R.fuX)[f];
 /* 🧪 12/3 레시피: 가게 도와주기에서 맛 칸에 내 메뉴를 넣으면 run.rx[f]가 그 칸의 값·굽기를 바꿔요 (챌린지 run엔 rx가 없어서 그대로) */
 const MN=(run,f)=>(run&&run.rx&&run.rx[f])||R.menu[f];
 const price=(run,f)=>priceL(run,f,fuLv(run,f));
-const priceL=(run,f,lv)=>{let v=MN(run,f).p*(1+(fuXf(run,f)-1)*lv/R.fuC.length);if(f===0&&wkr(run)==='pat')v*=2;if(run.cards){for(const c of run.cards)if(c==='flav:'+f)v*=1.25;if(cn(run,'big'))v*=1.12}return Math.round(v)};
+const priceL=(run,f,lv)=>{let v=(run&&run.mode==='quick'?qP(f):MN(run,f).p)*(1+(fuXf(run,f)-1)*lv/R.fuC.length);if(f===0&&wkr(run)==='pat')v*=2;if(run.cards){for(const c of run.cards)if(c==='flav:'+f)v*=1.25;if(cn(run,'big'))v*=1.12}return Math.round(v)};
 /* ⚡ 단판(12/12 사용자 '손님 기다리는 시간 늘리지 말고 불 속도를 더 올릴 수 있게 · 뒤로 가니 지루해 안 끝나'): 불 6단계부터는 한 단계마다 0.9배씩 끝없이 빨라져요 (빨리 굽고 빨리 탐) */
 const speedF=run=>run.mode==='quick'&&run.up.speed>5?.7*Math.pow(.9,run.up.speed-5):Math.max(.6,(1-.06*run.up.speed)*(1-.08*cn(run,'fast')));
 const tSide=(run,f)=>MN(run,f).t*speedF(run);
@@ -152,13 +156,13 @@ function newDay(run){
  const d=run.day,rng=mul(hs(run.seed,d*7919+13)),wk=wkr(run),WW=wk==='rain'?[30,55,15]:wk==='cold'?[30,15,55]:R.wea.map(x=>x.w);let r=rng()*100,wi=0,acc=0;for(let i=0;i<R.wea.length;i++){acc+=WW[i];if(r<acc){wi=i;break}}
  const QM=run.mode==='quick',ev=QM?null:evRun(run,d);if(QM)wi=0;else if(ev==='fest')wi=0;else if(ev==='bomb')wi=1;
  return{d,ev,wea:R.wea[wi],loc:run.up.loc,rng,t:0,net:0,cut:QM?0:cutRun(run,d),cust:[null,null,null],mold:Array.from({length:MOLDS},()=>({s:0,f:0,p:0,qa:'g',sh:0})),rack:[],sel:0,combo:0,bc:0,spawnT:1.0,emp:0,served:0,lost:0,burnt:0,perf:0,good:0,made:0,
-  tk:0,ph:'play',endT:0,done:false,rushed:false,idleT:0,busyT:0,fx:[],ban:2.6,hp:QM?3:0,qL:0}}
+  tk:0,ph:'play',endT:0,done:false,rushed:false,idleT:0,busyT:0,fx:[],ban:2.6,hp:QM?3:0,qL:0,qSN:5,qSK:0,slowT:0}}
 const wideOn=run=>!!run&&run.as==='wide'&&asNew(run)&&V5(run);
 const wOf=(run,f)=>MN(run,f).w*(run&&run.cards&&cn(run,'hot')?.75:1)*(wideOn(run)?WIDE:1)*(f===5&&wkr(run)==='gold'?.8:1);
 const qOf=(f,p,run)=>{const m=MN(run,f),w=wOf(run,f);return p>1+w+1e-9?(p>m.bad?'b':'g'):p>=1-w-1e-9?'p':'g'};
 const perfMark=(f,run)=>{const w=wOf(run,f);return[1-w,1+w]};
 const fx=(s,o)=>s.fx.push(o);
-function takeCost(s,run,f){s.net-=MN(run,f).c*Math.max(.25,1-.25*cn(run,'cheap'))}
+function takeCost(s,run,f){s.net-=(run.mode==='quick'?qP(f)*.3:MN(run,f).c)*Math.max(.25,1-.25*cn(run,'cheap'))}
 /* 탄 붕어빵 톡 = 바로 버리고 빈 틀 (가게·연습은 바로, 챌린지는 2966주(11/2 월)부터: 이번 주 기록 다시 재생이 그대로 맞도록) */
 const BURN_WK=2966,canToss=run=>run.mode!=='week'||(run.wid|0)>=BURN_WK;
 const tossable=(run,m)=>canToss(run)&&((m.s===3&&m.p>MN(run,m.f).bad)||(m.s===4&&(m.qa==='b'||m.p>MN(run,m.f).bad)));
@@ -188,22 +192,26 @@ function serve(s,run,ci,auto){if(run.lg&&!auto)run.lg.push([s.tk,1,ci]);if(s.ph!
  if(c.ord.every((n,f)=>c.got[f]>=n)){let sum=0;c.ord.forEach((n,f)=>sum+=n*price(run,f));sum*=lc.pm;
   const tp=Math.round(sum*((c.pat/c.max>.5?.15:.05)+s.wea.tp+(s.ev==='fest'?.5:0))*(1+.5*cn(run,'tip')));
   let ex=0;if(c.ty==='critic'){ex=Math.round((1500+s.d*150)*(1+.6*cn(run,'critic')));fx(s,{k:'ft',t:'평론가 극찬! 🎩 +'+fmt(ex),a:'c',i:ci,dy:-40,c:'#ffe066'})}else if(c.ty==='group')ex=1000+s.d*100;
-  s.net+=tp+ex;fx(s,{k:'ft',t:'팁 +'+fmt(tp)+' 💝',a:'c',i:ci,dy:-20,c:'#ffd0e0'});c.leave=.8;c.happy=1;s.served++;fx(s,{k:'rx',i:ci,done:1});fx(s,{k:'pf',e:'💖',a:'c',i:ci,n:3})}}
+  s.net+=tp+ex;fx(s,{k:'ft',t:'팁 +'+fmt(tp)+' 💝',a:'c',i:ci,dy:-20,c:'#ffd0e0'});c.leave=.8;c.happy=1;s.served++;fx(s,{k:'rx',i:ci,done:1});fx(s,{k:'pf',e:'💖',a:'c',i:ci,n:3});
+  if(c.sp==='hp'){if((s.hp|0)<3){s.hp++;fx(s,{k:'hpup',hp:s.hp});fx(s,{k:'snd',n:'perf'})}else{const b=Math.round(sum*2);s.net+=b;fx(s,{k:'ft',t:'💖 하트 가득! +'+fmt(b),a:'c',i:ci,dy:-40,c:'#ffd0e0'})}}else if(c.sp==='slow'){s.slowT=QSL;fx(s,{k:'slow'});fx(s,{k:'snd',n:'perf'})}}}
 function spawnC(s,run){const free=[0,1,2].filter(i=>!s.cust[i]);if(!free.length)return false;const rng=s.rng,sl=free[Math.floor(rng()*free.length)],d=s.d,r=rng()*100,lc=run.up.loc,ev=s.ev;
  const wk=wkr(run),crit=(d>=(wk==='critic'?6:10)?(ev==='critic'?12:3)*(wk==='critic'?2.5:1):0)*(1+2*cn(run,'critic')),grp=d>=8?(ev==='bomb'?14:5)+(lc===3?4:0):0,vp=(d>=6?5+(lc===3?5:0):0)*(1+cn(run,'vip'))*(wk==='vip'?2:1),rg=d>=2?9+(lc===1?8:0):0,hu=d>=3?18+(lc===2?14:0):0;
  let ty='n',c=crit;if(r<c)ty='critic';else if(r<(c+=grp))ty='group';else if(r<(c+=vp))ty='vip';else if(r<(c+=rg))ty='reg';else if(r<(c+=hu))ty='hurry';
+ const sp=run.mode==='quick'&&s.qSN&&s.qL>=s.qSN?(s.qSK?'slow':'hp'):null;if(sp){ty='n';s.qSN+=2;s.qSK^=1}
  let n=ty==='vip'?3+Math.floor(rng()*3):ty==='group'?6+Math.floor(rng()*3):ty==='critic'?2:1+Math.floor(rng()*(d<5?2:d<12?3:4));
  if(ev==='bomb'&&!['vip','group','critic'].includes(ty))n+=1;
  const ord=[0,0,0,0,0,0],nf=run.nf,wt=[],v5=V5(run),v6=V6(run);let tot=0,wv=1;const gk=wkr(run)==='gold';for(let f=0;f<nf;f++){const w=(v5?wv*(1+(v6?R.fuOrd6:R.fuOrd)*fuLv(run,f)):wv)*(gk&&f===5?2:1);wt.push(w);tot+=w;wv*=v6?R.ordG6:v5?R.ordG5:R.ordG}
  for(let i=0;i<n;i++){let x=rng()*tot,f=0;while(f<nf-1&&x>=wt[f]){x-=wt[f];f++}ord[f]++}
  const an=ty==='critic'?'🧐':R.an[Math.floor(rng()*R.an.length)];
  const base=({n:34,reg:38,hurry:19,vip:52,group:80,critic:42})[ty]*Math.max(.7,1-d*.02)*(1+.08*run.up.pat)*s.wea.pat*(1+.15*cn(run,'pat'))*Math.max(.6,1-.08*cn(run,'rush'))*(cn(run,'big')?.75:1)*(run.mode==='quick'?QPAT:1);
- s.cust[sl]={an,ty,ord,got:[0,0,0,0,0,0],pat:base,max:base,in:0,leave:0,sh:0};return true}
+ const pb=sp?base*.75:base;s.cust[sl]={an,ty,ord,got:[0,0,0,0,0,0],pat:pb,max:pb,in:0,leave:0,sh:0};if(sp){s.cust[sl].sp=sp;fx(s,{k:'qsp',sp,i:sl})}return true}
 function step(s,run,dt){
+ if(s.ph==='pick')return;
  s.tk++;
  if(s.ph==='end'){s.endT-=dt;if(s.endT<=0)s.done=true;return}
  s.t+=dt;if(s.ban>0)s.ban-=dt;const QM=run.mode==='quick',remain=QM?1e9:R.len-s.t;
- if(QM){const l=qLv(s.net);if(l>s.qL){qApply(s,run,l);fx(s,{k:'qlv',l,w:qWhat(l)});fx(s,{k:'snd',n:'win'})}}
+ if(QM){if(s.slowT>0)s.slowT=Math.max(0,s.slowT-dt);const l=qLv(s.net);if(l>s.qL){qApply(s,run,l);fx(s,{k:'qlv',l,w:qWhat(l,run.nf)});fx(s,{k:'snd',n:'win'});if(l%2===0&&run.nf<6&&s.ph==='play'){s.ph='pick';fx(s,{k:'qpick',f:run.nf});return}}
+  if(V6(run)){let n=0;for(let k=s.rack.length-1;k>=0;k--){const r=s.rack[k];if(r.t!=null&&s.t-r.t>=R.cool[2]){s.rack.splice(k,1);n++}}if(n)fx(s,{k:'cold',n})}}
  if(!QM&&!s.rushed&&remain<R.rush){s.rushed=true;fx(s,{k:'rush'});fx(s,{k:'snd',n:'win'})}
  const present=s.cust.some(c=>c&&c.leave<=0);s.emp=present?0:s.emp+dt;
  const baking=s.mold.some((m,i)=>i<nMold(run)&&(m.s===3||m.s===4||m.s===1||m.s===2));
@@ -214,7 +222,7 @@ function step(s,run,dt){
  else if(s.spawnT<=0){if(spawnC(s,run)){const iv=Math.max(R.ivMin,R.ivBase-R.ivDay*s.d)/(s.wea.sp*(1+.06*run.up.deco)*L(run).sp*(s.ev==='fest'?1.6:s.ev==='bomb'?.8:1)*(1+.18*cn(run,'rush')))*(s.rushed?Math.min(1,.65+.15*cn(run,'calm')):1);s.spawnT=iv*(.8+.4*s.rng())}else s.spawnT=1}
  s.cust.forEach((c,i)=>{if(!c)return;c.in=Math.min(1,c.in+dt*3);if(c.sh>0)c.sh-=dt;
   if(c.leave>0){c.leave-=dt;if(c.leave<=0)s.cust[i]=null;return}
-  c.pat-=dt;if(c.pat<=0){c.leave=.8;c.angry=1;s.lost++;s.combo=0;fx(s,{k:'rx',i,ang:1});fx(s,{k:'ft',t:'😡',a:'c',i,c:'#ff8080'});fx(s,{k:'snd',n:'angry'});if(QM)qHit(s,run,'angry')}});
+  if(!(QM&&s.slowT>0))c.pat-=dt;if(c.pat<=0){c.leave=.8;c.angry=1;s.lost++;s.combo=0;fx(s,{k:'rx',i,ang:1});fx(s,{k:'ft',t:c.sp?'💨 놓쳤어요':'😡',a:'c',i,c:'#ff8080'});fx(s,{k:'snd',n:'angry'});if(QM&&!c.sp)qHit(s,run,'angry')}});
  if(run.as==='srv'&&V5(run)){s.asT=(s.asT==null?R.asT:s.asT)-dt;if(s.asT<=0){let bi=-1,bp=1e9;s.cust.forEach((c,i)=>{if(canServe(s,c,run)&&c.pat<bp){bp=c.pat;bi=i}});if(bi>=0){serve(s,run,bi,true);fx(s,{k:'asrv',i:bi});s.asT=R.asT}else s.asT=.2}}
  for(let i=0;i<nMold(run);i++){const m=s.mold[i];if(m.sh>0)m.sh-=dt;if(m.s===3||m.s===4){const b=m.p,ks=m.p>1?cn(run,'slow'):0;m.p+=dt/tSide(run,m.f)/(ks?1+.25*ks:1);if(b<.85&&m.p>=.85)fx(s,{k:'snd',n:'ready'});
   if(m.p>=MN(run,m.f).burn){m.s=5;s.combo=0;s.burnt++;fx(s,{k:'snd',n:'burn'});fx(s,{k:'pf',e:'💨',a:'m',i,n:3});if(QM)qHit(s,run,'burn')}}}
@@ -254,5 +262,5 @@ function recUp(run,keys,r){const can=k=>keys.includes(k)&&upCost(run,k)!=null,pi
  for(const [k,why] of ord)if(can(k))return{k,why:why+' (돈을 모아 봐요)'};return null}
 const weekId=(ms)=>Math.floor((Math.floor((ms+9*3600e3)/864e5)+3)/7);
 const weekSeed=(w)=>hs(20260601,w),SIMV=4; /* SIMV: 규칙 숫자를 바꾸면 올린다 (옛 기록 검증 구분용) */
-return{QK,qAt,qLv,qInfo,qWhat,MN,giftAuto,WKR,WKR_WK,wkRule,wkr,evRun,NEW_WK,V5,V6,V6_WK,maxSt,rq,ASSIST,ASSIST_ALL,asList,AS_WK,WIDE,wideOn,canAssist,setAssist,setPity,nunF,wOf,CARD_WK,CARDS,CK,cn,canCard,cardStage,cardOffer,pickCard,cutRun,BURN_WK,canToss,tossable,SIMV,weekSeed,R,DT,MOLDS,canLateRevive,lateRevive,upInfo,fuLv,price,rackLv,rackCap,rackFull,recUp,mul,hs,evOf,cutline,cutOf,fmt,newRun,nMold,speedF,tSide,upCost,buy,ticketCost,buyTicket,newDay,replay,qOf,perfMark,moldTap,selFl,serve,canServe,pickR,step,dayResult,endDay,weekId,L}})();
+return{QK,qAt,qLv,qInfo,qWhat,qPick,qP,QSL,MN,giftAuto,WKR,WKR_WK,wkRule,wkr,evRun,NEW_WK,V5,V6,V6_WK,maxSt,rq,ASSIST,ASSIST_ALL,asList,AS_WK,WIDE,wideOn,canAssist,setAssist,setPity,nunF,wOf,CARD_WK,CARDS,CK,cn,canCard,cardStage,cardOffer,pickCard,cutRun,BURN_WK,canToss,tossable,SIMV,weekSeed,R,DT,MOLDS,canLateRevive,lateRevive,upInfo,fuLv,price,rackLv,rackCap,rackFull,recUp,mul,hs,evOf,cutline,cutOf,fmt,newRun,nMold,speedF,tSide,upCost,buy,ticketCost,buyTicket,newDay,replay,qOf,perfMark,moldTap,selFl,serve,canServe,pickR,step,dayResult,endDay,weekId,L}})();
 if(typeof module!=='undefined')module.exports=BP2;

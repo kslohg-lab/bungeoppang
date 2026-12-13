@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.54.0';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.55.0';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -19,7 +19,7 @@ const mus=n=>{if(AU)AU.music(n)};
 if(save.snd===false&&AU){try{if(!localStorage.getItem('bpAudio'))AU.set('fx',0)}catch(e){}}
 
 /* ---------- 화면 전환 ---------- */
-const show=n=>{['qm','menu','shop','over','pause','set','how','nick','lb','rv','wel','goal','nwk'].forEach(i=>$(i).style.display=i===n?'block':'none');$('home').style.display=scr==='game'?'block':'none';$('toast').classList.toggle('top',scr==='game'||scr==='tut'||scr==='demo')};
+const show=n=>{['qm','menu','shop','over','pause','set','how','nick','lb','rv','wel','goal','nwk','qpk'].forEach(i=>$(i).style.display=i===n?'block':'none');$('home').style.display=scr==='game'?'block':'none';$('toast').classList.toggle('top',scr==='game'||scr==='tut'||scr==='demo')};
 function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1700)}
 function ask(btn,label,fn){if(btn.dataset.a!=='1'){btn.dataset.a='1';btn.dataset.o=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.dataset.a==='1'){btn.dataset.a='0';btn.textContent=btn.dataset.o}},3000)}else{btn.dataset.a='0';btn.textContent=btn.dataset.o;fn()}}
 const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
@@ -264,9 +264,12 @@ function share(o){au();const wk=save.week.id===wid()?save.week:{stage:0,net:0},u
  if(!st){if(navigator.share){navigator.share({title:'붕어빵 챌린지',text:txt,url}).catch(()=>{});return}SHARE.copy(txt+'\n'+url).then(()=>toast('복사했어요! 카톡에 붙여넣기 하세요'));return}
  const go=()=>{const u=curl(),cv=SHARE.challenge({nick:save.nick||'붕어빵',stage:st,net,rank:lastRank,wk:wid(),url});SHARE.send(cv,txt.replace('단계(','단계 ('),u,'붕어빵 챌린지')};
  const lb=LB();if(lastRank||!lb){go();return}toast('카드 만드는 중…');const sc=mySc();if(!sc||!lb.rank){go();return}Promise.race([lb.rank(wid(),sc),new Promise(r=>setTimeout(()=>r(null),2500))]).then(n=>{if(n)lastRank=rkTxt(n);go()}).catch(go)}
+/* ⚡ 12/13 단판 새 맛 고르기: 짝수 단계에서 판이 멈추고 고르면 이어져요 */
+function qPickShow(){const f=run.nf,M=B.R.menu[f],c=B.qP(f),cur=B.R.menu.slice(0,f).map((m,i)=>m.e+' '+fmt(B.qP(i))).join(' · ');$('qpkt').innerHTML='지금 맛: '+cur;$('qpk1').innerHTML='🆕 '+M.e+' '+M.n+' 추가 <small>(한 개 '+fmt(c)+'원)</small>';$('qpk').style.display='block'}
+function qPickDo(yes){if(!s||s.ph!=='pick')return;B.qPick(s,run,yes);$('qpk').style.display='none';last=0;au()}
 function pauseGame(){if(scr!=='game'||!s||paused||s.ph!=='play')return;paused=true;$('pause').style.display='block'}
 function resumeGame(){if(!paused)return;paused=false;$('pause').style.display='none';last=0}
-$('home').onclick=pauseGame;$('p1').onclick=resumeGame;
+$('home').onclick=pauseGame;$('p1').onclick=resumeGame;$('qpk1').onclick=()=>qPickDo(1);$('qpk0').onclick=()=>qPickDo(0);
 const askQuit=()=>JUICE.ask('🏳️ 게임을 그만둘까요?','이번 판은 여기서 끝나요','🏳️ 네, 그만둘래요',giveUp,'▶ 계속하기',resumeGame);
 $('p2').onclick=askQuit;
 /* 📱 뒤로 가기: 게임 중이면 멈추고 물어봐요 */
@@ -381,7 +384,7 @@ $('tsk').onclick=()=>endTour();
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  if(s&&scr==='tut'){const m0=s.mold[0],fast=tut&&!tut.done&&(m0.s===3||m0.s===4)&&!tut.ready;acc+=dt*(fast?2.6:1);let n=0;while(acc>=B.DT&&n++<10){B.step(s,run,B.DT);acc-=B.DT;drain();tutTick(B.DT)}A.tickFx(dt);if(scr==='tut'){draw();tutDraw()}}
  else if(s&&scr==='demo'){acc+=dt;let n=0;while(acc>=B.DT&&n++<4){B.step(s,run,B.DT);acc-=B.DT;drain()}A.tickFx(dt);demoTick(dt);if(scr==='demo'){draw();demoDraw()}}
- else if(s&&scr==='game'){if(!paused){acc+=dt;let n=0;while(acc>=B.DT&&n++<4){B.step(s,run,B.DT);acc-=B.DT;drain();if(s.done)break}
+ else if(s&&scr==='game'){if(!paused){acc+=dt;let n=0;while(acc>=B.DT&&n++<4){B.step(s,run,B.DT);acc-=B.DT;drain();if(s.done||s.ph==='pick')break}if(s.ph==='pick'){acc=0;if($('qpk').style.display!=='block')qPickShow()}
   A.tickFx(dt);
   if(s.done){draw();if(run.mode==='quick')finishQuick();else finishDay();requestAnimationFrame(loop);return}}draw()}
  requestAnimationFrame(loop)}
