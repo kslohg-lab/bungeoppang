@@ -351,7 +351,7 @@ function fxDraw(){for(const q of ui.rg){const u=1-q.l/.5;cx.strokeStyle='rgba(90
 function quickBar(){const B=BP2,l=s.qL|0,a=B.qAt(l),b=B.qAt(l+1),tr=Math.max(0,Math.min(1,(s.net-a)/Math.max(1,b-a))),X=40,Y=56,W=404,H=24,ix=X+5,iy=Y+5,iw=W-10,ih=H-10;const PQ=fimg('plaque');
  if(PQ)nine(PQ,X,Y,W,H,60,9);else rr(X,Y,W,H,12,'#7a4a22');
  cx.save();cx.beginPath();cx.roundRect(ix,iy,iw,ih,ih/2);cx.clip();cx.fillStyle='#3b2a20';cx.fillRect(ix,iy,iw,ih);const g=cx.createLinearGradient(0,iy,0,iy+ih);g.addColorStop(0,'#ffb0e0');g.addColorStop(1,'#e0559a');cx.fillStyle=g;cx.beginPath();cx.roundRect(ix,iy,Math.max(ih,iw*tr),ih,ih/2);cx.fill();cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(ix,iy+1.5,iw*tr,ih*.32);cx.restore();
- em('⚡',24,67,26);tx(s.ph==='end'?'💔 가게 문 닫아요':'다음 '+B.qWhat(l+1,run.nf)+' · '+B.fmt(Math.max(0,b-Math.round(s.net)))+' 남음',X+W/2,Y+H/2+1,13,'#fff','center','#5a1a3a')}
+ em('⚡',24,67,26);tx(s.ph==='end'?'💔 가게 문 닫아요':'다음 '+B.qWhat(l+1,run.nf,run.qmf)+' · '+B.fmt(Math.max(0,b-Math.round(s.net)))+' 남음',X+W/2,Y+H/2+1,13,'#fff','center','#5a1a3a')}
 function timeBar(){if(run&&run.mode==='quick'){quickBar();return}const R=BP2.R,rem=Math.max(0,R.len-s.t),tr=rem/R.len,sec=Math.ceil(rem),hot=rem<=10&&s.ph==='play',bl=hot&&Math.floor(s.t*4)%2;
  /* 12/1 VOC: 10초 알림 글이 손님 주문 말풍선을 가려서 → 글은 빼고 소리만 (시간 줄이 빨갛게 깜빡이며 '마감까지 N초'를 크게 보여 줌) */
  /* 12/3 사용자 '10초는 다시 넣되 주문은 보이게' → 맨 위 줄(돈·컷트라인 자리)에만 1.8초 띄워요. 손님·주문 말풍선(76px 아래)은 안 가려요 */
@@ -380,7 +380,7 @@ function drawPlay(o){STM=!!o.street;const B=BP2,R=B.R,t=performance.now()/1000;c
  const CB=counterBg();rackRow(CB);for(let i=0;i<B.MOLDS;i++)mold(i);
  {const pg=run.mode==='quick'?0:Math.max(0,Math.min(1,(s.t/R.len-.55)/.45));if(pg>0){cx.fillStyle='rgba(255,140,50,'+(.2*pg)+')';cx.fillRect(0,64,450,640)}const vg=cx.createRadialGradient(225,380,260,225,380,520);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(40,20,10,.28)');cx.fillStyle=vg;cx.fillRect(0,64,450,640)}
  hints();menuBar();weather();if(o.fx)o.fx(t);fxDraw();
- if(s.ban>0){cx.globalAlpha=Math.min(1,s.ban);rr(40,330,370,120,24,'rgba(90,58,34,.85)');tx((o.title||s.d+'일차 시작!')+' '+s.wea.e,225,362,30);tx(o.sub,225,400,19,'#ffe9a0');if(run.mode==='quick')tx('점수가 오르면 불이 세져요 · 새 맛은 골라서 · 💖⏳ 손님도 와요',225,428,15,'#ffe066');else if(s.ev)tx(R.ev[s.ev].e+' '+R.ev[s.ev].n+' · '+R.ev[s.ev].d,225,428,15,'#ffe066');else tx(s.wea.sp>1?'손님이 많아요!':s.wea.sp<1?'손님이 적어요, 팁은 두둑해요':'평범한 하루',225,428,16,'#fff');cx.globalAlpha=1}
+ if(s.ban>0){cx.globalAlpha=Math.min(1,s.ban);rr(40,330,370,120,24,'rgba(90,58,34,.85)');tx((o.title||s.d+'일차 시작!')+' '+s.wea.e,225,362,30);tx(o.sub,225,400,19,'#ffe9a0');if(run.mode==='quick')tx(run.qmf>1?'점수가 오르면 불이 세져요 · 새 맛은 '+run.qmf+'가지까지 · 💖⏳ 손님':'점수가 오르면 불이 세져요 · 🫘 팥으로만 · 💖⏳ 손님도 와요',225,428,15,'#ffe066');else if(s.ev)tx(R.ev[s.ev].e+' '+R.ev[s.ev].n+' · '+R.ev[s.ev].d,225,428,15,'#ffe066');else tx(s.wea.sp>1?'손님이 많아요!':s.wea.sp<1?'손님이 적어요, 팁은 두둑해요':'평범한 하루',225,428,16,'#fff');cx.globalAlpha=1}
  if(ui.rb>0)tx('🔥 퇴근 시간 피크! 손님이 몰려와요',225,120,22,'#fff0a0','center','#c0392b');
  timeBar();comboFx(t);
  if(run.mode==='quick'){

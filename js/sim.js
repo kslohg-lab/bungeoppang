@@ -58,7 +58,7 @@ function setAssist(run,k){if(run.lg)run.lg.push(['A',k]);if(!canAssist(run)||!as
 const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
 
 /* ---- 판(run) ---- */
-function newRun(seed,mode){const r={lg:[],v:1,seed:seed>>>0,mode:mode||'week',day:1,coins:0,up:{mold:0,speed:0,auto:0,pat:0,deco:0,loc:0,rack:0},fu:[0,0,0,0,0,0],nf:1,ticket:0,tused:0,tot:0,bestNet:0,over:false,clear:false,stage:0};if(r.mode==='quick'){r.up.mold=6;r.up.auto=1;r.up.rack=1}return r}
+function newRun(seed,mode){const r={lg:[],v:1,seed:seed>>>0,mode:mode||'week',day:1,coins:0,up:{mold:0,speed:0,auto:0,pat:0,deco:0,loc:0,rack:0},fu:[0,0,0,0,0,0],nf:1,ticket:0,tused:0,tot:0,bestNet:0,over:false,clear:false,stage:0};if(r.mode==='quick'){r.up.mold=6;r.up.auto=1;r.up.rack=1;r.qmf=6}return r}
 const nMold=run=>Math.min(8,2+run.up.mold+cn(run,'mold')),MOLDS=8;
 /* ⚡ 단판 챌린지 (12/11 사용자 '단판 챌린지 모드 하자 · 8개 틀 다 열고 팥맛만 하다가 점수가 올라가면서 자동으로 불 조절도 올라가고 맛도 늘어가는 방식'):
    상점 없이 한 판. 틀 8·자동 반죽기·접시 넓히기로 시작, 번 돈(점수)이 QK를 넘을 때마다 단계↑ → 홀수 단계 🔥불(빨리 굽고 빨리 탐), 짝수 단계 새 맛, 손님은 단계마다 많아지고 급해져요(d).
@@ -71,7 +71,8 @@ const qD=l=>Math.min(24,1+Math.round(l*1.8));
 /* 12/13 사용자 '난이도 앞당기기 (추천=빠르게)': 불은 단계마다 한 단씩 끝없이(5단계 = 5단), 손님 급해지는 속도 1.2 → 1.8 */
 const qInfo=l=>{const sp=l,nf=1+Math.min(5,Math.floor(l/2));return{sp,nf,d:qD(l)}};
 /* ⚡ 12/13 사용자 승인: 단판 새 맛은 짝수 단계에서 고르기(qPick) · 단판 맛 값은 팥 300부터 ×1.25씩(qP) · 🥶 식으면 버림 · 5단계부터 2단계마다 💖 하트 손님 / ⏳ 여유 손님 */
-const qWhat=(l,nf)=>'🔥 불 '+(l+1)+'단'+(l%2===0&&(nf|0)<6?' · 🆕 새 맛 고르기':'');
+/* 12/13 사용자 '판 중간에 창이 떠서 흐름이 끊겨요 → 처음에 몇 가지 맛으로 할지 정해서': 시작 전 맛 가짓수(run.qmf 1~6), 짝수 단계마다 그 수까지 자동으로 하나씩 */
+const qWhat=(l,nf,mf)=>'🔥 불 '+(l+1)+'단'+(l%2===0&&(nf|0)<(mf==null?6:mf)?' · 🆕 새 맛':'');
 const qP=f=>Math.round(R.menu[0].p*Math.pow(1.25,f)),QSL=8;
 function qApply(s,run,l){const q=qInfo(l);run.up.speed=q.sp;s.d=q.d;s.qL=l}
 function qPick(s,run,yes){if(s.ph!=='pick')return false;if(run.lg)run.lg.push([s.tk,3,yes?1:0]);if(yes&&run.nf<6){run.nf++;fx(s,{k:'qnew',f:run.nf-1})}s.ph='play';return true}
@@ -210,7 +211,7 @@ function step(s,run,dt){
  s.tk++;
  if(s.ph==='end'){s.endT-=dt;if(s.endT<=0)s.done=true;return}
  s.t+=dt;if(s.ban>0)s.ban-=dt;const QM=run.mode==='quick',remain=QM?1e9:R.len-s.t;
- if(QM){if(s.slowT>0)s.slowT=Math.max(0,s.slowT-dt);const l=qLv(s.net);if(l>s.qL){qApply(s,run,l);fx(s,{k:'qlv',l,w:qWhat(l,run.nf)});fx(s,{k:'snd',n:'win'});if(l%2===0&&run.nf<6&&s.ph==='play'){s.ph='pick';fx(s,{k:'qpick',f:run.nf});return}}
+ if(QM){if(s.slowT>0)s.slowT=Math.max(0,s.slowT-dt);const l=qLv(s.net);if(l>s.qL){qApply(s,run,l);fx(s,{k:'qlv',l,w:qWhat(l,run.nf,run.qmf)});fx(s,{k:'snd',n:'win'});if(l%2===0&&run.nf<Math.max(1,Math.min(6,run.qmf|0))){run.nf++;fx(s,{k:'qnew',f:run.nf-1})}}
   if(V6(run)){let n=0;for(let k=s.rack.length-1;k>=0;k--){const r=s.rack[k];if(r.t!=null&&s.t-r.t>=R.cool[2]){s.rack.splice(k,1);n++}}if(n)fx(s,{k:'cold',n})}}
  if(!QM&&!s.rushed&&remain<R.rush){s.rushed=true;fx(s,{k:'rush'});fx(s,{k:'snd',n:'win'})}
  const present=s.cust.some(c=>c&&c.leave<=0);s.emp=present?0:s.emp+dt;

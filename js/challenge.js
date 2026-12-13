@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.56.0';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.56.1';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -19,7 +19,7 @@ const mus=n=>{if(AU)AU.music(n)};
 if(save.snd===false&&AU){try{if(!localStorage.getItem('bpAudio'))AU.set('fx',0)}catch(e){}}
 
 /* ---------- 화면 전환 ---------- */
-const show=n=>{['qm','menu','shop','over','pause','set','how','nick','lb','rv','wel','goal','nwk','qpk'].forEach(i=>$(i).style.display=i===n?'block':'none');$('home').style.display=scr==='game'?'block':'none';$('toast').classList.toggle('top',scr==='game'||scr==='tut'||scr==='demo')};
+const show=n=>{['qm','menu','shop','over','pause','set','how','nick','lb','rv','wel','goal','nwk'].forEach(i=>$(i).style.display=i===n?'block':'none');$('home').style.display=scr==='game'?'block':'none';$('toast').classList.toggle('top',scr==='game'||scr==='tut'||scr==='demo')};
 function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1700)}
 function ask(btn,label,fn){if(btn.dataset.a!=='1'){btn.dataset.a='1';btn.dataset.o=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.dataset.a==='1'){btn.dataset.a='0';btn.textContent=btn.dataset.o}},3000)}else{btn.dataset.a='0';btn.textContent=btn.dataset.o;fn()}}
 const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
@@ -41,7 +41,7 @@ let homeScr='qm';
 function toQm(){scr='menu';s=null;paused=false;homeScr='qm';lastMode='quick';renderQm();show('qm')}
 function to50(){scr='menu';s=null;paused=false;homeScr='menu';lastMode='week';renderMenu();show('menu')}
 function toMenu(){if(lastMode==='quick'){toQm();return}to50()}
-async function renderQm(){const q=qWk();$('qmb').innerHTML=q.sc?'이번 주 내 최고 <b style="font-size:20px;color:#c0397a">'+fmt(q.sc)+'</b> · ⚡ '+(q.lv+1)+'단계':'아직 기록이 없어요 · 첫 판을 해 봐요!';$('qver').textContent='시험판 v'+VER;
+async function renderQm(){const q=qWk();renderQmf();$('qmb').innerHTML=q.sc?'이번 주 내 최고 <b style="font-size:20px;color:#c0397a">'+fmt(q.sc)+'</b> · ⚡ '+(q.lv+1)+'단계':'아직 기록이 없어요 · 첫 판을 해 봐요!';$('qver').textContent='시험판 v'+VER;
  const L=$('qml');let lb=LB();if(!lb&&!window.LB){L.innerHTML='<p class="ht">불러오는 중…</p>';lb=await waitLB(()=>scr==='menu'&&homeScr==='qm');if(scr!=='menu'||homeScr!=='qm')return}if(!lb||!lb.qtop){L.innerHTML='<p class="ht">순위표를 불러올 수 없어요</p>';return}L.innerHTML='<p class="ht">불러오는 중…</p>';let rows=null;try{rows=await lb.qtop(wid())}catch(e){}
  if(scr!=='menu'||homeScr!=='qm')return;if(!rows){L.innerHTML='<p class="ht">불러오지 못했어요</p>';return}if(!rows.length){L.innerHTML='<p class="ht">아직 아무도 없어요. 첫 번째 주인공이 되어 보세요! ⚡</p>';return}
  const me=lb.uid;L.innerHTML='';rows.slice(0,5).forEach((r,i)=>{const d=document.createElement('div');d.className='qr'+(r.u===me?' me':'');d.innerHTML='<i>'+(i<3?['🥇','🥈','🥉'][i]:(i+1))+'</i><span></span><em>'+fmt(r.sc)+'</em>';d.querySelector('span').textContent=r.n;L.appendChild(d)});
@@ -50,7 +50,7 @@ function openQlb(){lbWk=2;$('lbtabs').style.display='none';$('lbtt').textContent
 /* ⚡ 단판 챌린지 (12/11): 상점 없이 한 판. 끝나면 이번 주 단판 순위표(weeks/{w}/quick)에 점수 */
 const qWk=()=>save.q&&save.q.w===wid()?save.q:{w:wid(),sc:0,lv:0};
 let lastMode='week';
-function startQuick(){au();lastMode='quick';run=B.newRun((Math.random()*4294967296)>>>0,'quick');run.wid=wid();run.sv=B.SIMV;save.qruns=(save.qruns|0)+1;store();
+function startQuick(){au();lastMode='quick';run=B.newRun((Math.random()*4294967296)>>>0,'quick');run.qmf=qmfOf();if(run.lg)run.lg.push([0,4,run.qmf]);run.wid=wid();run.sv=B.SIMV;save.qruns=(save.qruns|0)+1;store();
  s=B.newDay(run);ui=A.newUi();A.use(s,run,ui);scr='game';paused=false;acc=0;last=0;show('none');mus('chal')}
 function finishQuick(){const sc=Math.max(0,Math.round(s.net)),lv=s.qL|0,t=Math.round(s.t),q=qWk(),nb=sc>q.sc,first=!save.q1;
  if(save.q&&save.q.w<wid())save.qPrev=save.q;if(nb){save.q={w:wid(),sc,lv,t}}save.qbest=Math.max(save.qbest|0,sc);save.q1=1;store();if(first)fun('c6');lastQ={w:wid(),sc,lv,t,seed:run.seed,lg:run.lg,nb};
@@ -276,12 +276,14 @@ function share(o){au();const wk=save.week.id===wid()?save.week:{stage:0,net:0},u
  if(!st){if(navigator.share){navigator.share({title:'붕어빵 챌린지',text:txt,url}).catch(()=>{});return}SHARE.copy(txt+'\n'+url).then(()=>toast('복사했어요! 카톡에 붙여넣기 하세요'));return}
  const go=()=>{const u=curl(),cv=SHARE.challenge({nick:save.nick||'붕어빵',stage:st,net,rank:lastRank,wk:wid(),url});SHARE.send(cv,txt.replace('단계(','단계 ('),u,'붕어빵 챌린지')};
  const lb=LB();if(lastRank||!lb){go();return}toast('카드 만드는 중…');const sc=mySc();if(!sc||!lb.rank){go();return}Promise.race([lb.rank(wid(),sc),new Promise(r=>setTimeout(()=>r(null),2500))]).then(n=>{if(n)lastRank=rkTxt(n);go()}).catch(go)}
-/* ⚡ 12/13 단판 새 맛 고르기: 짝수 단계에서 판이 멈추고 고르면 이어져요 */
-function qPickShow(){const f=run.nf,M=B.R.menu[f],c=B.qP(f),cur=B.R.menu.slice(0,f).map((m,i)=>m.e+' '+fmt(B.qP(i))).join(' · ');$('qpkt').innerHTML='지금 맛: '+cur;$('qpk1').innerHTML='🆕 '+M.e+' '+M.n+' 추가 <small>(한 개 '+fmt(c)+'원)</small>';$('qpk').style.display='block'}
-function qPickDo(yes){if(!s||s.ph!=='pick')return;B.qPick(s,run,yes);$('qpk').style.display='none';last=0;au()}
+/* ⚡ 12/13 단판 맛 가짓수: 시작 전에 고르고 기억해요(save.qmf, 처음은 6) · 판 중간엔 창이 안 떠요 */
+const qmfOf=()=>Math.max(1,Math.min(6,save.qmf|0||6));
+function renderQmf(){const c=qmfOf();$('qmfc').innerHTML=B.R.menu.map((m,i)=>'<button data-n="'+(i+1)+'" class="'+(i+1===c?'on':'')+'">'+m.e+'<small>'+(i?(i+1)+'가지':'팥만')+'</small></button>').join('');
+ $('qmft').innerHTML=c>1?'짝수 단계마다 하나씩 늘어 <b>'+B.R.menu.slice(0,c).map(m=>m.e).join('')+'</b>까지 · 맛이 많을수록 돈을 조금 더 벌지만 주문이 복잡해져요':'🫘 팥으로만! 주문이 단순해요 · 대신 버는 돈은 적어요';
+ document.querySelectorAll('#qmfc button').forEach(b=>b.onclick=()=>{save.qmf=+b.dataset.n;store();snd('tap');renderQmf()})}
 function pauseGame(){if(scr!=='game'||!s||paused||s.ph!=='play')return;paused=true;$('pause').style.display='block'}
 function resumeGame(){if(!paused)return;paused=false;$('pause').style.display='none';last=0}
-$('home').onclick=pauseGame;$('p1').onclick=resumeGame;$('qpk1').onclick=()=>qPickDo(1);$('qpk0').onclick=()=>qPickDo(0);
+$('home').onclick=pauseGame;$('p1').onclick=resumeGame;
 const askQuit=()=>JUICE.ask('🏳️ 게임을 그만둘까요?','이번 판은 여기서 끝나요','🏳️ 네, 그만둘래요',giveUp,'▶ 계속하기',resumeGame);
 $('p2').onclick=askQuit;
 /* 📱 뒤로 가기: 게임 중이면 멈추고 물어봐요 */
@@ -341,7 +343,7 @@ const TS=[
  {c:'③ 또 초록 구간! 톡 해서 꺼내요',p:()=>MP(),ok:()=>s.rack.length>0||s.served>0,hold:4},
  {c:'④ 손님을 톡! 붕어빵을 건네요',p:()=>CP(),ok:()=>s.served>0}];
 /* ⚡ 12/13 처음 온 사람은 단판 따라 하기(q): 8칸 다 열린 단판 화면에서 배우고 바로 진짜 한 판 */
-function startTut(fromInv,q){au();fun('c2');run=B.newRun(777,q?'quick':'free');run.lg=null;run.up.auto=1;s=B.newDay(run);s.ban=0;s.spawnT=999;s.noHint=1;ui=A.newUi();A.use(s,run,ui);
+function startTut(fromInv,q){au();fun('c2');run=B.newRun(777,q?'quick':'free');if(q)run.qmf=qmfOf();run.lg=null;run.up.auto=1;s=B.newDay(run);s.ban=0;s.spawnT=999;s.noHint=1;ui=A.newUi();A.use(s,run,ui);
  s.cust=[null,{an:'🐰',ty:'n',ord:[1,0,0,0,0,0],got:[0,0,0,0,0,0],pat:999,max:999,in:1,leave:0,sh:0,ag:9},null];
  tut={i:0,done:0,inv:!!fromInv,t:0,q:!!q};lastMode=q?'quick':lastMode;scr='tut';paused=false;show('none');$('dm').style.display='block';$('dmx').textContent='건너뛰기 ▶';$('home').style.display='none'}
 function tutTick(dt){if(!tut)return;s.spawnT=999;tut.t+=dt;s.t=Math.min(s.t,20);const m=s.mold[0];
@@ -402,7 +404,7 @@ $('tsk').onclick=()=>endTour();
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  if(s&&scr==='tut'){const m0=s.mold[0],fast=tut&&!tut.done&&(m0.s===3||m0.s===4)&&!tut.ready;acc+=dt*(fast?2.6:1);let n=0;while(acc>=B.DT&&n++<10){B.step(s,run,B.DT);acc-=B.DT;drain();tutTick(B.DT)}A.tickFx(dt);if(scr==='tut'){draw();tutDraw()}}
  else if(s&&scr==='demo'){acc+=dt;let n=0;while(acc>=B.DT&&n++<4){B.step(s,run,B.DT);acc-=B.DT;drain()}A.tickFx(dt);demoTick(dt);if(scr==='demo'){draw();demoDraw()}}
- else if(s&&scr==='game'){if(!paused){acc+=dt;let n=0;while(acc>=B.DT&&n++<4){B.step(s,run,B.DT);acc-=B.DT;drain();if(s.done||s.ph==='pick')break}if(s.ph==='pick'){acc=0;if($('qpk').style.display!=='block')qPickShow()}
+ else if(s&&scr==='game'){if(!paused){acc+=dt;let n=0;while(acc>=B.DT&&n++<4){B.step(s,run,B.DT);acc-=B.DT;drain();if(s.done)break}
   A.tickFx(dt);
   if(s.done){draw();if(run.mode==='quick')finishQuick();else finishDay();requestAnimationFrame(loop);return}}draw()}
  requestAnimationFrame(loop)}
