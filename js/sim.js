@@ -204,7 +204,9 @@ function spawnC(s,run){const free=[0,1,2].filter(i=>!s.cust[i]);if(!free.length)
  const ord=[0,0,0,0,0,0],nf=run.nf,wt=[],v5=V5(run),v6=V6(run);let tot=0,wv=1;const gk=wkr(run)==='gold';for(let f=0;f<nf;f++){const w=(v5?wv*(1+(v6?R.fuOrd6:R.fuOrd)*fuLv(run,f)):wv)*(gk&&f===5?2:1);wt.push(w);tot+=w;wv*=v6?R.ordG6:v5?R.ordG5:R.ordG}
  for(let i=0;i<n;i++){let x=rng()*tot,f=0;while(f<nf-1&&x>=wt[f]){x-=wt[f];f++}ord[f]++}
  const an=ty==='critic'?'🧐':R.an[Math.floor(rng()*R.an.length)];
- const base=({n:34,reg:38,hurry:19,vip:52,group:80,critic:42})[ty]*Math.max(.7,1-d*.02)*(1+.08*run.up.pat)*s.wea.pat*(1+.15*cn(run,'pat'))*Math.max(.6,1-.08*cn(run,'rush'))*(cn(run,'big')?.75:1)*(run.mode==='quick'?QPAT:1);
+ /* 12/14 사용자 '도와주기: 메뉴 보고 만들었는데 다 굽기도 전에 나가요 · 콤보 안 끊기게 넉넉히' (승인): 가게 도와주기(shop)만 레벨 감소 최대 30% → 15%, 최소 = 주문한 맛 한 판(두 면) 굽는 시간×2 + 4초 */
+ const SH=run.mode==='shop';let base=({n:34,reg:38,hurry:19,vip:52,group:80,critic:42})[ty]*(SH?Math.max(.85,1-d*.01):Math.max(.7,1-d*.02))*(1+.08*run.up.pat)*s.wea.pat*(1+.15*cn(run,'pat'))*Math.max(.6,1-.08*cn(run,'rush'))*(cn(run,'big')?.75:1)*(run.mode==='quick'?QPAT:1);
+ if(SH){let mx=0;ord.forEach((n,f)=>{if(n>0)mx=Math.max(mx,2*tSide(run,f))});base=Math.max(base,mx*2+4)}
  const pb=sp?base*.75:base;s.cust[sl]={an,ty,ord,got:[0,0,0,0,0,0],pat:pb,max:pb,in:0,leave:0,sh:0};if(sp){s.cust[sl].sp=sp;fx(s,{k:'qsp',sp,i:sl})}return true}
 function step(s,run,dt){
  if(s.ph==='pick')return;
