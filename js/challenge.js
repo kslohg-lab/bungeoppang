@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.57.1';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.58.0';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -60,12 +60,15 @@ function finishQuick(){const sc=Math.max(0,Math.round(s.net)),lv=s.qL|0,t=Math.r
  $('obd').innerHTML='<div class="sum" style="text-align:center"><div style="font-size:15px;opacity:.8">⚡ 무한 굽기 점수</div><div style="font-size:40px;font-weight:900;color:#c0397a">'+fmt(sc)+'</div>'+(nb?'<div style="color:#e8455a;font-weight:700">🎉 이번 주 내 최고 기록!</div>':'<div style="opacity:.8">이번 주 내 최고 '+fmt(q.sc)+'</div>')+'</div>'+
   '⚡ 도달 <b>'+(lv+1)+'단계</b> · ⏱️ '+mm+'분 '+ss+'초<br>🙋 손님 '+s.served+'명 · ✨ PERFECT '+s.perf+' · 😡 '+s.lost+' · 🗑️ 버린 것 '+s.burnt;
  /* ⚡ 12/13 아직 가게가 없으면: 점수(이번 기기 최고)의 10%를 가게 코인으로 (600~3,000) → 가게 열기 */
- const gift=shopNew()?qGift():0,rv=save.qriv;if(gift){$('obd').innerHTML+='<div class="sum" style="text-align:center;background:#fff1c8;margin-top:8px">🎁 점수만큼 가게 코인 <b style="font-size:22px;color:#e8642a">🪙'+fmt(gift)+'</b><br><small>최고 점수의 10% (600~3,000) · 한 판 더 하면 커질 수도 있어요</small></div>'}
+ const gift=shopNew()?qGift():0,rv=save.qriv;if(gift){$('obd').innerHTML+='<div class="sum" style="text-align:center;background:#fff1c8;margin-top:8px">🎁 점수만큼 가게 코인 <b style="font-size:22px;color:#e8642a">🪙'+fmt(gift)+'</b><br><small>최고 점수의 10% (600~3,000) · 한 판 더 하면 커질 수도 있어요</small>'+
+  /* 12/15 통계: 첫 판 끝 → 가게 열기 0% · 다음 날 재방문 0% → 내일 올 이유를 여기서 보여 줘요 */'<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #e0c08a;font-size:14px;line-height:1.5">📅 가게를 열면 <b>7일 동안 매일 선물</b><br>🪑 첫 가구 · 📦 가구 상자 · 🗺️ 동네 자리 · 🎫 강화권 · 🏅 메달 20 · 🎁 큰 상자 · 🦋 나비</div></div>'}
+ /* 12/15: 카톡·스레드·인스타 안 브라우저는 닫으면 다시 찾기 어려워요 → 앱·브라우저로 계속하기 */
+ if(inApp()&&!INSTALL.standalone()){$('obd').innerHTML+='<div class="sum" style="text-align:center;background:#e6f2ff;margin-top:8px;font-size:15px;line-height:1.5">📲 <b>'+inApp()+' 안 화면</b>이라 닫으면 다시 찾기 어려워요<br><button id="oapp" style="margin-top:4px;height:44px;padding:0 16px;font-size:16px;background:#bfe0ff;box-shadow:0 3px 0 #7fb0e0;color:#1f3a5a">📲 앱·브라우저로 계속하기</button></div>';setTimeout(()=>{const b=$('oapp');if(b)b.onclick=()=>{fun('v3');INSTALL.open()}},0)}
  if(rv&&rv.sc>0){const win=sc>rv.sc;$('obd').innerHTML+='<div class="sum" style="text-align:center;margin-top:8px">⚔️ '+esc(rv.n)+'님 <b>'+fmt(rv.sc)+'</b> vs 나 <b>'+fmt(sc)+'</b><br>'+(win?'🎉 이겼어요! 자랑해서 다시 도전받아요':'😤 '+fmt(rv.sc-sc+1)+'점만 더! 다시 해 봐요')+'</div>'}
  $('o5').style.display='none';$('o7').style.display=gift?'':'none';if(gift)$('o7').innerHTML='<span>🏪 내 붕어빵 가게 열기 (+🪙'+fmt(gift)+')</span><small>꾸미고 키우는 나만의 가게 · 코인은 바로 들어가요</small>';$('o6').style.display='';$('o6').textContent='📨 친구에게 이 점수 자랑';$('o1').textContent=gift?'⚡ 한 판 더':'🔁 한 판 더';$('o1').className=gift?'big sm':'big';$('o4').textContent='🏆 무한 굽기 순위표';$('ork').textContent='';show('over');mus('menu');
  if(nb&&window.JUICE&&sc>0){JUICE.confetti(90);snd('fanfare')}
  if(lb&&lb.qrank&&save.nick&&sc>0){$('ork').textContent='🏆 순위 확인 중…';Promise.resolve(pr).then(()=>lb.qrank(wid(),Math.max(sc,q.sc))).then(n=>{if(scr==='over'&&lastMode==='quick')$('ork').textContent='🏆 이번 주 무한 굽기 '+n+'위'}).catch(()=>{$('ork').textContent=''})}
- if(!save.nick)setTimeout(()=>{if(scr==='over')openNick('after')},700)}
+ /* 12/15 통계: 처음 온 사람(가게 선물이 보이는 끝 화면)은 이름 창이 가게 열기를 가려서 아무도 못 넘어감 → 자동으로 안 띄우고 작은 버튼으로 */if(!save.nick){if(gift){$('o7').after($('ork'));$('ork').innerHTML='<button id="onk" style="height:38px;padding:0 14px;font-size:15px">🏆 순위에 내 이름 올리기 ›</button>';$('onk').onclick=()=>openNick('after')}else setTimeout(()=>{if(scr==='over')openNick('after')},700)}}
 
 /* ---------- 판 · 하루 흐름 ---------- */
 function startRun(mode){lastMode='week';homeScr='menu';au();run=B.newRun(mode==='week'?weekSeed():(Math.random()*4294967296)>>>0,mode);B.giftAuto(run);run.wid=wid();run.sv=B.SIMV;pityApply();save.runs++;save.run={run};store();if(!save.goal){openGoal();return}startDay()}
@@ -73,6 +76,7 @@ function startRun(mode){lastMode='week';homeScr='menu';au();run=B.newRun(mode===
 function openGoal(){scr='goal';$('glc').textContent=fmt(B.cutRun(run,run.day))+'원';show('goal')}
 $('gl1').onclick=()=>{save.goal=1;store();snd('pop');startDay()};
 /* 🏪 가게를 아직 안 열어 봤으면 첫 선물 표시 */
+const inApp=()=>{const u=navigator.userAgent||'';return/KAKAOTALK/i.test(u)?'카톡':/Barcelona|Threads/i.test(u)?'스레드':/Instagram/i.test(u)?'인스타':/FBAN|FBAV/i.test(u)?'페이스북':/NAVER\(inapp|NAVER/i.test(u)?'네이버':/Line\//i.test(u)?'라인':/DaumApps/i.test(u)?'다음':''};
 const shopNew=()=>{try{return !localStorage.getItem('bpShopPubV1')}catch(e){return false}};
 function bkGift(){const n=shopNew()&&save.tut;$('bk').querySelector('small').textContent=n?'🎁 첫 선물이 기다려요!':'꾸미고 키우는 나만의 가게';$('bk').classList.toggle('gift',!!n)}
 /* 🃏 5단계마다 카드 고르기 (고르기 전엔 다음 날로 못 가요) */
@@ -418,6 +422,7 @@ $('snw').onclick=()=>{show(homeScr);NEWS.open()};INSTALL.bind($('sin'));INSTALL.
 if(save.q&&save.q.w<wid()&&!(save.qPrev&&save.qPrev.w>=save.q.w)){save.qPrev=save.q;store()}
 fit();renderMenu();toQm();{const go=new URLSearchParams(location.search).get('go');if(go==='50'){try{history.replaceState(null,'',location.pathname)}catch(e){}to50()}}
 /* ⚡ 12/13 처음 온 사람(가게도 챌린지도 처음): 단판 따라 하기부터 */
+if(inApp()&&!save.tut&&!(save.qruns>0)&&!INSTALL.standalone())fun('v2');
 if(showQinv()){}else if(window.BPFIRST&&!save.tut&&!(save.qruns>0)&&!inv){NEWS.check(true);setTimeout(()=>{if(scr==='menu')startTut(false,true)},150)}
 else if(!save.nick&&!save.tut){NEWS.check(true);if(!showInvite())openWel();INSTALL.nudge(false)}else if(showInvite()){}else if(oldRun){store();toast('규칙이 새로 바뀌어서 이번 판은 처음부터 해요')}else if(!NEWS.check(false))newWeek();INSTALL.nudge(!!save.nick||!!save.tut);setTimeout(()=>rankReward(0),2500);setTimeout(()=>qRankReward(0),4000);requestAnimationFrame(loop);
 })();
