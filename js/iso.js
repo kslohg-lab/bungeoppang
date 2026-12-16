@@ -121,7 +121,7 @@ const wallItemAt=(items,s)=>(items||[]).find(it=>WK[it.k]&&it.x===s.x&&it.y===s.
 const ROOM=[{n:5,g:0,p:0},{n:6,g:1,p:8000},{n:7,g:2,p:30000},{n:8,g:4,p:120000},{n:9,g:5,p:400000},{n:10,g:6,p:1200000},{n:11,g:6,p:3000000}];
 let N=4,TW=96,TH=48,WH=120,OX=225,OY=320;
 /* 🏢 2층 (11/10): FL=1 이면 2층을 그리는 중(카운터·문 없음, 계단 = 입구 옆 (N-2,0) · 11/11부터), ST=1 이면 1층 그 칸에 올라가는 계단 */
-let FL=0,ST=0;
+let FL=0,ST=0,FLN=2;/* 12/16 VOC '3층 손님도 2층 최고래요' → 지금 보는 층 번호(FLN) */
 /* 칸 크기 고정(5×5 기준 84) + 끌어서 둘러보기. 화면에 다 들어가면(작은 가게) 예전처럼 한눈에.
    FIT=true(🔍 전체 보기)면 작게 줄여서 한눈에. PAN = 끈 만큼 옮긴 거리(화면 밖으로 너무 못 가게 막음) */
 const FIX=108,ZMAX=160;/* 12/4 사용자 '첫 화면 허접 → 확대된 게 기본' 66→108 (손가락으로 줄이면 동네가 보여요) */let PAN={x:0,y:0},FIT=false,CAN=false,ZM=FIX,LFT=84;
@@ -449,7 +449,7 @@ function step2(dt,items){const seats=[];for(const it of items)if(FK[it.k]&&FK[it
   if(r)cust2.push({id:nid++,an:AN[Math.floor(Math.random()*AN.length)],x:N-1.5,y:.5,st:'go',seat:ch,route:r.slice(1).map(ctr),t:0,sh:['#7ec8ff','#ff9ab0','#9ad870','#ffd23a','#b48aff'][nid%5]})}}
  for(const c of cust2){c.t+=dt;if(c.bt>0)c.bt-=dt;
   if(c.seat&&!items.includes(c.seat.it)&&c.st!=='out'){c.st='out';const s=tileOf(c),r=bfs(s.gx,s.gy,N,blk,(x,y)=>x===S.gx&&y===S.gy);c.route=(r||[]).slice(1).map(ctr)}
-  if(c.st==='go'&&!c.route.length){c.st='sit';c.w=0;c.sd=14+Math.random()*12;c.tb=c.seat?tableFor(items,c.seat):null;say(c,['😍 2층 최고!','🌇 경치 좋다~','😋 여기서 먹을래요'][c.id%3]);actStart(c,cust2)}
+  if(c.st==='go'&&!c.route.length){c.st='sit';c.w=0;c.sd=14+Math.random()*12;c.tb=c.seat?tableFor(items,c.seat):null;say(c,['😍 '+FLN+'층 최고!','🌇 경치 좋다~','😋 여기서 먹을래요'][c.id%3]);actStart(c,cust2)}
   else if(c.st==='sit'){c.w=(c.w||0)+dt;if(c.tb&&!tbOk(items,c.tb))c.tb=null;actStep(c,dt);if(c.w>(c.sd||14)){c.tb=null;c.st='out';const s=tileOf(c),r=bfs(s.gx,s.gy,N,blk,(x,y)=>x===S.gx&&y===S.gy);c.route=(r||[]).slice(1).map(ctr);say(c,'잘 먹었어요 👋')}}
   if(c.st!=='sit'&&c.route.length){const tg=c.route[0],dx=tg.x-c.x,dy=tg.y-c.y,L=Math.hypot(dx,dy),sp=1.6*dt;if(L<=sp){c.x=tg.x;c.y=tg.y;c.route.shift()}else{c.x+=dx/L*sp;c.y+=dy/L*sp;c.mv=1}}else c.mv=0}
  cust2=cust2.filter(c=>!(c.st==='out'&&!c.route.length));for(const f of fx)f.l-=dt;fx=fx.filter(f=>f.l>0)}
@@ -739,7 +739,7 @@ function roomBox(){const a=iso(0,0),r=iso(N,0),l=iso(0,N),b=iso(N,N);return{x:(l
 function vilBack(look){for(const [k,x,y,w] of VBACK(N).sort((a,b)=>(a[1]+a[2])-(b[1]+b[2])))vprop(k,x,y,w)}
 function vilFront(L){for(const [k,x,y,w] of VFRONT(N))L.push({z:x+y+.5,f:()=>vprop(k,x,y,w)})}
 /* ---------- 전체 ---------- */
-function draw(t,look,items,o={}){FL=look.f2v?1:0;ST=look.st?1:0;JK=o.junk&&!FL?1:0;CAFE=look.cafe?1:0;MGI=look.mg&&window.ART_IMG&&window.ART_IMG[look.mg]&&window.ART_IMG[look.mg].naturalWidth?look.mg:null;const VL=!!o.vil&&!FL&&!(look.bg&&look.bg.im);VW=VL?310:420;layout(look.n,o.top||64,o.bottom||520,o.fit);
+function draw(t,look,items,o={}){FL=look.f2v?1:0;FLN=look.fl>=2?look.fl:2;ST=look.st?1:0;JK=o.junk&&!FL?1:0;CAFE=look.cafe?1:0;MGI=look.mg&&window.ART_IMG&&window.ART_IMG[look.mg]&&window.ART_IMG[look.mg].naturalWidth?look.mg:null;const VL=!!o.vil&&!FL&&!(look.bg&&look.bg.im);VW=VL?310:420;layout(look.n,o.top||64,o.bottom||520,o.fit);
  drawSky(look,t);drawGround(look,t);if(VL){vilGround(look);vilBack(look)}/* ✨ 주변 효과: 가게 뒤쪽 */if(o.fxB)o.fxB(roomBox());drawWalls(look,t,items);drawWallItems(items,t,o);drawFloor(look,t,o.edit,items);
  DECK=new Set();const DK=[];for(const it of items)if(isDeck(it)&&inRoom(it.x,it.y)){DECK.add(it.x+','+it.y);DK.push(it)}/* 🏠 마루 단은 바닥처럼 먼저 (뒤에서 앞으로) */DK.sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(it=>drawB(it,t,o.sel===it));
  const L=[];for(const it of items)if(FK[it.k]&&!isDeck(it)&&inRoom(it.x,it.y)){const lz=liftAt(it.x,it.y);L.push({z:(()=>{const C=cells(it);return C.reduce((a,q)=>a+q.x+q.y,0)/C.length})()+1+(FK[it.k].flat?-.9:0),f:lz?()=>{cx.save();cx.translate(0,-lz);drawB(it,t,o.sel===it);cx.restore()}:()=>drawB(it,t,o.sel===it)})}
