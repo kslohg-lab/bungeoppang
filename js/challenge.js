@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.59.8';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.59.9';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -51,7 +51,7 @@ function openQlb(){lbWk=2;$('lbtabs').style.display='none';$('lbtt').textContent
 const qWk=()=>save.q&&save.q.w===wid()?save.q:{w:wid(),sc:0,lv:0};
 let lastMode='week';
 function startQuick(){au();lastMode='quick';run=B.newRun((Math.random()*4294967296)>>>0,'quick');run.qmf=qmfOf();if(run.lg)run.lg.push([0,4,run.qmf]);run.wid=wid();run.sv=B.SIMV;save.qruns=(save.qruns|0)+1;store();
- s=B.newDay(run);ui=A.newUi();A.use(s,run,ui);scr='game';paused=false;acc=0;last=0;show('none');mus('bake')}
+ s=B.newDay(run);ui=A.newUi();A.use(s,run,ui);scr='game';paused=false;acc=0;last=0;show('none');mus('chal')}
 function finishQuick(){const sc=Math.max(0,Math.round(s.net)),lv=s.qL|0,t=Math.round(s.t),q=qWk(),nb=sc>q.sc,first=!save.q1;
  if(save.q&&save.q.w<wid())save.qPrev=save.q;if(nb){save.q={w:wid(),sc,lv,t}}save.qbest=Math.max(save.qbest|0,sc);save.q1=1;store();if(first)fun('c6');lastQ={w:wid(),sc,lv,t,seed:run.seed,lg:run.lg,nb};
  let pr=null;const lb=LB();if(lb&&lb.qsubmit&&save.nick&&sc>0&&nb)pr=lb.qsubmit({w:wid(),n:save.nick,sc,lv,t,seed:run.seed,lg:run.lg});
@@ -101,7 +101,7 @@ function openAssist(then){if(!B.canAssist(run)){then&&then();return}scr='cards';
  cdo.appendChild(c)}
 const asPill=()=>run&&run.as?'<span class="pill" style="background:#d8ecff">'+B.ASSIST.find(a=>a.k===run.as).e+' '+B.ASSIST.find(a=>a.k===run.as).n+'</span>':'';
 const cardPill=()=>run&&run.cards&&run.cards.length?'<span class="pill" style="background:#efe2ff">🃏 '+run.cards.map(c=>B.CK[c.split(':')[0]].e).join('')+'</span>':'';
-function startDay(){if(run&&B.cardStage(run)&&scr!=='cards'){openCards(()=>startDay());return}if(run&&B.canAssist&&B.canAssist(run)&&!run.as&&scr!=='cards'){openAssist(()=>startDay());return}fun('c4');s=B.newDay(run);ui=A.newUi();A.use(s,run,ui);prevBest=run.mode==='week'?ghostGet(run.day):null;ui.gh=prevBest;scr='game';paused=false;acc=0;last=0;show('none');mus('bake')}
+function startDay(){if(run&&B.cardStage(run)&&scr!=='cards'){openCards(()=>startDay());return}if(run&&B.canAssist&&B.canAssist(run)&&!run.as&&scr!=='cards'){openAssist(()=>startDay());return}fun('c4');s=B.newDay(run);ui=A.newUi();A.use(s,run,ui);prevBest=run.mode==='week'?ghostGet(run.day):null;ui.gh=prevBest;scr='game';paused=false;acc=0;last=0;show('none');mus('chal')}
 /* ---------- 순위표 보내기 ---------- */
 const LB=()=>window.LB&&!window.LB.off?window.LB:null;
 /* 12/12 VOC '처음엔 순위를 불러올 수 없어요, 들어가야 나와요': 순위 서버(lb.js)는 늦게 연결돼요 → 첫 화면이 먼저 뜨면 최대 15초 기다려요 */

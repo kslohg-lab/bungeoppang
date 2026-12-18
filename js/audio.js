@@ -39,19 +39,22 @@ const S={
  fanfare(){const m=[[67,0],[72,.12],[76,.24],[79,.36],[84,.54]];m.forEach(([n,t])=>{tone(NOTE(n),.3,'triangle',.11,t);tone(NOTE(n)/2,.3,'square',.025,t)});[72,76,79,84].forEach(n=>tone(NOTE(n),1.1,'triangle',.05,.54));for(let i=0;i<6;i++)tone(2400+Math.random()*1600,.1,'sine',.03,.6+i*.07)},
  pop(){tone(500,.07,'sine',.08,0,900)},
  /* 🔥 12/18 콤보 외침: 단계가 높을수록 높고 화려하게 · 끊김: 내려가는 소리 + 쨍그랑 */
- cw(o){const n=(o&&o.n)|0,b=n>=30?86:n>=20?84:n>=15?81:n>=10?79:n>=5?76:72;[0,4,7,12,16].forEach((x,i)=>{tone(NOTE(b+x),.2,'triangle',.09,i*.055);tone(NOTE(b+x)/2,.16,'square',.025,i*.055)});bell(NOTE(b+19),.7,.08,.28);nz(.35,.05,.25,'highpass',5000,9000,.8);if(n>=10)for(let i=0;i<6;i++)tone(2400+Math.random()*2200,.1,'sine',.035,.3+i*.06)},
+ cw(o){const n=(o&&o.n)|0,b=n>=50?79:n>=30?77:n>=20?74:72;[0,4,7,12].forEach((x,i)=>bell(NOTE(b+x),.6,.07,i*.08));bell(NOTE(b+16),1.1,.07,.34);bell(NOTE(b+19),1.2,.05,.34);for(let i=0;i<5;i++)tone(NOTE(b+24+[0,4,7,12,7][i]),.35,'sine',.025,.42+i*.05)},
+ /* 🎼 12/18 밤 콤보 계단: 콤보마다 맑은 오르골 소리가 도레미파솔… 한 칸씩 올라가요 (2옥타브 뒤엔 맨 위 음 근처에서 반짝) */
+ cnote(o){const n=Math.max(1,(o&&o.n)|0),SC=[0,2,4,5,7,9,11],i=Math.min(n-1,14),st=i<14?SC[i%7]+12*Math.floor(i/7):[19,21,23,24][n%4],f=NOTE(72+st);bell(f,.55,.08);tone(f*2,.25,'sine',.025,.02)},
  cbk(){[76,72,67,60].forEach((n,i)=>tone(NOTE(n),.16,'square',.04,i*.07));nz(.25,.08,.05,'highpass',3500,7000,1.2);tone(1800,.05,'triangle',.05,.08);tone(2600,.05,'triangle',.04,.13)},
  place(){tone(300,.08,'sine',.12,0,160);nz(.05,.05,0,'lowpass',800)}};
 function sfx(k,o){if(!cfg.fx||!S[k])return;try{if(!ctx())return;S[k](o)}catch(e){}}
 /* 🗣️ 콤보 목소리: 단계 외침(snd/v_<말>.mp3, 남자 아나운서) + 12/18 사용자 '격양된 여자 목소리로 콤보가 계속되는 느낌' → 3콤보부터 매번 여자 응원(snd/f_*.mp3, Pixabay floraphonic 'Woman Excited Cheers'), 콤보가 높을수록 더 신나는 소리·살짝 높게 */
-const VOX=new Set(['great','awesome','excellent','amazing']),VB={};
+/* 12/18 밤 사용자 '너무 별로 · 경박해' → 목소리 모두 끔(파일은 snd에 남겨 둠). 다시 켜려면 VOX·CHON */
+const VOX=new Set([]),VB={},CHON=false;
 const CH=[['f_yes1','f_ya2','f_yes3','f_yay1','f_wow2','f_ya1'],['f_yay2','f_wow1','f_woo2','f_yippee2','f_yippee1','f_yay3'],['f_woo1','f_woo3','f_yoohoo','f_woohoo','f_ya3','f_yes2']];
 let vEnd=0,chLast='';
 function ld(name){const a=ctx();if(!a||VB[name])return;VB[name]=1;fetch('snd/'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(x=>new Promise((ok,no)=>a.decodeAudioData(x,ok,no))).then(b=>{VB[name]=b}).catch(()=>{VB[name]=2})}
 /* 받아 둔 것만 바로 소리 (처음 받는 중이면 이번엔 건너뛰어요 — 늦게 나오면 어색해서) */
 function pf(name,rate,vol){const a=ctx();if(!a)return;const b=VB[name];if(!b){ld(name);return}if(b===1||b===2)return;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate||1;g.gain.value=vol||.9;s.connect(g);g.connect(FG);s.start();vEnd=a.currentTime+b.duration/(rate||1)}catch(e){}}
 function voice(w){if(!cfg.fx)return;const k=String(w).toLowerCase().replace(/[^a-z]/g,'');if(!VOX.has(k))return;pf('v_'+k,1,.95)}
-function cheer(n){if(!cfg.fx)return;const a=ctx();if(!a||a.currentTime<vEnd-.15)return;const L=CH[n>=20?2:n>=10?1:0];let k;do{k=L[Math.floor(Math.random()*L.length)]}while(k===chLast&&L.length>1);chLast=k;pf(k,1+Math.min(.12,(n-3)*.004),.85)}
+function cheer(n){if(!cfg.fx||!CHON)return;const a=ctx();if(!a||a.currentTime<vEnd-.15)return;const L=CH[n>=20?2:n>=10?1:0];let k;do{k=L[Math.floor(Math.random()*L.length)]}while(k===chLast&&L.length>1);chLast=k;pf(k,1+Math.min(.12,(n-3)*.004),.85)}
 /* 미리 받아 두기 (첫 판 시작 때) */
 function voicePre(){if(!cfg.fx||!ctx())return;[...VOX].forEach(k=>ld('v_'+k));CH.flat().forEach(ld)}
 /* 🌟 피버: 배경음악을 살짝 빠르게 */

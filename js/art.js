@@ -434,7 +434,7 @@ function drainFx(){const q=s.fx;s.fx=[];for(const f of q){
 /* 매 프레임 효과 움직이기 */
 function tickFx(dt){for(const q of ui.rg)q.l-=dt;ui.rg=ui.rg.filter(q=>q.l>0);if(ui.cb)ui.cb.l-=dt;
  if(s){const cb=s.combo|0,lc=ui.lc|0,AU=window.AUDIO;
-  if(cb>lc&&cb>=2){const p=at({a:'c',i:ui.lci|0});ui.cp=[{n:cb,x:Math.max(96,Math.min(354,p.x)),y:p.y-34,l:.9}];const w=cbWord(cb);
+  if(cb>lc&&AU)AU.sfx('cnote',{n:cb});if(cb>lc&&cb>=2){const p=at({a:'c',i:ui.lci|0});ui.cp=[{n:cb,x:Math.max(96,Math.min(354,p.x)),y:p.y-34,l:.9}];const w=cbWord(cb);
    if(!w&&cb>=3&&AU&&AU.cheer)AU.cheer(cb);if(w){ui.cw={w,n:cb,l:1.5};ui.shake=Math.max(ui.shake,cb>=10?.3:.2);if(AU){AU.sfx('cw',{n:cb});AU.voice&&AU.voice(w);AU.vib(cb>=10?[40,40,60]:35)}
     if(ui.pa.length<40)for(let k=0;k<14;k++){const a=k/14*Math.PI*2,v=120+Math.random()*90;ui.pa.push({e:k%3?'✨':cb>=10?'🌟':'⭐',x:225,y:440,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:.7+Math.random()*.3,s:16+Math.random()*10})}}}
   if(cb===0&&lc>=3&&s.ph==='play'){ui.brk={n:lc,l:1.2};ui.cw=null;if(AU){AU.sfx('cbk');AU.vib(60)}}
