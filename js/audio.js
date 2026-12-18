@@ -38,8 +38,18 @@ const S={
  combo(o){const n=(o&&(o.n||o.combo))|0,b=n>=20?84:n>=10?79:76;[0,4,7,12].forEach((x,i)=>tone(NOTE(b+x),.14,'square',.035,i*.05));bell(NOTE(b+12),.5,.07,.2)},
  fanfare(){const m=[[67,0],[72,.12],[76,.24],[79,.36],[84,.54]];m.forEach(([n,t])=>{tone(NOTE(n),.3,'triangle',.11,t);tone(NOTE(n)/2,.3,'square',.025,t)});[72,76,79,84].forEach(n=>tone(NOTE(n),1.1,'triangle',.05,.54));for(let i=0;i<6;i++)tone(2400+Math.random()*1600,.1,'sine',.03,.6+i*.07)},
  pop(){tone(500,.07,'sine',.08,0,900)},
+ /* 🔥 12/18 콤보 외침: 단계가 높을수록 높고 화려하게 · 끊김: 내려가는 소리 + 쨍그랑 */
+ cw(o){const n=(o&&o.n)|0,b=n>=30?86:n>=20?84:n>=15?81:n>=10?79:n>=5?76:72;[0,4,7,12,16].forEach((x,i)=>{tone(NOTE(b+x),.2,'triangle',.09,i*.055);tone(NOTE(b+x)/2,.16,'square',.025,i*.055)});bell(NOTE(b+19),.7,.08,.28);nz(.35,.05,.25,'highpass',5000,9000,.8);if(n>=10)for(let i=0;i<6;i++)tone(2400+Math.random()*2200,.1,'sine',.035,.3+i*.06)},
+ cbk(){[76,72,67,60].forEach((n,i)=>tone(NOTE(n),.16,'square',.04,i*.07));nz(.25,.08,.05,'highpass',3500,7000,1.2);tone(1800,.05,'triangle',.05,.08);tone(2600,.05,'triangle',.04,.13)},
  place(){tone(300,.08,'sine',.12,0,160);nz(.05,.05,0,'lowpass',800)}};
 function sfx(k,o){if(!cfg.fx||!S[k])return;try{if(!ctx())return;S[k](o)}catch(e){}}
+/* 🗣️ 콤보 목소리: snd/v_<말>.mp3 (VOX에 있는 것만, 파일이 오면 이름을 넣어요) */
+const VOX=new Set([]),VB={};
+function voice(w){if(!cfg.fx)return;const k=String(w).toLowerCase().replace(/[^a-z]/g,'');if(!VOX.has(k))return;const a=ctx();if(!a)return;
+ const go=b=>{try{const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=.9;s.connect(g);g.connect(FG);s.start()}catch(e){}};
+ if(VB[k]&&VB[k]!==1){go(VB[k]);return}if(VB[k]===1)return;VB[k]=1;fetch('snd/v_'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(x=>new Promise((ok,no)=>a.decodeAudioData(x,ok,no))).then(b=>{VB[k]=b;go(b)}).catch(()=>{delete VB[k]})}
+/* 🌟 피버: 배경음악을 살짝 빠르게 */
+function fever(on){try{if(el){el.preservesPitch=true;el.playbackRate=on?1.1:1}}catch(e){}}
 /* ---------- 진동 (안드로이드만, 아이폰은 조용히 무시) ---------- */
 function vib(ms){if(!cfg.fx)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 /* ---------- 배경음악: 곡 목록을 돌아가며, 바꿀 땐 살짝 줄였다 키워요 ---------- */
@@ -64,5 +74,5 @@ function unlock(){if(unlocked){ctx();return}unlocked=true;ctx();if(want&&cfg.mu)
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(el&&!el.paused){try{el.pause()}catch(e){}}if(AC)try{AC.suspend()}catch(e){}}
  else{if(AC)try{AC.resume()}catch(e){}if(el&&cur&&cfg.mu&&unlocked){const p=el.play();if(p&&p.catch)p.catch(()=>{})}}});
 function set(k,v){cfg[k]=v?1:0;save();if(k==='mu'){if(MG)MG.gain.value=v?1:0;if(v){if(want)music(want)}else stop()}}
-return{sfx,vib,music,set,get:()=>Object.assign({},cfg),unlock,ctx}})();
+return{sfx,voice,fever,vib,music,set,get:()=>Object.assign({},cfg),unlock,ctx}})();
 window.AUDIO=AUDIO;
