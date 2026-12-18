@@ -15,7 +15,11 @@ const FLOOR=[{n:'시멘트 바닥',e:'⬜',p:0,g:0},{n:'체크무늬 바닥',e:'
  {n:'파스텔 체크 타일',e:'🧁',p:3000,g:0},{n:'쪽모이 원목 마루',e:'🪵',p:15000,g:2},{n:'하늘 타일',e:'💙',p:25000,g:3},{n:'곰돌이 러그',e:'🧸',p:60000,g:3},{n:'무지개 모자이크',e:'🌈',p:150000,g:4},{n:'붕어빵 타일',e:'🐟',p:0,g:0,m:15},
  /* 🎨 11/13 추가 */
  {n:'레몬 체크',e:'🍋',p:2500,g:0},{n:'민트 체크',e:'🌿',p:2500,g:0},{n:'라벤더 체크',e:'💜',p:8000,g:1},{n:'화이트 원목',e:'🤍',p:25000,g:2},
- {n:'구름 카펫',e:'☁️',p:60000,g:3},{n:'딸기우유 대리석',e:'🍓',p:150000,g:4},{n:'초콜릿 타일',e:'🍫',p:400000,g:5},{n:'황금 결 대리석',e:'✨',p:1500000,g:6},/* ⭐ 11/19 별 200개 */{n:'은하수 바닥',e:'🌌',p:0,g:0,st:200}];
+ {n:'구름 카펫',e:'☁️',p:60000,g:3},{n:'딸기우유 대리석',e:'🍓',p:150000,g:4},{n:'초콜릿 타일',e:'🍫',p:400000,g:5},{n:'황금 결 대리석',e:'✨',p:1500000,g:6},/* ⭐ 11/19 별 200개 */{n:'은하수 바닥',e:'🌌',p:0,g:0,st:200},
+ /* 🆕 12/18 그림 바닥 12종 (tx = img/cafe 그림) */
+ {n:'딸기 체크 타일',e:'🍓',p:300000,g:3,tx:'fl_berry'},{n:'퍼즐 매트',e:'🧩',p:300000,g:3,tx:'fl_puzzle'},{n:'벚꽃잎 마루',e:'🌸',p:500000,g:3,tx:'fl_sakura'},{n:'라벤더 꽃 카펫',e:'💜',p:500000,g:3,tx:'fl_lav'},
+ {n:'민트 테라초',e:'🌿',p:700000,g:4,tx:'fl_terra'},{n:'구름 타일',e:'☁️',p:700000,g:4,tx:'fl_cloud'},{n:'파스텔 육각 타일',e:'🔷',p:900000,g:4,tx:'fl_hex'},{n:'체크 울 카펫',e:'🧣',p:900000,g:4,tx:'fl_plaid'},
+ {n:'헤링본 원목',e:'🪵',p:1500000,g:5,tx:'fl_herring'},{n:'꿀벌집 타일',e:'🍯',p:1500000,g:5,tx:'fl_honey'},{n:'별밤 카펫',e:'🌙',p:3000000,g:5,tx:'fl_star'},{n:'장미 대리석',e:'👑',p:6000000,g:6,tx:'fl_pmarble'}];
 const SIDE=[{n:'없음',e:'➖',p:0,g:0},{n:'화분',e:'🪴',p:700,g:0,sz:56},{n:'벤치',e:'🪑',p:2600,g:1,sz:60},{n:'등불',e:'🏮',p:5200,g:1,sz:66},{n:'나무',e:'🌳',p:9800,g:2,sz:96},{n:'자전거',e:'🚲',p:14000,g:2,sz:64},{n:'분수',e:'⛲',p:42000,g:3,sz:96},{n:'회전목마',e:'🎠',p:150000,g:4,sz:104},{n:'작은 타워',e:'🗼',p:320000,g:5,sz:124},{n:'대관람차',e:'🎡',p:600000,g:6,sz:134}];
 const MAS=[{n:'없음',e:'➖',p:0,g:0},{n:'강아지',e:'🐶',p:2400,g:0},{n:'고양이',e:'🐱',p:2400,g:0},{n:'토끼',e:'🐰',p:5200,g:1},{n:'판다',e:'🐼',p:16000,g:2},{n:'여우',e:'🦊',p:26000,g:2},{n:'사자',e:'🦁',p:52000,g:3},{n:'용',e:'🐉',p:210000,g:4},{n:'유니콘',e:'🦄',p:420000,g:5},{n:'황금 붕어',e:'🌟',p:0,g:0,st:100}];
 const LIT=[{n:'없음',e:'➖',p:0,g:0},{n:'전구줄',e:'💡',p:3200,g:1},{n:'별 조명',e:'⭐',p:12000,g:2},{n:'네온 불빛',e:'🌃',p:41000,g:3},{n:'샹들리에',e:'🔮',p:150000,g:4},{n:'오로라 조명',e:'🌌',p:520000,g:6}];
@@ -674,13 +678,13 @@ const DPH=324; /* 꾸미기 아래 판 높이 */
 const DG=[{k:'fur',n:'🪑 가구'},{k:'wf',n:'🧱 벽·바닥',sl:['wall','floor','sky']},{k:'dec',n:'🏮 장식',sl:['sign','awn','top','lit','sL','sR','mas','shape']},{k:'skin',n:'🏠 외관',sl:['skin']},{k:'room',n:'📐 넓히기'}];
 let dsub=0,fcat=2;
 /* 🆕 11/14 새로 나온 가구: 나온 날부터 2주 동안 'NEW' + 🆕 칸 (키 앞부분 → 나온 날) */
-const NEWP=[['cf_',Date.UTC(2026,11,6)],['r_',Date.UTC(2026,10,16)],['w_crown',Date.UTC(2026,10,16)],['c_',Date.UTC(2026,10,12)],['d_',Date.UTC(2026,10,13)],['w_mac',Date.UTC(2026,10,13)],['s_',Date.UTC(2026,10,14)],['v_',Date.UTC(2026,10,14)],['w_wheel',Date.UTC(2026,10,14)],['w_stock',Date.UTC(2026,10,14)],['bean_',Date.UTC(2026,10,14)],['mar_',Date.UTC(2026,10,14)],['lea_',Date.UTC(2026,10,14)],['cld_',Date.UTC(2026,10,14)]];
+const NEWP=[['sk_',Date.UTC(2026,11,18)],['pr_',Date.UTC(2026,11,18)],['sy_',Date.UTC(2026,11,18)],['be_',Date.UTC(2026,11,18)],['ty_',Date.UTC(2026,11,18)],['lg_',Date.UTC(2026,11,18)],['pt_',Date.UTC(2026,11,18)],['pm_',Date.UTC(2026,11,18)],['w_sakura',Date.UTC(2026,11,18)],['w_bclock',Date.UTC(2026,11,18)],['w_tshelf',Date.UTC(2026,11,18)],['w_ski',Date.UTC(2026,11,18)],['w_butter',Date.UTC(2026,11,18)],['w_macrame',Date.UTC(2026,11,18)],['w_window',Date.UTC(2026,11,18)],['w_balloon',Date.UTC(2026,11,18)],['w_stars',Date.UTC(2026,11,18)],['w_heart',Date.UTC(2026,11,18)],['w_pmirror',Date.UTC(2026,11,18)],['w_medal',Date.UTC(2026,11,18)],['cf_',Date.UTC(2026,11,6)],['r_',Date.UTC(2026,10,16)],['w_crown',Date.UTC(2026,10,16)],['c_',Date.UTC(2026,10,12)],['d_',Date.UTC(2026,10,13)],['w_mac',Date.UTC(2026,10,13)],['s_',Date.UTC(2026,10,14)],['v_',Date.UTC(2026,10,14)],['w_wheel',Date.UTC(2026,10,14)],['w_stock',Date.UTC(2026,10,14)],['bean_',Date.UTC(2026,10,14)],['mar_',Date.UTC(2026,10,14)],['lea_',Date.UTC(2026,10,14)],['cld_',Date.UTC(2026,10,14)]];
 /* 12/1 VOC: 12월 한정(xm) 가구는 12/1 0시(KST)에 사기가 열리니 그날부터 2주 동안 🆕 새로 나온 칸에 */const XMN=Date.UTC(2026,10,30,15);
 const isNewF=k=>{const it=IS.FK[k]||IS.WK[k],n=Date.now();if(it&&it.xm&&n>=XMN&&n<XMN+15*864e5)return true;const p=NEWP.find(([q])=>k.indexOf(q)===0);return!!p&&n<p[1]+15*864e5};
 /* 11/19 VOC '가구엔 가구만': 🪑 가구(앉는 것·탁자·수납/진열) / 🎀 소품(식물·조명·장식·특별·프리미엄) 두 묶음, 그 안에 작은 칸 */
 const FX=new Set(['shelf','books','cake','coffee','bcart','bbag','cboard','piano']);
-const FSUB={fur:[{k:'seat',n:'의자·소파',f:f=>!!f.seat},{k:'tbl',n:'탁자',f:f=>f.c==='sit'&&!f.seat},{k:'disp',n:'수납·진열',f:f=>FX.has(f.k)}],
- prop:[{k:'plant',n:'🪴 식물',f:f=>f.c==='plant'},{k:'star',n:'⭐ 별',f:f=>f.c==='star'},{k:'lit',n:'💡 조명',f:f=>f.c==='lit'},{k:'deco',n:'🧸 장식',f:f=>f.c==='deco'&&!FX.has(f.k)},{k:'sp',n:'✨ 특별',f:f=>f.c==='sp'&&!FX.has(f.k)},{k:'prem',n:'💎 프리미엄',f:f=>f.c==='prem'&&!f.seat}]};
+const FSUB={fur:[{k:'seat',n:'의자·소파',f:f=>!!f.seat},{k:'tbl',n:'탁자',f:f=>f.c==='sit'&&!f.seat},{k:'disp',n:'수납·진열',f:f=>FX.has(f.k)},{k:'pt',n:'칸막이',f:f=>!!f.pt}],
+ prop:[{k:'plant',n:'🪴 식물',f:f=>f.c==='plant'&&!f.pt},{k:'star',n:'⭐ 별',f:f=>f.c==='star'},{k:'lit',n:'💡 조명',f:f=>f.c==='lit'},{k:'deco',n:'🧸 장식',f:f=>f.c==='deco'&&!FX.has(f.k)&&!f.pt},{k:'sp',n:'✨ 특별',f:f=>f.c==='sp'&&!FX.has(f.k)},{k:'prem',n:'💎 프리미엄',f:f=>f.c==='prem'&&!f.seat}]};
 let fsub={fur:0,prop:0};
 const FCAT=[{k:'own',n:'📦 내 가구'},{k:'new',n:'🆕 새로 나온'},{k:'fur',n:'🪑 가구'},{k:'prop',n:'🎀 소품'},{k:'set',n:'🎁 세트'},{k:'wall',n:'🖼️ 벽 장식'}];
 if(IS.FUR.some(f=>isNewF(f.k)))fcat=1;
@@ -703,6 +707,7 @@ const AWC2=[['#e8584a','#fff6ec'],['#4a8ae8','#fff6ec'],['#4ab86a','#fff6ec'],['
 function slotPic(k,id){const box='display:block;margin:0 auto 2px;width:56px;height:40px;border-radius:9px;border:2px solid #7a5232;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);';
  if(k==='skin'&&id===0)return '<img src="img/sk/'+(save.room<=4?'d0':'d1')+'.webp" alt="" style="height:52px;display:block;margin:0 auto">';
  if(k==='wall'&&id<23)return '<img src="img/dw/w'+id+'.webp?v=1" alt="" style="'+box+'object-fit:cover">';
+ if(k==='floor'&&FLOOR[id]&&FLOOR[id].tx)return '<img src="img/cafe/'+FLOOR[id].tx+'.webp?v=1" alt="" loading="lazy" style="'+box+'object-fit:cover">';
  if(k==='floor'&&id<22)return '<img src="img/dw/f'+id+'.webp?v=1" alt="" style="'+box+'object-fit:cover">';
  if(k==='sky'&&SKYC[id]){const c=skyCols(id),st=SKY[id]&&/🌙|🌌|🌃/.test(SKY[id].e)?',radial-gradient(circle at 30% 30%,#fff 0 1.2px,transparent 1.6px),radial-gradient(circle at 70% 55%,#fff 0 1px,transparent 1.4px)':'',rb=SKY[id]&&SKY[id].e==='🌈'?'linear-gradient(180deg,#ff9a9a,#ffd27a,#fff59a,#9ae6a8,#9ad0ff,#c6a8ff)':'linear-gradient(180deg,'+c[0]+','+c[1]+')';return '<span style="'+box+'background:'+(st?st.slice(1)+',':'')+rb+'"></span>'}
  if(k==='awn'&&AWC2[id]){const a=AWC2[id],bg=a[0]==='rb'?'repeating-linear-gradient(90deg,#ff6a6a 0 8px,#ffb04a 8px 16px,#ffe45a 16px 24px,#6ad08a 24px 32px,#5ab0ff 32px 40px,#a07aff 40px 48px)':'repeating-linear-gradient(90deg,'+a[0]+' 0 9px,'+a[1]+' 9px 18px)';
@@ -749,7 +754,7 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
    b.onclick=()=>{if(lk){toast(f.xm?'🎄 12월 한정 가구는 12월에만 살 수 있어요 (산 건 언제든 놓아요)':lk.replace('🔒 ','')+'이 되면 살 수 있어요');snd('no');return}dpick=dpick===f.k?null:f.k;dsel=null;renderDeco()};L.appendChild(b)};
   if(fc==='set')IS.SETS.forEach(st=>{const its=IS.FUR.filter(f=>f.set===st.k),hv=its.filter(f=>placed(f.k)>0).length,h=document.createElement('div');h.className='cdh'+(hv===its.length?' done':'');h.innerHTML='<b></b><small>'+hv+'/'+its.length+(hv===its.length?' 완성! ✨+'+(st.b||IS.SET_BONUS):' · 다 놓으면 ✨+'+(st.b||IS.SET_BONUS))+'</small>';h.querySelector('b').textContent=st.n;L.appendChild(h);its.forEach(fcard)});
   else if(fc==='own'){/* 11/19 VOC: 보관함에 남은 게 없는(다 놓았거나 팔아서 0개) 가구는 안 보여요 — 놓은 가구는 가게에서 눌러 골라요 */const my=IS.FUR.concat(IS.WFUR).filter(f=>spare(f.k)>0).sort((a,b)=>b.p-a.p);if(my.length)my.forEach(fcard);else{const h=document.createElement('div');h.className='cdh';h.innerHTML='<b>보관함이 비었어요</b><small>산 가구를 📦 보관하면 여기 모여요 · 놓은 가구는 가게에서 눌러 골라요</small>';L.appendChild(h)}}
-  else if(fc==='new'){const nl=IS.FUR.concat(IS.WFUR).filter(f=>isNewF(f.k)).sort((a,b)=>a.p-b.p);if(nl.length)nl.forEach(fcard);else{const h=document.createElement('div');h.className='cdh';h.innerHTML='<b>지금은 새 가구가 없어요</b><small>새 가구가 나오면 2주 동안 여기 모여요</small>';L.appendChild(h)}}
+  else if(fc==='new'){/* 12/18 가장 최근에 나온 가구부터 (같은 날이면 싼 것부터) */const nD=k=>{const p=NEWP.find(([q])=>k.indexOf(q)===0);return p?p[1]:XMN},nl=IS.FUR.concat(IS.WFUR).filter(f=>isNewF(f.k)).sort((a,b)=>nD(b.k)-nD(a.k)||a.p-b.p);if(nl.length)nl.forEach(fcard);else{const h=document.createElement('div');h.className='cdh';h.innerHTML='<b>지금은 새 가구가 없어요</b><small>새 가구가 나오면 2주 동안 여기 모여요</small>';L.appendChild(h)}}
   else if(fc==='wall')IS.WFUR.forEach(fcard);
   else if(FSUB[fc]){const q=FSUB[fc][fsub[fc]]||FSUB[fc][0];IS.FUR.filter(f=>f.c!=='stair'&&q.f(f)).sort((a,b)=>a.p-b.p).forEach(fcard)}
   else IS.FUR.filter(f=>f.c===fc).sort((a,b)=>a.p-b.p).forEach(fcard);

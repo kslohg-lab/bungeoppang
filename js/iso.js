@@ -7,6 +7,44 @@ const {em,tx,rr,m2,lite,dark,animal}=A;const W=450;
 /* 가구 목록: p=가격, g=필요한 가게 등급, rot=돌릴 수 있음, seat=손님이 앉음, flat=바닥에 깔림
    c=분류(sit 의자·탁자 / plant 식물 / lit 조명 / deco 장식 / sp 특별), set=테마 세트, as=같은 모양으로 그리기(c1·c2 색) */
 const FUR=[
+ /* 🆕 12/18 새 가구 105종 (사용자 '가구 이쁘고 비싼거 100여 종 · 파티션·바닥·장식까지'): 테마 세트 6개×8 + 칸막이 12 + 벽 장식 12 + 자랑 장식 21 + 바닥 12 */
+ /* 🌸 벚꽃 카페 */
+ {k:'sk_chair',n:'벚꽃 카페 의자',e:'🌸',p:300000,g:4,rot:1,seat:1,set:'sakura',c:'sit'},{k:'sk_table',n:'벚꽃 원탁',e:'🌸',p:500000,g:4,set:'sakura',c:'sit'},{k:'sk_lamp',n:'벚꽃 등',e:'🏮',p:400000,g:4,glow:1,set:'sakura',c:'lit'},
+ {k:'sk_cake',n:'벚꽃 케이크 탑',e:'🧁',p:600000,g:4,set:'sakura',c:'deco'},{k:'sk_tree',n:'벚꽃 나무 화분',e:'🌸',p:800000,g:4,set:'sakura',c:'plant'},{k:'sk_mail',n:'벚꽃 우체통',e:'📮',p:900000,g:5,set:'sakura',c:'deco'},
+ {k:'sk_swing',n:'벚꽃 그네 벤치',e:'🌸',p:1200000,g:5,rot:1,seat:1,set:'sakura',c:'sit'},{k:'sk_bike',n:'꽃바구니 자전거',e:'🚲',p:1500000,g:5,rot:1,set:'sakura',c:'deco'},
+ /* 👑 공주 궁전 */
+ {k:'pr_chair',n:'공주 하트 의자',e:'👑',p:600000,g:5,rot:1,seat:1,set:'princess',c:'sit'},{k:'pr_rose',n:'장미 토피어리',e:'🌹',p:800000,g:5,set:'princess',c:'plant'},{k:'pr_candle',n:'크리스탈 촛대',e:'🕯️',p:1000000,g:5,glow:1,set:'princess',c:'lit'},
+ {k:'pr_table',n:'로열 티 테이블',e:'🫖',p:1200000,g:5,set:'princess',c:'sit'},{k:'pr_sofa',n:'공주 하트 소파',e:'💗',p:2000000,g:6,rot:1,seat:1,set:'princess',c:'sit'},{k:'pr_dress',n:'공주 드레스',e:'👗',p:2500000,g:6,set:'princess',c:'deco'},
+ {k:'pr_slipper',n:'유리 구두',e:'👠',p:3500000,g:6,set:'princess',c:'sp'},{k:'pr_harp',n:'황금 하프',e:'🎼',p:5000000,g:6,rot:1,set:'princess',c:'sp'},
+ /* 🌙 별빛 밤하늘 */
+ {k:'sy_moon',n:'초승달 의자',e:'🌙',p:700000,g:5,rot:1,seat:1,set:'starry',c:'sit'},{k:'sy_table',n:'별무늬 원탁',e:'⭐',p:900000,g:5,set:'starry',c:'sit'},{k:'sy_lamp',n:'초승달 스탠드',e:'🌙',p:1000000,g:5,glow:1,set:'starry',c:'lit'},
+ {k:'sy_tree',n:'별 열매 나무',e:'🌟',p:1200000,g:5,glow:1,set:'starry',c:'plant'},{k:'sy_box',n:'달 오르골',e:'🎵',p:1500000,g:5,set:'starry',c:'deco'},{k:'sy_cloud',n:'별 구름 소파',e:'☁️',p:1800000,g:6,rot:1,seat:1,set:'starry',c:'sit'},
+ {k:'sy_mobile',n:'별 모빌',e:'✨',p:2000000,g:6,glow:1,set:'starry',c:'deco'},{k:'sy_globe',n:'행성 조명',e:'🪐',p:4000000,g:6,glow:1,set:'starry',c:'lit'},
+ /* 🍓 딸기 디저트 */
+ {k:'be_chair',n:'딸기 암체어',e:'🍓',p:400000,g:4,rot:1,seat:1,set:'berry',c:'sit'},{k:'be_plant',n:'딸기 화분',e:'🍓',p:500000,g:4,set:'berry',c:'plant'},{k:'be_lamp',n:'딸기 램프',e:'🍓',p:700000,g:4,glow:1,set:'berry',c:'lit'},
+ {k:'be_table',n:'생크림 탁자',e:'🎂',p:800000,g:4,set:'berry',c:'sit'},{k:'be_milk',n:'딸기우유 병',e:'🥛',p:900000,g:5,set:'berry',c:'deco'},{k:'be_parfait',n:'딸기 파르페 탑',e:'🍨',p:1200000,g:5,set:'berry',c:'deco'},
+ {k:'be_sofa',n:'쇼트케이크 소파',e:'🍰',p:1500000,g:5,rot:1,seat:1,set:'berry',c:'sit'},{k:'be_cart',n:'딸기 수레',e:'🛒',p:3000000,g:5,rot:1,set:'berry',c:'sp'},
+ /* 🧸 곰돌이 장난감 */
+ {k:'ty_chair',n:'곰돌이 의자',e:'🧸',p:450000,g:4,rot:1,seat:1,set:'toy',c:'sit'},{k:'ty_balloon',n:'풍선 다발',e:'🎈',p:500000,g:4,set:'toy',c:'deco'},{k:'ty_bean',n:'곰돌이 빈백',e:'🧸',p:600000,g:4,rot:1,seat:1,set:'toy',c:'sit'},
+ {k:'ty_table',n:'블록 놀이 탁자',e:'🧱',p:700000,g:4,set:'toy',c:'sit'},{k:'ty_lamp',n:'곰돌이 스탠드',e:'💡',p:800000,g:5,glow:1,set:'toy',c:'lit'},{k:'ty_train',n:'장난감 기차',e:'🚂',p:1500000,g:5,rot:1,set:'toy',c:'deco'},
+ {k:'ty_carousel',n:'회전목마 오르골',e:'🎠',p:2500000,g:5,set:'toy',c:'sp'},{k:'ty_big',n:'대형 곰 인형',e:'🧸',p:3500000,g:6,set:'toy',c:'sp'},
+ /* 🏔️ 겨울 오두막 (언제나 살 수 있어요) */
+ {k:'lg_chair',n:'체크 안락의자',e:'🛋️',p:500000,g:4,rot:1,seat:1,set:'lodge',c:'sit'},{k:'lg_fir',n:'눈 전나무 화분',e:'🌲',p:500000,g:4,set:'lodge',c:'plant'},{k:'lg_table',n:'그루터기 탁자',e:'🪵',p:600000,g:4,set:'lodge',c:'sit'},
+ {k:'lg_bench',n:'통나무 벤치',e:'🪵',p:700000,g:4,rot:1,seat:1,set:'lodge',c:'sit'},{k:'lg_wood',n:'장작 더미',e:'🪵',p:800000,g:5,rot:1,set:'lodge',c:'deco'},{k:'lg_lantern',n:'눈 랜턴 가로등',e:'🏮',p:900000,g:5,glow:1,set:'lodge',c:'lit'},
+ {k:'lg_ski',n:'스키 거치대',e:'🎿',p:1200000,g:5,rot:1,set:'lodge',c:'deco'},{k:'lg_cocoa',n:'핫초코 가판대',e:'☕',p:3000000,g:5,rot:1,set:'lodge',c:'sp'},
+ /* 🧱 칸막이 12종 (pt=칸막이 칸에 보여요) */
+ {k:'pt_sakura',n:'벚꽃 울타리',e:'🌸',p:400000,g:3,rot:1,pt:1,c:'deco'},{k:'pt_rose',n:'장미 울타리',e:'🌹',p:400000,g:3,rot:1,pt:1,c:'deco'},{k:'pt_berry',n:'딸기 울타리',e:'🍓',p:450000,g:3,rot:1,pt:1,c:'deco'},
+ {k:'pt_block',n:'장난감 블록 벽',e:'🧱',p:500000,g:3,rot:1,pt:1,c:'deco'},{k:'pt_log',n:'통나무 울타리',e:'🪵',p:500000,g:3,rot:1,pt:1,c:'deco'},{k:'pt_bamboo',n:'대나무 칸막이',e:'🎋',p:600000,g:4,rot:1,pt:1,c:'deco'},
+ {k:'pt_hedge',n:'꽃 산울타리',e:'🌿',p:700000,g:4,rot:1,pt:1,c:'deco'},{k:'pt_glass',n:'유리 블록 벽',e:'🧊',p:1000000,g:4,rot:1,pt:1,c:'deco'},{k:'pt_heart',n:'하트 병풍',e:'💗',p:1200000,g:5,rot:1,pt:1,c:'deco'},
+ {k:'pt_star',n:'별밤 병풍',e:'🌙',p:1500000,g:5,rot:1,pt:1,c:'deco'},{k:'pt_stain',n:'꽃 유리 칸막이',e:'🪟',p:3000000,g:6,rot:1,pt:1,c:'deco'},{k:'pt_aqua',n:'수족관 칸막이',e:'🐠',p:6000000,g:6,rot:1,pt:1,c:'deco'},
+ /* 💎 자랑 장식 21종 (2층을 올린 가게 · 높은 등급) */
+ {k:'pm_slide',n:'무지개 미끄럼틀',e:'🌈',p:12000000,g:7,rot:1,f2:1,c:'prem'},{k:'pm_balloon',n:'무지개 열기구',e:'🎈',p:15000000,g:7,f2:1,c:'prem'},{k:'pm_doll',n:'공주 인형의 집',e:'🏠',p:15000000,g:7,f2:1,c:'prem'},
+ {k:'pm_star',n:'별똥별 조각상',e:'🌠',p:18000000,g:7,glow:1,f2:1,c:'prem'},{k:'pm_cake',n:'왕관 3단 케이크',e:'🎂',p:20000000,g:7,f2:1,c:'prem'},{k:'pm_mirror',n:'마법 거울',e:'🪞',p:22000000,g:8,glow:1,f2:1,c:'prem'},
+ {k:'pm_fish',n:'금붕어 수족관',e:'🐠',p:25000000,g:8,f2:1,c:'prem'},{k:'pm_unicorn',n:'유니콘 인형',e:'🦄',p:28000000,g:8,f2:1,c:'prem'},{k:'pm_swan',n:'크리스탈 백조',e:'🦢',p:30000000,g:8,f2:1,c:'prem'},
+ {k:'pm_tree',n:'나무 위 오두막',e:'🌳',p:35000000,g:9,f2:1,c:'prem'},{k:'pm_green',n:'유리 꽃 온실',e:'🌷',p:40000000,g:9,f2:1,c:'prem'},{k:'pm_music',n:'발레리나 오르골',e:'🩰',p:45000000,g:9,f2:1,c:'prem'},
+ {k:'pm_aurora',n:'오로라 수정등',e:'💎',p:50000000,g:9,glow:1,f2:1,c:'prem'},{k:'pm_fountain',n:'3단 대리석 분수',e:'⛲',p:60000000,g:10,f2:1,c:'prem'},{k:'pm_sakura',n:'대형 벚나무',e:'🌸',p:70000000,g:10,f2:1,c:'prem'},
+ {k:'pm_castle',n:'동화 성 모형',e:'🏰',p:80000000,g:10,f2:1,c:'prem'},{k:'pm_wheel',n:'미니 관람차',e:'🎡',p:100000000,g:11,f2:1,c:'prem'},{k:'pm_carousel',n:'황금 회전목마',e:'🎠',p:120000000,g:11,f2:1,c:'prem'},
+ {k:'pm_piano',n:'크리스탈 피아노',e:'🎹',p:140000000,g:11,rot:1,f2:1,c:'prem'},{k:'pm_carriage',n:'황금 호박 마차',e:'🎃',p:170000000,g:12,rot:1,f2:1,c:'prem'},{k:'pm_gold',n:'붕어빵 황금상',e:'🐟',p:200000000,g:12,glow:1,f2:1,c:'prem'},
  {k:'chair',n:'의자',e:'🪑',p:600,g:0,rot:1,seat:1,c:'sit'},
  /* 💛 12/5 첫 가구 선물 3종 (새로 연 가게만 · 상점엔 안 나와요 gift:1) */{k:'f1_chair',n:'붕어빵 쿠션 의자',e:'🪑',p:3000,g:0,rot:1,seat:1,gift:1,c:'sit'},{k:'f1_lamp',n:'붕어 등불',e:'🏮',p:3000,g:0,glow:1,gift:1,c:'lit'},{k:'f1_flower',n:'하트 꽃 화분',e:'🌷',p:3000,g:0,gift:1,c:'plant'},{k:'table',n:'탁자',e:'🍽️',p:1500,g:0,c:'sit'},{k:'plant',n:'화분',e:'🪴',p:800,g:0,c:'plant'},
  {k:'rug',n:'러그',e:'🟥',p:1200,g:0,flat:1,c:'deco'},{k:'bear',n:'곰 인형',e:'🧸',p:2000,g:0,c:'deco'},{k:'stand',n:'붕어 입간판',e:'🐟',p:2500,g:1,c:'deco'},
@@ -76,9 +114,9 @@ const FUR=[
  {k:'cboard',n:'메뉴 칠판',e:'📋',p:4000,g:1,rot:1,as:'board',set:'cafe',c:'deco'},
  /* 🏠 12/6 카페 구조 (사용자 '구조도 카페 느낌 · 평면에 가구만 있는 것 같다'): 한 단 높은 마루(위에 가구를 올려요) · 칸막이 · 창가 벤치 */
  {k:'cf_deck',n:'한 단 마루',e:'🟫',p:2500,g:1,flat:1,deck:1,rot:1,noimg:1,set:'cafe2',c:'deco'},
- {k:'cf_planter',n:'화분 칸막이',e:'🌿',p:4000,g:1,rot:1,set:'cafe2',c:'plant'},{k:'cf_lattice',n:'덩굴 칸막이',e:'🌿',p:5000,g:1,rot:1,set:'cafe2',c:'deco'},
+ {k:'cf_planter',n:'화분 칸막이',e:'🌿',p:4000,g:1,rot:1,pt:1,set:'cafe2',c:'plant'},{k:'cf_lattice',n:'덩굴 칸막이',e:'🌿',p:5000,g:1,rot:1,pt:1,set:'cafe2',c:'deco'},
  {k:'cf_wbench',n:'창가 벤치',e:'🛋️',p:6000,g:1,rot:1,seat:1,set:'cafe2',c:'sit'},{k:'cf_table',n:'하얀 사각 탁자',e:'⬜',p:3000,g:1,set:'cafe2',c:'sit'},{k:'cf_fig',n:'떡갈고무나무',e:'🪴',p:4500,g:1,set:'cafe2',c:'plant'},
- {k:'cf_books',n:'책장 칸막이',e:'📚',p:5500,g:1,rot:1,set:'cafe2',c:'deco'},{k:'cf_rattan',n:'라탄 아치 칸막이',e:'🌙',p:6500,g:1,rot:1,set:'cafe2',c:'deco'},
+ {k:'cf_books',n:'책장 칸막이',e:'📚',p:5500,g:1,rot:1,pt:1,set:'cafe2',c:'deco'},{k:'cf_rattan',n:'라탄 아치 칸막이',e:'🌙',p:6500,g:1,rot:1,pt:1,set:'cafe2',c:'deco'},
  {k:'csack',n:'원두 자루',e:'🫘',p:2500,g:1,emo:1,b:'#b8925a',z:.42,set:'cafe',c:'deco'},
  {k:'ccup',n:'대형 커피잔',e:'☕',p:8000,g:2,emo:1,b:'#e8d8c8',z:.62,set:'cafe',c:'deco'},
  {k:'skbench',n:'벚꽃 벤치',e:'🌸',p:5000,g:1,rot:1,seat:1,as:'bench',c1:'#ffb8cc',c2:'#e88aa8',set:'spring',c:'sit'},
@@ -98,7 +136,7 @@ const FUR=[
  {k:'bstatue',n:'황금 붕어 동상',e:'🏅',p:40000,g:3,as:'statue',set:'bungeo',c:'sp'},
  /* ⭐ 11/19 별 상점 가구 (코인으로는 못 사요 · stp = 별 값) */
  {k:'st_rug',n:'밤하늘 러그',e:'🌙',p:30000,g:0,flat:1,c:'star',stp:20},{k:'st_lamp',n:'별 조명',e:'🌟',p:40000,g:0,glow:1,c:'star',stp:25},{k:'st_sofa',n:'별빛 소파',e:'⭐',p:80000,g:0,rot:1,seat:1,c:'star',stp:40}];
-const SETS=[{k:'cafe',n:'☕ 카페 세트'},{k:'cafe2',n:'🪴 카페 인테리어 세트',b:1500},{k:'spring',n:'🌸 봄 소풍 세트'},{k:'winter',n:'❄️ 겨울 세트'},{k:'bungeo',n:'🐟 붕어빵 세트'},{k:'xmas',n:'🎄 크리스마스 세트 (12월 한정)'},{k:'cloud',n:'☁️ 구름 세트',b:3000},{k:'dessert',n:'🍰 디저트 세트',b:2000},{k:'sea',n:'🏖️ 바다 세트',b:2000},{k:'xmas2',n:'🧣 따뜻한 겨울 세트 (12월 한정)',b:2000},{k:'royal',n:'🏰 왕궁 세트',b:2500}]; /* b = 세트 보너스(없으면 SET_BONUS 400) — 비싼 구름 세트는 3,000 */
+const SETS=[{k:'cafe',n:'☕ 카페 세트'},{k:'cafe2',n:'🪴 카페 인테리어 세트',b:1500},{k:'spring',n:'🌸 봄 소풍 세트'},{k:'winter',n:'❄️ 겨울 세트'},{k:'bungeo',n:'🐟 붕어빵 세트'},{k:'xmas',n:'🎄 크리스마스 세트 (12월 한정)'},{k:'cloud',n:'☁️ 구름 세트',b:3000},{k:'dessert',n:'🍰 디저트 세트',b:2000},{k:'sea',n:'🏖️ 바다 세트',b:2000},{k:'xmas2',n:'🧣 따뜻한 겨울 세트 (12월 한정)',b:2000},{k:'royal',n:'🏰 왕궁 세트',b:2500},{k:'sakura',n:'🌸 벚꽃 카페 세트',b:5000},{k:'princess',n:'👑 공주 궁전 세트',b:8000},{k:'starry',n:'🌙 별빛 밤하늘 세트',b:7000},{k:'berry',n:'🍓 딸기 디저트 세트',b:5000},{k:'toy',n:'🧸 곰돌이 장난감 세트',b:6000},{k:'lodge',n:'🏔️ 겨울 오두막 세트',b:5000}]; /* b = 세트 보너스(없으면 SET_BONUS 400) — 비싼 구름 세트는 3,000 */
 const SET_BONUS=400;
 const FK={};FUR.forEach(f=>FK[f.k]=f);
 /* 🖼️ 벽 장식: 뒤쪽 두 벽에 거는 물건. 바닥 가구와 같은 save.fur에 담고 자리만 벽(왼쪽 벽 {x:-1,y:칸} · 오른쪽 벽 {x:칸,y:-1}).
@@ -108,9 +146,14 @@ const WFUR=[
  {k:'w_scroll',n:'붕어빵 족자',e:'📜',p:4000,g:1,s:1.05,c:'wall'},{k:'w_mirror',n:'둥근 거울',e:'🪞',p:6000,g:1,c:'wall'},{k:'w_shelf',n:'벽 선반',e:'🫙',p:9000,g:2,h:.5,s:1.08,c:'wall'},
  {k:'w_cert',n:'장인 상장',e:'🎖️',p:12000,g:2,c:'wall'},{k:'w_neon',n:'붕어 네온사인',e:'🐟',p:20000,g:3,glow:1,s:1.05,c:'wall'},{k:'w_plaque',n:'황금 붕어 방패',e:'🛡️',p:45000,g:3,c:'wall'},
  {k:'w_art',n:'명화 액자',e:'🎨',p:80000,g:4,s:1.08,c:'wall'},{k:'w_glass',n:'스테인드글라스',e:'🪟',p:150000,g:5,s:1.08,c:'wall'},{k:'w_relief',n:'황금 붕어 부조',e:'👑',p:400000,g:6,glow:1,s:1.08,c:'wall'},
- {k:'w_wreath',n:'크리스마스 리스',e:'🎄',p:30000,g:0,glow:1,xm:1,c:'wall'},{k:'w_mac',n:'마카롱 벽 선반',e:'🧁',p:40000,g:2,h:.5,s:1.08,c:'wall'},{k:'w_wheel',n:'배 키 장식',e:'⚓',p:20000,g:1,h:.5,s:1,c:'wall'},{k:'w_crown',n:'왕관 깃발',e:'🚩',p:30000,g:2,h:.5,s:1.05,c:'wall'},{k:'w_stock',n:'양말 선반',e:'🧦',p:30000,g:1,h:.5,s:1.08,xm:1,c:'wall'}];
+ {k:'w_wreath',n:'크리스마스 리스',e:'🎄',p:30000,g:0,glow:1,xm:1,c:'wall'},{k:'w_mac',n:'마카롱 벽 선반',e:'🧁',p:40000,g:2,h:.5,s:1.08,c:'wall'},{k:'w_wheel',n:'배 키 장식',e:'⚓',p:20000,g:1,h:.5,s:1,c:'wall'},{k:'w_crown',n:'왕관 깃발',e:'🚩',p:30000,g:2,h:.5,s:1.05,c:'wall'},{k:'w_stock',n:'양말 선반',e:'🧦',p:30000,g:1,h:.5,s:1.08,xm:1,c:'wall'},
+ /* 🆕 12/18 벽 장식 12종 */
+ {k:'w_sakura',n:'벚꽃 리스',e:'🌸',p:300000,g:3,c:'wall'},{k:'w_bclock',n:'딸기 벽시계',e:'🍓',p:400000,g:3,c:'wall'},{k:'w_tshelf',n:'곰돌이 벽 선반',e:'🧸',p:500000,g:3,h:.52,s:1.05,c:'wall'},
+ {k:'w_ski',n:'스키 리스',e:'🎿',p:500000,g:3,s:1.05,c:'wall'},{k:'w_butter',n:'나비 액자',e:'🦋',p:600000,g:4,c:'wall'},{k:'w_macrame',n:'무지개 마크라메',e:'🌈',p:700000,g:4,s:1.05,c:'wall'},
+ {k:'w_window',n:'튤립 꽃창',e:'🌷',p:900000,g:4,s:1.08,c:'wall'},{k:'w_balloon',n:'하트 풍선 장식',e:'🎈',p:1000000,g:4,s:1.05,c:'wall'},{k:'w_stars',n:'별 달 가랜드',e:'⭐',p:1200000,g:5,glow:1,s:1.1,c:'wall'},
+ {k:'w_heart',n:'하트 네온사인',e:'💗',p:1500000,g:5,glow:1,c:'wall'},{k:'w_pmirror',n:'왕관 거울',e:'👑',p:2500000,g:5,s:1.05,c:'wall'},{k:'w_medal',n:'황금 붕어 메달',e:'🏅',p:5000000,g:6,glow:1,s:1.05,c:'wall'}];
 /* 그림이 준비된 벽 장식만 여기에 (없는 파일을 매번 찾지 않게) */
-const WIMG=new Set(['w_frame','w_clock','w_hplant','w_scroll','w_mirror','w_shelf','w_cert','w_neon','w_plaque','w_art','w_glass','w_relief','w_wreath','w_mac','w_wheel','w_stock','w_crown']);const wImg=k=>WIMG.has(k)?ld('img/fu/'+k+'.webp'):null;
+const WIMG=new Set(['w_frame','w_clock','w_hplant','w_scroll','w_mirror','w_shelf','w_cert','w_neon','w_plaque','w_art','w_glass','w_relief','w_wreath','w_mac','w_wheel','w_stock','w_crown','w_sakura','w_bclock','w_tshelf','w_ski','w_butter','w_macrame','w_window','w_balloon','w_stars','w_heart','w_pmirror','w_medal']);const wImg=k=>WIMG.has(k)?ld('img/fu/'+k+'.webp'):null;
 const WK={};WFUR.forEach(f=>WK[f.k]=f);const CK=k=>FK[k]||WK[k];
 /* 벽 칸: 왼쪽 벽은 간판(0~2칸) 다음부터, 오른쪽 벽은 차양·메뉴판(1~3칸) 다음부터 끝까지. 창문 칸에 걸면 창문은 안 그려요 */
 const wallSlots=(n=N)=>{const L=[];for(let i=3;i<n;i++){L.push({x:-1,y:i});L.push({x:i,y:-1})}return L};
@@ -226,6 +269,16 @@ const STK={};
 const FIMG={f1_chair:{w:.66},f1_lamp:{w:.4},f1_flower:{w:.62},s_ring:{w:.62},s_coral:{w:.55},s_drift:{w:.72},s_shell:{w:.66,b:1},s_light:{w:.42},s_lounge:{w:.8,b:1},s_umb:{w:.8},s_boat:{w:.9,b:1},s_whale:{w:.9},r_stool:{w:.62},r_chair:{w:.66,b:1},r_candle:{w:.42},r_table:{w:.62},r_sofa:{w:.86,b:1},r_armor:{w:.5},r_coach:{w:.78,b:1},st_rug:{w:1},st_lamp:{w:.5},st_sofa:{w:.78,b:1},r_castle:{w:.9},v_log:{w:.6},v_pine:{w:.5},v_knit:{w:.68,b:1},v_cane:{w:.42},v_cocoa:{w:.75},v_snowsofa:{w:.82,b:1},v_globe:{w:.75},bean_p:{w:.74},bean_m:{w:.74},bean_l:{w:.74},mar_p:{w:.86},mar_k:{w:.86},lea_p:{w:.7,fr:1,b:1},lea_n:{w:.7,fr:1,b:1},cld_p:{w:.9,b:1,rb:-16},cld_s:{w:.9,b:1,rb:-16},d_donut:{w:.58},d_candy:{w:.52},d_cookie:{w:.72},d_mac_p:{w:.66,b:1},d_mac_m:{w:.66,b:1,fy:1},d_lolli:{w:.42},d_sofa:{w:.8,b:1,fy:1},d_cake:{w:.78},d_choco:{w:.95},c_white:{w:.72,b:1},c_pink:{w:.74,b:1},c_sky:{w:.7,b:1},c_night:{w:.72,b:1},c_pouf:{w:.6,b:1},c_table:{w:.95},c_tea:{w:.9,b:1},p_swan:{w:.66,b:1},chair:{w:.62,b:1},sofa:{w:.7,b:1},shelf:{w:.98},piano:{w:.9,b:1,by:1},bench:{w:.6},throne:{w:.72,b:1},cchair:{w:.58,fr:1,b:1},cboard:{w:.7},skbench:{w:.72,b:1},knit:{w:.7,b:1,by:1},
  stool:{w:.5},wchair:{w:.52,fr:1,b:1},ptable:{w:1.15,r:7},rattan:{w:.66,fr:1,b:1},barstool:{w:.4},beanbag:{w:.74},bartable:{w:.52},marble:{w:.86},leather:{w:.7,fr:1,b:1},cloud:{w:.9,b:1,rb:-16},gtable:{w:.82},
  table:{w:.9},plant:{w:.6},cf_planter:{w:.98,fy:1},cf_lattice:{w:.9,fy:1},cf_wbench:{w:.7,bk:.17},cf_table:{w:.66},cf_fig:{w:.52},cf_books:{w:.88},cf_rattan:{w:.86},bear:{w:.72},stand:{w:.62},lamp:{w:.5},tree:{w:.68},tank:{w:.82},ctable:{w:.78},pond:{w:1.05},fire:{w:.9,r:12},bcushion:{w:.82},bcart:{w:.95},bflag:{w:.55},bstatue:{w:.62}};
+/* 🆕 12/18 새 가구 그림 크기 (w = 칸 너비 대비, b = 뒷모습 그림 있음) */
+Object.assign(FIMG,{sk_chair:{w:.58,fr:1,b:1},sk_table:{w:.74},sk_lamp:{w:.42},sk_cake:{w:.5},sk_tree:{w:.7},sk_mail:{w:.5},sk_swing:{w:.9,fr:1,b:1},sk_bike:{w:.92},
+ pr_chair:{w:.66,fr:1,b:1},pr_rose:{w:.56},pr_candle:{w:.5},pr_table:{w:.74},pr_sofa:{w:.86,fr:1,b:1},pr_dress:{w:.6},pr_slipper:{w:.62},pr_harp:{w:.56},
+ sy_moon:{w:.68,fr:1,b:1},sy_table:{w:.72},sy_lamp:{w:.46},sy_tree:{w:.62},sy_box:{w:.56},sy_cloud:{w:.86,fr:1,b:1},sy_mobile:{w:.6},sy_globe:{w:.7},
+ be_chair:{w:.64,fr:1,b:1},be_plant:{w:.6},be_lamp:{w:.5},be_table:{w:.76},be_milk:{w:.5},be_parfait:{w:.48},be_sofa:{w:.82,fr:1,b:1},be_cart:{w:.8},
+ ty_chair:{w:.68,fr:1,b:1},ty_balloon:{w:.6},ty_bean:{w:.7,fr:1,b:1},ty_table:{w:.74},ty_lamp:{w:.6},ty_train:{w:1.05},ty_carousel:{w:.62},ty_big:{w:.78},
+ lg_chair:{w:.68,fr:1,b:1},lg_fir:{w:.6},lg_table:{w:.76},lg_bench:{w:.86,fr:1,b:1},lg_wood:{w:.82},lg_lantern:{w:.42},lg_ski:{w:.7},lg_cocoa:{w:.78},
+ pt_sakura:{w:.98,fy:1},pt_rose:{w:.98,fy:1},pt_berry:{w:.98,fy:1},pt_block:{w:.98,fy:1},pt_log:{w:.96,fy:1},pt_bamboo:{w:.98,fy:1},pt_hedge:{w:.98,fy:1},pt_glass:{w:.98,fy:1},pt_heart:{w:.94,fy:1},pt_star:{w:.94,fy:1},pt_stain:{w:.94,fy:1},pt_aqua:{w:.98,fy:1},
+ pm_slide:{w:.92},pm_balloon:{w:.62},pm_doll:{w:.74},pm_star:{w:.78},pm_cake:{w:.7},pm_mirror:{w:.56},pm_fish:{w:.66},pm_unicorn:{w:.84},pm_swan:{w:.72},pm_tree:{w:.9},pm_green:{w:.92},pm_music:{w:.7},
+ pm_aurora:{w:.6},pm_fountain:{w:.96},pm_sakura:{w:1.05},pm_castle:{w:.96},pm_wheel:{w:1},pm_carousel:{w:1},pm_piano:{w:.98},pm_carriage:{w:1.05},pm_gold:{w:.9}});
 const FUI={};function ld(src){let im=FUI[src];if(!im){im=new Image();im.decoding='async';im.src=src;FUI[src]=im}return im.complete&&im.naturalWidth?im:null}
 /* 11/8 파란 배경 그림자 다시 지운 그림 → 새로 받게 */const FV=new Set(['stool','wchair','ptable','rattan','barstool','beanbag','bartable','marble','leather','cloud','gtable']);
 function fuImg(k,back){if(!FK[k]||FK[k].noimg||!(FK[k].emo||FIMG[k]))return null;const q=FV.has(k)?'?v=2':'';if(back&&FIMG[k]&&FIMG[k].b){const b=ld('img/fu/'+k+'_b.webp'+q);if(b)return b}return ld('img/fu/'+k+'.webp'+q)}
@@ -503,7 +556,10 @@ function wallMotif(id,P,L,H,t){const f=MOT[WP[id]];if(f)f(P,L,H,t)}
 const FLR=[['#cfc9bd','#c4beb2',0],['#f6f0e4','#d2a46a',1],['#d8a86c','#c99a5e',2],['#9ed27a','#8cc46a',3],['#bdb7aa','#a8a296',4],['#c8283c','#b01e30',5],['#9ad0ff','#c8a8ff',6],['#fff','#fff',7],['#d9a066','#c98d55',8],['#cfeaff','#bfe0fb',9],['#e2b47c','#d6a66e',10],['#fff','#fff',11],['#fff3d6','#f6cf6a',12],
  /* 🎨 11/13 추가: 13~16 = 새 무늬 */
  ['#fff8d8','#ffe7a0',1],['#eefaf3','#bfe8d0',1],['#f3ecfb','#dccbf2',1],['#f1e6d2','#e6d6bc',8],['#d6ebff','#c8e2ff',13],['#fdebf1','#f6d6e1',14],['#7a4a2e','#6a3e25',15],['#fbf7f0','#f1e9da',16],
- /* ⭐ 11/19 별 200개: 은하수 바닥 (반짝이 무늬 6) */ ['#2a2660','#3a2f7a',6]];
+ /* ⭐ 11/19 별 200개: 은하수 바닥 (반짝이 무늬 6) */ ['#2a2660','#3a2f7a',6],
+ /* 🆕 12/18 그림 바닥 12종: [그림 오기 전 색, 색2, 20, 그림 이름(img/cafe)] — 그림 한 장이 2×2칸 */
+ ['#f1d9b8','#f7c8d4',20,'fl_berry'],['#f6d6dc','#cfe8d6',20,'fl_puzzle'],['#e9cfa8','#f6c6d2',20,'fl_sakura'],['#cbb8e6','#f4eefa',20,'fl_lav'],['#cfe8d8','#f2d6e0',20,'fl_terra'],['#cfe4f6','#ffffff',20,'fl_cloud'],
+ ['#f7d6dc','#cfe2f4',20,'fl_hex'],['#b8443c','#3f7a4a',20,'fl_plaid'],['#a8683c','#c88a58',20,'fl_herring'],['#f2c25a','#f8d98a',20,'fl_honey'],['#1e2a5a','#d6b860',20,'fl_star'],['#f6dde2','#d8b060',20,'fl_pmarble']];
 const PAS=['#ffd6e0','#cdf0dc','#fff1b8','#d4e9ff'];
 const AWC=[['#e8584a','#fff6ec'],['#4a8ae8','#fff6ec'],['#4ab86a','#fff6ec'],['#ff8ab0','#fff0f6'],['#ffcf3a','#fff6ec'],['rb'],['#2a3a7a','#ffd23a'],['#ffb0c8','#fff0f6'],['#d4a020','#fff3c0'],['#6a4ac8','#e8dcff']];
 const RB=['#ff5a5a','#ff9a3a','#ffd93a','#6ccf5a','#4aa8ff','#a85aff'];
@@ -590,6 +646,10 @@ function stairRail(){const n=N,h=WH*.28,lw=Math.max(2,TW*.03),a=iso(n-2+.06,.94)
 /* ⚡ 11/12 VOC(1위 가게) '가게 화면 움직일 때 버벅': 바닥 칸(최대 121칸×무늬)은 안 바뀌니 한 번 그려 두고 끌 때는 붙이기만 */
 let FC=null;
 function floorBase(f){
+ /* 🆕 12/18 그림 바닥: 그림 무늬를 바닥 전체에 (그림이 아직이면 두 색 체크) */
+ if(f[2]===20){const im=typeof Image!=='undefined'?cim(f[3]):null;if(im){const s=TW/200,Q=[iso(0,0),iso(N,0),iso(N,N),iso(0,N)];cx.save();poly(Q,null);cx.clip();cx.transform(s*.5,s*.25,-s*.5,s*.25,OX,OY);cx.fillStyle=cx.createPattern(im,'repeat');cx.fillRect(-20,-20,N*200+40,N*200+40);cx.restore();
+  for(let gx=0;gx<N;gx++)for(let gy=0;gy<N;gy++)poly([iso(gx,gy),iso(gx+1,gy),iso(gx+1,gy+1),iso(gx,gy+1)],null,'rgba(0,0,0,.035)',1);return}
+  for(let gx=0;gx<N;gx++)for(let gy=0;gy<N;gy++)poly([iso(gx,gy),iso(gx+1,gy),iso(gx+1,gy+1),iso(gx,gy+1)],(gx+gy)%2?f[1]:f[0],'rgba(0,0,0,.06)',1);return}
  for(let gx=0;gx<N;gx++)for(let gy=0;gy<N;gy++){const pts=[iso(gx,gy),iso(gx+1,gy),iso(gx+1,gy+1),iso(gx,gy+1)];let c=f[0];
   if(f[2]===1&&(gx+gy)%2)c=f[1];if(f[2]===4)c=(gx*7+gy*3)%3?f[0]:f[1];
   if(f[2]===6){c=(gx+gy)%2?f[0]:f[1]}let st=f[2]===0||f[2]===2||f[2]===4||f[2]===10?'rgba(0,0,0,.08)':null,lw=1;
@@ -614,7 +674,7 @@ function floorBase(f){
 }
 function drawFloor(look,t,edit,items){const f=FLR[look.floor|0]||FLR[0];
  if((look.floor|0)===0&&cafeFloor()){cafeTile()}else if(f[2]===12||f[2]===3||typeof document==='undefined')floorBase(f);else{
-  const key=[look.floor|0,N,TW,FL].join(','),m=8,w=Math.ceil(N*TW+2*m),h=Math.ceil(N*TH+2*m);
+  const key=[look.floor|0,N,TW,FL,f[2]===20&&cim(f[3])?1:0].join(','),m=8,w=Math.ceil(N*TW+2*m),h=Math.ceil(N*TH+2*m);
   if(!FC||FC.key!==key){try{const c=FC&&FC.c||document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),o=cx,ox=OX,oy=OY;cx=g;OX=m+N*TW/2;OY=m;try{floorBase(f)}finally{cx=o;OX=ox;OY=oy}FC={key,c}}catch(e){FC=null}}
   if(FC)cx.drawImage(FC.c,OX-N*TW/2-m,OY-m);else floorBase(f)}
  if(f[2]===6)for(let i=0;i<8;i++){const p=iso((i*.37%1)*N,(i*.71%1)*N);cx.globalAlpha=.3+.7*Math.abs(Math.sin(t*1.6+i));em('✨',p.x,p.y,TW*.14);cx.globalAlpha=1}
