@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.59.4';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.59.5';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -406,9 +406,9 @@ $('tsk').onclick=()=>endTour();
 
 /* ---------- 반복 ---------- */
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
- if(s&&scr==='tut'){const m0=s.mold[0],fast=tut&&!tut.done&&(m0.s===3||m0.s===4)&&!tut.ready;acc+=dt*(fast?2.6:1);let n=0;while(acc>=B.DT&&n++<10){B.step(s,run,B.DT);acc-=B.DT;drain();tutTick(B.DT)}A.tickFx(dt);if(scr==='tut'){draw();tutDraw()}}
+ if(s&&scr==='tut'){const m0=s.mold[0],fast=tut&&!tut.done&&(m0.s===3||m0.s===4)&&!tut.ready;acc+=dt*(fast?2.6:1)*A.tScale();let n=0;while(acc>=B.DT&&n++<10){B.step(s,run,B.DT);acc-=B.DT;drain();tutTick(B.DT)}A.tickFx(dt);if(scr==='tut'){draw();tutDraw()}}
  else if(s&&scr==='demo'){acc+=dt;let n=0;while(acc>=B.DT&&n++<4){B.step(s,run,B.DT);acc-=B.DT;drain()}A.tickFx(dt);demoTick(dt);if(scr==='demo'){draw();demoDraw()}}
- else if(s&&scr==='game'){if(!paused){acc+=dt;let n=0;while(acc>=B.DT&&n++<4){B.step(s,run,B.DT);acc-=B.DT;drain();if(s.done)break}
+ else if(s&&scr==='game'){if(!paused){acc+=dt*A.tScale();let n=0;while(acc>=B.DT&&n++<4){B.step(s,run,B.DT);acc-=B.DT;drain();if(s.done)break}
   A.tickFx(dt);
   if(s.done){draw();if(run.mode==='quick')finishQuick();else finishDay();requestAnimationFrame(loop);return}}draw()}
  requestAnimationFrame(loop)}

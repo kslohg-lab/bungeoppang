@@ -44,10 +44,10 @@ const S={
  place(){tone(300,.08,'sine',.12,0,160);nz(.05,.05,0,'lowpass',800)}};
 function sfx(k,o){if(!cfg.fx||!S[k])return;try{if(!ctx())return;S[k](o)}catch(e){}}
 /* 🗣️ 콤보 목소리: snd/v_<말>.mp3 (VOX에 있는 것만, 파일이 오면 이름을 넣어요) */
-const VOX=new Set([]),VB={};
+const VOX=new Set(['great','awesome','excellent','amazing','outstanding','phenomenal','legendary']),VB={};
 function voice(w){if(!cfg.fx)return;const k=String(w).toLowerCase().replace(/[^a-z]/g,'');if(!VOX.has(k))return;const a=ctx();if(!a)return;
  const go=b=>{try{const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=.9;s.connect(g);g.connect(FG);s.start()}catch(e){}};
- if(VB[k]&&VB[k]!==1){go(VB[k]);return}if(VB[k]===1)return;VB[k]=1;fetch('snd/v_'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(x=>new Promise((ok,no)=>a.decodeAudioData(x,ok,no))).then(b=>{VB[k]=b;go(b)}).catch(()=>{delete VB[k]})}
+ if(VB[k]&&VB[k]!==1){go(VB[k]);return}if(VB[k]===1)return;VB[k]=1;fetch('snd/v_'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(x=>new Promise((ok,no)=>a.decodeAudioData(x,ok,no))).then(b=>{VB[k]=b;go(b)}).catch(()=>{VB[k]=1})}/* 파일이 없으면 다시 안 받아요 */
 /* 🌟 피버: 배경음악을 살짝 빠르게 */
 function fever(on){try{if(el){el.preservesPitch=true;el.playbackRate=on?1.1:1}}catch(e){}}
 /* ---------- 진동 (안드로이드만, 아이폰은 조용히 무시) ---------- */

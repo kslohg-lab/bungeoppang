@@ -1427,7 +1427,7 @@ function loop(ts){let dt=Math.min(.05,(ts-last)/1000||0);last=ts;const t=ts/1000
  if(scr==='home'||scr==='deco'){dtE+=(dt-dtE)*.05;if(dtE>.022){slowT+=dt;if(slowT>2&&!lowFps)lowFps=true}else slowT=Math.max(0,slowT-dt);
   if(t-ovT>.25){ovT=t;ovC=ovOn()}const ov=ovC,gap=ov===2?1e9:ov===1?1/15:0;if(gap&&t-hLast<gap){hAcc=Math.min(.2,hAcc+dt);requestAnimationFrame(loop);return}hLast=t;dt=Math.min(.1,dt+hAcc);hAcc=0}
  if(window.__gal){window.__gal(t);requestAnimationFrame(loop);return}
- if(scr==='game'&&s){if(!paused){acc+=dt;let n=0;while(acc>=B.DT&&n++<4){B.step(s,run,B.DT);acc-=B.DT;drain();if(s.done)break}
+ if(scr==='game'&&s){if(!paused){acc+=dt*(A.tScale?A.tScale():1);let n=0;while(acc>=B.DT&&n++<4){B.step(s,run,B.DT);acc-=B.DT;drain();if(s.done)break}
   /* 💛 첫 장사는 손님 3명이면 끝 */if(save.f1n&&!(save.days|0)&&!s.f1e&&s.ph==='play'&&(s.served|0)>=3){s.f1e=1;s.t=Math.max(s.t,R.len-.05);toast('🎉 첫 손님 3명 성공! 오늘 장사는 여기까지')}
   A.tickFx(dt);
   if(s.done){drawGame();finishDay();requestAnimationFrame(loop);return}}drawGame()}
