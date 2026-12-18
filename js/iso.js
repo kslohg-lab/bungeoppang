@@ -523,7 +523,9 @@ function drawPet(look,t){const p0=iso(pet.x,pet.y),p={x:p0.x,y:p0.y-liftAt(pet.x
   shadow(p.x,p.y,w*.38);{const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,w*.55);g.addColorStop(0,'rgba(255,236,150,.55)');g.addColorStop(1,'rgba(255,236,150,0)');cx.fillStyle=g;cx.beginPath();cx.ellipse(p.x,p.y,w*.55,w*.24,0,0,7);cx.fill()}cx.save();cx.translate(p.x,p.y-b);if(pet.fr)cx.scale(-1,1);if(pet.mv)cx.rotate(Math.sin(t*10)*.04);cx.drawImage(im,-w/2,-h+TW*.03,w,h);cx.restore();return}
  shadow(p.x,p.y,TW*.16);em(look.mas.e,p.x,p.y-TW*.24-b,TW*.44)}
 /* ---------- 꾸밈 칸 그리기 ---------- */
-const WP=[null,null,null,null,'brick','plank','tile','marble','gold','straw','dots','sakura','heart','night','fish','stripeY','stripeM','gingham','cloudw','wainscot','rainbow','dessert','damask'];
+const WP=[null,null,null,null,'brick','plank','tile','marble','gold','straw','dots','sakura','heart','night','fish','stripeY','stripeM','gingham','cloudw','wainscot','rainbow','dessert','damask',
+ /* 🆕 12/18 그림 벽지 12종 (사용자 '장미 대리석 바닥과 어울리는 벽지 · 여러 개'): 'i:' + img/cafe 그림 */
+ 'i:wl_rose','i:wl_sakura','i:wl_star','i:wl_berry','i:wl_bear','i:wl_log','i:wl_lav','i:wl_mint','i:wl_cloud','i:wl_honey','i:wl_plaid','i:wl_stripe'];
 /* 🎀 새 벽지 무늬 (11/8): P(u,v) = 벽 위 점(u 가로 0~1, v 아래→위 0~1), L·H = 벽 길이·높이(px). 반짝임 없이 고정 무늬 */
 const heart=(x,y,s,c)=>{cx.fillStyle=c;cx.beginPath();cx.moveTo(x,y+s*.35);cx.bezierCurveTo(x-s*.9,y-s*.25,x-s*.35,y-s*.95,x,y-s*.45);cx.bezierCurveTo(x+s*.35,y-s*.95,x+s*.9,y-s*.25,x,y+s*.35);cx.fill()};
 const star5=(x,y,r,c)=>{cx.fillStyle=c;cx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fill()};
@@ -591,6 +593,8 @@ function drawWalls(look,t,items){const T=iso(0,0),Rc=iso(N,0),Lc=iso(0,N),wc=loo
  poly([T,Rc,up(Rc,WH),up(T,WH)],dark(wc,.08),dark(wc,.35));poly([Lc,T,up(T,WH),up(Lc,WH)],lite(wc,.05),dark(wc,.35));
  const CW=look.wall.id===0&&cafeWall(T,Rc,.1)&&cafeWall(Lc,T,0);if(CW){cx.strokeStyle='rgba(70,40,20,.5)';cx.lineWidth=2;cx.beginPath();cx.moveTo(T.x,T.y);cx.lineTo(T.x,T.y-WH);cx.stroke()}
  const lines=(n,col,lw,vert)=>{cx.strokeStyle=col;cx.lineWidth=lw;for(let i=1;i<n;i++){const u=i/n;if(vert){for(const [a,b] of [[iso(u*N,0),0],[iso(0,u*N),0]]){cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(a.x,a.y-WH);cx.stroke()}}else{const h=WH*u;cx.beginPath();cx.moveTo(Lc.x,Lc.y-h);cx.lineTo(T.x,T.y-h);cx.lineTo(Rc.x,Rc.y-h);cx.stroke()}}};
+ /* 🆕 12/18 그림 벽지: 벽 두 면에 그림 무늬를 벽 방향대로 (오른쪽 벽은 살짝 어둡게) — 그림이 오기 전엔 색만 */
+ if(wp&&wp.indexOf('i:')===0){const im=cim(wp.slice(2));if(im){const sc=WH*.55/300;for(const [a,b,dk] of [[Lc,T,0],[T,Rc,1]]){const L_=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/L_,uy=(b.y-a.y)/L_;cx.save();poly([a,b,up(b,WH),up(a,WH)],null);cx.clip();cx.transform(ux*sc,uy*sc,0,sc,a.x,a.y-WH);cx.fillStyle=cx.createPattern(im,'repeat');cx.fillRect(-10,-10,L_/sc+20,WH/sc+20);cx.restore();if(dk)poly([a,b,up(b,WH),up(a,WH)],'rgba(40,20,10,.08)')}}}
  if(wp==='brick'){lines(7,'rgba(110,40,20,.35)',1.2,0);lines(N*4,'rgba(110,40,20,.18)',1,1)}
  else if(wp==='plank')lines(N*3,'rgba(90,50,20,.3)',1.4,1);
  else if(wp==='tile'){lines(6,'rgba(150,150,140,.4)',1,0);lines(N*3,'rgba(150,150,140,.4)',1,1)}
@@ -735,7 +739,7 @@ function drawWallItem0(it,t,sel){const f=WK[it.k];if(!f)return;const hf=f.h||.56
  if(sel){cx.save();cx.setLineDash([5,4]);poly(wSlotPoly(it,hf),null,'#ffcf3a',2.5);cx.restore()}}
 function drawWallItems(items,t,o){const ws=(items||[]).filter(it=>isWallAt(it));
  if(o.wedit){const fr=wallSlots().filter(sl=>!wallItemAt(ws,sl));cx.save();cx.setLineDash([5,4]);cx.globalAlpha=.55+.25*Math.sin(t*5);for(const sl of fr)poly(wSlotPoly(sl,.56),'rgba(140,230,140,.28)','#3a9a4a',2);cx.restore()}
- for(const it of ws)drawWallItem(it,t,o.sel===it)}
+ for(const it of ws)drawWallItem(it,t,(o.sel===it||!!(o.msel&&o.msel.has(it))))}
 /* 화면 좌표 → 벽 칸 (없으면 null) */
 function wallAt(px,py,n){for(const sl of wallSlots(n)){const {c,k}=wPos(sl,.56),dx=px-c.x,dy=py-(c.y+k*dx);if(Math.abs(dx)<TW*.25&&Math.abs(dy)<WH*.26)return sl}return null}
 function counterUp(t,look,wall){const g=(look&&look.g)|0,lw=Math.max(1.4,TW*.024);if(g<1)return;if(!wall){if(g>=5){const p=iso(3.25,.35);em('🧺',p.x,p.y-TW*.12,TW*.3);em('🥖',p.x+TW*.05,p.y-TW*.24,TW*.18)}return}
@@ -801,8 +805,8 @@ function vilFront(L){for(const [k,x,y,w] of VFRONT(N))L.push({z:x+y+.5,f:()=>vpr
 /* ---------- 전체 ---------- */
 function draw(t,look,items,o={}){FL=look.f2v?1:0;FLN=look.fl>=2?look.fl:2;ST=look.st?1:0;JK=o.junk&&!FL?1:0;CAFE=look.cafe?1:0;MGI=look.mg&&window.ART_IMG&&window.ART_IMG[look.mg]&&window.ART_IMG[look.mg].naturalWidth?look.mg:null;const VL=!!o.vil&&!FL&&!(look.bg&&look.bg.im);VW=VL?310:420;layout(look.n,o.top||64,o.bottom||520,o.fit);
  drawSky(look,t);drawGround(look,t);if(VL){vilGround(look);vilBack(look)}/* ✨ 주변 효과: 가게 뒤쪽 */if(o.fxB)o.fxB(roomBox());drawWalls(look,t,items);drawWallItems(items,t,o);drawFloor(look,t,o.edit,items);
- DECK=new Set();const DK=[];for(const it of items)if(isDeck(it)&&inRoom(it.x,it.y)){DECK.add(it.x+','+it.y);DK.push(it)}/* 🏠 마루 단은 바닥처럼 먼저 (뒤에서 앞으로) */DK.sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(it=>drawB(it,t,o.sel===it));
- const L=[];for(const it of items)if(FK[it.k]&&!isDeck(it)&&inRoom(it.x,it.y)){const lz=liftAt(it.x,it.y);L.push({z:(()=>{const C=cells(it);return C.reduce((a,q)=>a+q.x+q.y,0)/C.length})()+1+(FK[it.k].flat?-.9:0),f:lz?()=>{cx.save();cx.translate(0,-lz);drawB(it,t,o.sel===it);cx.restore()}:()=>drawB(it,t,o.sel===it)})}
+ DECK=new Set();const DK=[];for(const it of items)if(isDeck(it)&&inRoom(it.x,it.y)){DECK.add(it.x+','+it.y);DK.push(it)}/* 🏠 마루 단은 바닥처럼 먼저 (뒤에서 앞으로) */DK.sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(it=>drawB(it,t,(o.sel===it||!!(o.msel&&o.msel.has(it)))));
+ const L=[];for(const it of items)if(FK[it.k]&&!isDeck(it)&&inRoom(it.x,it.y)){const lz=liftAt(it.x,it.y);L.push({z:(()=>{const C=cells(it);return C.reduce((a,q)=>a+q.x+q.y,0)/C.length})()+1+(FK[it.k].flat?-.9:0),f:lz?()=>{cx.save();cx.translate(0,-lz);drawB(it,t,(o.sel===it||!!(o.msel&&o.msel.has(it))));cx.restore()}:()=>drawB(it,t,(o.sel===it||!!(o.msel&&o.msel.has(it))))})}
  if((FL||ST)&&o.stTag)L.push({z:N+40,f:stairTag});
  if(FL)L.push({z:N,f:stairRail});else{if(ST)L.push({z:N,f:stairUp});
  L.push({z:.2,f:()=>counterUp(t,look,true)});L.push({z:1.4,f:()=>{drawCounter(t,look);counterUp(t,look,false)}});{const a=SIDE_L(),b=SIDE_R();L.push({z:a.gx+a.gy,f:()=>drawSide(look.sL,a)});L.push({z:b.gx+b.gy,f:()=>drawSide(look.sR,b)})}mgFront(t,look,items,L);staffFront(t,look,L);if(VL)vilFront(L);if(look.mas&&look.mas.e&&look.mas.e!=='➖')L.push({z:pet.x+pet.y,f:()=>drawPet(look,t)})}
@@ -817,6 +821,9 @@ function draw(t,look,items,o={}){FL=look.f2v?1:0;FLN=look.fl>=2?look.fl:2;ST=loo
    cx.strokeStyle='rgba(70,45,25,.8)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(p.x,y-WH*.6);cx.lineTo(p.x,y+2);cx.stroke();cx.drawImage(pd,p.x-w/2,y,w,h)}}
  if(look.xmas&&window.SNOW)SNOW(cx,t,40,Math.min(800,OY+N*TH+40),Math.round(30+N*3));
  if(!FL)for(const f of fx){cx.globalAlpha=Math.max(0,f.l);em(f.e,f.x,f.y-(1-f.l)*30,22);cx.globalAlpha=1}
+ /* 📦 12/18 여러 개 고르기: 고른 가구마다 파란 칸 + ✔ 표시 */
+ if(o.msel&&o.msel.size){const pu=.75+.25*Math.sin(t*5);for(const it of o.msel){let c;if(WK[it.k]){if(!isWallAt(it))continue;c=wPos(it,WK[it.k].h||.56).c;c={x:c.x,y:c.y-TW*.2}}else if(FK[it.k]&&inRoom(it.x,it.y)){const C=cells(it),lz=liftAt(it.x,it.y);cx.save();cx.translate(0,-lz);cx.globalAlpha=pu;for(const q of C)poly([iso(q.x,q.y),iso(q.x+1,q.y),iso(q.x+1,q.y+1),iso(q.x,q.y+1)],'rgba(70,150,255,.12)','#2a7ff0',2.5);cx.restore();cx.globalAlpha=1;const m=iso(C.reduce((a,q)=>a+q.x,0)/C.length+.5,C.reduce((a,q)=>a+q.y,0)/C.length+.5);c={x:m.x,y:m.y-lz-TW*.62}}else continue;
+  const r=Math.max(7,TW*.13);cx.beginPath();cx.arc(c.x,c.y,r+2,0,7);cx.fillStyle='#fff';cx.fill();cx.beginPath();cx.arc(c.x,c.y,r,0,7);cx.fillStyle='#2a7ff0';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=Math.max(2,r*.32);cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(c.x-r*.45,c.y);cx.lineTo(c.x-r*.1,c.y+r*.38);cx.lineTo(c.x+r*.5,c.y-r*.35);cx.stroke()}}
  if(o.ghost&&o.ghost.ok!==undefined){const g=o.ghost;cx.globalAlpha=.5+.2*Math.sin(t*6);for(const q of(g.k?cellsOf(g.k,g.x,g.y,g.d):[{x:g.x,y:g.y}]))poly([iso(q.x,q.y),iso(q.x+1,q.y),iso(q.x+1,q.y+1),iso(q.x,q.y+1)],g.ok?'rgba(120,220,120,.5)':'rgba(255,90,90,.5)');cx.globalAlpha=1}}
 function tick(dt,items,rate){if(FL){step2(dt,items);return}step(dt,items,rate);petStep(dt,items)}
 return{isDeck,deckH:()=>DH(),itemAtPx:(L,x,y,sk)=>itemAtPx(L,x,y,sk),isStair:(x,y,n)=>isSt(x,y,n),STT,wallMotif,isWide,cells,occAt,fitAt,nextRot,fixWide,fixDoor,seatCount,imgReady:k=>FK[k]&&FK[k].deck?!!cim('plank'):WK[k]?(!WIMG.has(k)||!!wImg(k)):!FK[k]||FK[k].noimg||!(FK[k].emo||FIMG[k])||!!fuImg(k),WFUR,WK,CK,wallSlots,wallAt:(x,y,n)=>wallAt(x,y,n),wallItemAt,isWallAt,bounce,get cust(){return cust},qLine:it=>qLine(it),FUR,FK,SETS,SET_BONUS,thumb,ROOM,draw,pan(dx,dy){PAN.x+=dx;PAN.y+=dy},resetPan(){PAN={x:0,y:0}},canPan:()=>CAN,get fit(){return FIT},set fit(v){FIT=!!v;if(!FIT&&ZM<=LFT+.5)ZM=Math.max(FIX,LFT*1.3)},

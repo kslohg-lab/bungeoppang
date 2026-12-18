@@ -10,7 +10,11 @@ const WALL=[{n:'크림 벽',e:'⬜',p:0,g:0,c:'#fff3dc'},{n:'하늘색 벽',e:'�
  {n:'딸기우유 줄무늬',e:'🍓',p:2500,g:0,c:'#ffe6ee'},{n:'물방울 벽지',e:'⚪',p:6000,g:1,c:'#fff4d6'},{n:'벚꽃 벽지',e:'🌸',p:15000,g:2,c:'#fdebf1'},{n:'하트 벽지',e:'💗',p:40000,g:3,c:'#ffe3ea'},{n:'밤하늘 별 벽지',e:'🌙',p:120000,g:4,c:'#2f3a6e'},{n:'붕어빵 무늬 벽지',e:'🐟',p:0,g:0,m:15,c:'#fff0cf'},
  /* 🎨 11/13 추가: 싼 파스텔부터 고급 벽지까지 */
  {n:'레몬 줄무늬',e:'🍋',p:2000,g:0,c:'#fff8d8'},{n:'민트 줄무늬',e:'🌿',p:2000,g:0,c:'#eefaf3'},{n:'라벤더 체크',e:'💜',p:8000,g:1,c:'#f3ecfb'},{n:'구름 하늘 벽지',e:'☁️',p:30000,g:2,c:'#cfe6ff'},
- {n:'원목 웨인스코팅',e:'🪵',p:60000,g:3,c:'#f6eddc'},{n:'무지개 파스텔 벽',e:'🌈',p:180000,g:4,c:'#ffffff'},{n:'디저트 가게 벽지',e:'🧁',p:1200000,g:5,c:'#ffe4ec'},{n:'로열 다마스크',e:'👑',p:3000000,g:6,c:'#3e2a5c'}];
+ {n:'원목 웨인스코팅',e:'🪵',p:60000,g:3,c:'#f6eddc'},{n:'무지개 파스텔 벽',e:'🌈',p:180000,g:4,c:'#ffffff'},{n:'디저트 가게 벽지',e:'🧁',p:1200000,g:5,c:'#ffe4ec'},{n:'로열 다마스크',e:'👑',p:3000000,g:6,c:'#3e2a5c'},
+ /* 🆕 12/18 그림 벽지 12종 (tx = img/cafe 그림, 새 바닥과 짝) */
+ {n:'장미 대리석',e:'👑',p:6000000,g:6,c:'#f6dde2',tx:'wl_rose'},{n:'벚꽃 가지 벽지',e:'🌸',p:500000,g:3,c:'#fbdde3',tx:'wl_sakura'},{n:'별밤 벽지',e:'🌙',p:3000000,g:5,c:'#1e2a5a',tx:'wl_star'},{n:'딸기 벽지',e:'🍓',p:300000,g:3,c:'#fbf1e2',tx:'wl_berry'},
+ {n:'곰돌이 벽지',e:'🧸',p:700000,g:4,c:'#cfe0f2',tx:'wl_bear'},{n:'통나무 벽',e:'🪵',p:1500000,g:5,c:'#b07a4c',tx:'wl_log'},{n:'라벤더 꽃 벽지',e:'💜',p:500000,g:3,c:'#c8b6dc',tx:'wl_lav'},{n:'민트 물방울 벽지',e:'🌿',p:300000,g:3,c:'#bfe2d2',tx:'wl_mint'},
+ {n:'구름 벽지',e:'☁️',p:700000,g:4,c:'#bcdcf2',tx:'wl_cloud'},{n:'꿀벌집 벽지',e:'🍯',p:1500000,g:5,c:'#f6dc8a',tx:'wl_honey'},{n:'체크 울 벽지',e:'🧣',p:900000,g:4,c:'#e8d6b4',tx:'wl_plaid'},{n:'장미 줄무늬 벽지',e:'🌹',p:1200000,g:5,c:'#f6d2d6',tx:'wl_stripe'}];
 const FLOOR=[{n:'시멘트 바닥',e:'⬜',p:0,g:0},{n:'체크무늬 바닥',e:'🏁',p:1400,g:0},{n:'나무 바닥',e:'🪵',p:4800,g:1},{n:'잔디',e:'🌱',p:11000,g:2},{n:'돌길',e:'🪨',p:36000,g:3},{n:'레드카펫',e:'🟥',p:110000,g:4},{n:'별빛 유리 바닥',e:'💎',p:320000,g:5},
  {n:'파스텔 체크 타일',e:'🧁',p:3000,g:0},{n:'쪽모이 원목 마루',e:'🪵',p:15000,g:2},{n:'하늘 타일',e:'💙',p:25000,g:3},{n:'곰돌이 러그',e:'🧸',p:60000,g:3},{n:'무지개 모자이크',e:'🌈',p:150000,g:4},{n:'붕어빵 타일',e:'🐟',p:0,g:0,m:15},
  /* 🎨 11/13 추가 */
@@ -297,7 +301,7 @@ const HB={x:225,base:470,h:380,w:380},VB={x:225,base:580,h:440,w:400};
 function drawHome(t,deco){
  cx.fillStyle='#4a3426';cx.fillRect(0,0,W,H);
  if(deco&&(dtabK()==='skin'||dtabK()==='fx')){SV.preview(t,myD(prev),0,H-DPH+30);return}
- if(deco){const lk=look(prev);lk.staff={};IS.draw(t,lk,FUR(),{top:56,bottom:H-DPH,edit:dtabK()==='fur',sel:dsel,ghost:dghost,noCust:true,wedit:dtabK()==='fur'&&(FCAT[fcat].k==='wall'||!!(dpick&&IS.WK[dpick])||!!(dsel&&IS.WK[dsel.k]))});
+ if(deco){const lk=look(prev);lk.staff={};IS.draw(t,lk,FUR(),{top:56,bottom:H-DPH,edit:dtabK()==='fur',sel:dsel,msel:dmul,ghost:dghost,noCust:true,wedit:dtabK()==='fur'&&(FCAT[fcat].k==='wall'||!!(dpick&&IS.WK[dpick])||!!(dsel&&IS.WK[dsel.k]))});
   if(F2V){rr(W/2-46,62,92,30,15,'rgba(255,241,196,.95)');tx('🏢 '+FLN(),W/2,77,16,'#5a3a22','center')}
   if(dtabK()==='shape'){const sid=id_('shape',prev);rr(W-150,64,138,108,18,'rgba(255,248,236,.95)');bread(W-81,110,.9,'#e8a840',{shp:sid});tx(MSH[sid].n,W-81,154,14,'#5a3a22','center','#fff')}}
  else{const fk=eqG('fx')|0;IS.draw(t,look(null),FUR(),{top:64,bottom:518,junk:!F2V,stTag:true,vil:1,fxB:fk?()=>SFX.draw(cx,t,fk,HB,{n:lowFps?5:9,sc:.6,edge:1}):null});if(fk)SFX.draw(cx,t,fk,HB,{front:true,n:lowFps?5:9,sc:.6,edge:1});if(F2V){rr(W/2-46,176,92,30,15,'rgba(255,241,196,.95)');tx('🏢 '+FLN(),W/2,191,16,'#5a3a22','center')}const g=cx.createLinearGradient(0,470,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(30,18,10,.55)');cx.fillStyle=g;cx.fillRect(0,470,W,330);hud();
@@ -672,7 +676,7 @@ function renderLed(){const r=BIZ.rates(save,bctx()),L=BIZ.ledger(save,Date.now()
  $('lb').innerHTML=h;{const T=coachTips().slice(0,3);$('lb').querySelectorAll('[data-co]').forEach(el=>el.onclick=()=>{const x=T[+el.dataset.co];if(x){snd('tap');x.go('led')}})}}
 $('l1').onclick=()=>openUp('led',0);$('lx').onclick=()=>toHome();$('biz').onclick=()=>{au();openLed()};
 /* ---------- 꾸미기 (가구 놓기 + 꾸밈 칸 + 넓히기) ---------- */
-let dback='home',dsel=null,dpick=null,dghost=null;
+let dback='home',dsel=null,dpick=null,dghost=null,dmul=null;/* 📦 12/18 VOC '가구 한 번에 골라 보관': dmul = 여러 개 고르기 중이면 고른 가구 Set */
 /* 꾸미기 탭 4개: 가구 / 벽·바닥 / 간판·장식 / 넓히기 (벽·바닥·장식은 아래 작은 칸으로 고르기) */
 const DPH=324; /* 꾸미기 아래 판 높이 */
 const DG=[{k:'fur',n:'🪑 가구'},{k:'wf',n:'🧱 벽·바닥',sl:['wall','floor','sky']},{k:'dec',n:'🏮 장식',sl:['sign','awn','top','lit','sL','sR','mas','shape']},{k:'skin',n:'🏠 외관',sl:['skin']},{k:'room',n:'📐 넓히기'}];
@@ -706,6 +710,7 @@ function openMedal(from,tab,k,id){dMed=true;openDeco(from||'home');dtab=tab|0;ds
 const AWC2=[['#e8584a','#fff6ec'],['#4a8ae8','#fff6ec'],['#4ab86a','#fff6ec'],['#ff8ab0','#fff0f6'],['#ffcf3a','#fff6ec'],['rb'],['#2a3a7a','#ffd23a'],['#ffb0c8','#fff0f6'],['#d4a020','#fff3c0'],['#6a4ac8','#e8dcff']];
 function slotPic(k,id){const box='display:block;margin:0 auto 2px;width:56px;height:40px;border-radius:9px;border:2px solid #7a5232;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);';
  if(k==='skin'&&id===0)return '<img src="img/sk/'+(save.room<=4?'d0':'d1')+'.webp" alt="" style="height:52px;display:block;margin:0 auto">';
+ if(k==='wall'&&WALL[id]&&WALL[id].tx)return '<img src="img/cafe/'+WALL[id].tx+'.webp?v=1" alt="" loading="lazy" style="'+box+'object-fit:cover">';
  if(k==='wall'&&id<23)return '<img src="img/dw/w'+id+'.webp?v=1" alt="" style="'+box+'object-fit:cover">';
  if(k==='floor'&&FLOOR[id]&&FLOOR[id].tx)return '<img src="img/cafe/'+FLOOR[id].tx+'.webp?v=1" alt="" loading="lazy" style="'+box+'object-fit:cover">';
  if(k==='floor'&&id<22)return '<img src="img/dw/f'+id+'.webp?v=1" alt="" style="'+box+'object-fit:cover">';
@@ -713,7 +718,7 @@ function slotPic(k,id){const box='display:block;margin:0 auto 2px;width:56px;hei
  if(k==='awn'&&AWC2[id]){const a=AWC2[id],bg=a[0]==='rb'?'repeating-linear-gradient(90deg,#ff6a6a 0 8px,#ffb04a 8px 16px,#ffe45a 16px 24px,#6ad08a 24px 32px,#5ab0ff 32px 40px,#a07aff 40px 48px)':'repeating-linear-gradient(90deg,'+a[0]+' 0 9px,'+a[1]+' 9px 18px)';
   return '<span style="'+box+'background:'+bg+';-webkit-mask:radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 0 0/9px 100% repeat-x;mask:radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 0 0/9px 100% repeat-x"></span>'}
  return ''}
-let dSc0=0;function openDeco(from,room){fun('s5');dSc0=decoScore();if(!dMed)dMed=false;if(dFit0==null){dFit0=IS.fit;IS.fit=true;IS.resetPan();zfK=''}save.dHint=(save.dHint|0)+1;dback=from;dtab=room?DG.length-1:0;dsub=0;prev=null;dsel=null;dpick=null;dghost=null;scr='deco';renderDeco();show('dc')}
+let dSc0=0;function openDeco(from,room){fun('s5');dSc0=decoScore();if(!dMed)dMed=false;if(dFit0==null){dFit0=IS.fit;IS.fit=true;IS.resetPan();zfK=''}save.dHint=(save.dHint|0)+1;dback=from;dtab=room?DG.length-1:0;dsub=0;prev=null;dsel=null;dmul=null;dpick=null;dghost=null;scr='deco';renderDeco();show('dc')}
 function lockOf(it){if(it.stp)return'🔒 ⭐ 별 상점에서 '+it.stp+'⭐';if(it.xm&&!(window.XMAS&&XMAS()))return'🔒 12월 한정';if(it.f2&&!BIZ.f2Of(save))return'🔒 🏢 2층을 올리면';if(it.win&&seasonNow()!==3)return'🔒 겨울(12~2월) 한정';if(it.from&&Date.now()<it.from){const d=new Date(it.from+9*3600e3);return'🔒 '+(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 공개'}if(it.g>grade())return'🔒 '+GR[it.g].e+' '+GR[it.g].n+' 등급';if(it.st&&save.stars<it.st)return'🔒 ⭐ '+it.st;return null}
 const f0=k=>IS.CK(k)||{n:'',p:0};const placed=k=>allFur().filter(it=>it.k===k).length,spare=k=>(save.inv[k]||0)-placed(k);
 const pendList=()=>{const L=allFur().filter(f=>f.pend);return{L,n:L.length,sum:L.reduce((a,f)=>a+((IS.CK(f.k)||{}).p||0),0)}};
@@ -741,7 +746,7 @@ const canGrow=()=>F2V?(F3?!!BIZ.f3Next(save):!!BIZ.f2Next(save)):save.room<11;
 function dbtn(id,label,cls,fn){const b=$(id);b.textContent=label;b.className=cls||'';b.onclick=fn||null}
 function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=dtabK();
  {const pd=pendList();$('dcw').textContent='🪙 '+fmt(save.coins)+(pd.n?' · 🛒'+pd.n+' −'+fmt(pd.sum):'')+(window.MEDAL&&!pd.n&&MEDAL.get().n?' · 🏅'+MEDAL.get().n:'')}$('dci').textContent=dMed?'🔥 챌린지에서 모아요':'✨ 매력 +'+Math.round(charmBonus()*100)+'%';if(dMed&&window.MEDAL)$('dcw').textContent='🏅 메달 '+MEDAL.get().n+'개';
- const T=$('dtabs');T.innerHTML='';const tight=!dMed&&tk==='fur'&&canGrow()&&freeN()<=4;tabs.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.n+(tight&&x.k==='room'?' ❗':'');if(i===dtab)b.className='on';b.onclick=()=>{dtab=i;dsub=0;prev=null;dsel=null;dpick=null;dghost=null;$('dl').scrollLeft=0;renderDeco()};T.appendChild(b)});
+ const T=$('dtabs');T.innerHTML='';const tight=!dMed&&tk==='fur'&&canGrow()&&freeN()<=4;tabs.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.n+(tight&&x.k==='room'?' ❗':'');if(i===dtab)b.className='on';b.onclick=()=>{dtab=i;dsub=0;prev=null;dsel=null;dpick=null;dghost=null;dmul=null;$('dl').scrollLeft=0;renderDeco()};T.appendChild(b)});
  {const S=$('dsub'),g=DT()[dtab];S.innerHTML='';S.style.display=!dMed&&(g.sl||g.k==='fur')?'flex':'none';if(g.k==='fur')FCAT.forEach((c,j)=>{const b=document.createElement('button');b.textContent=c.n;if(j===fcat)b.className='on';b.onclick=()=>{fcat=j;dpick=null;$('dl').scrollLeft=0;renderDeco()};S.appendChild(b);
    /* 고른 묶음 바로 뒤에 작은 칸 */if(j===fcat&&FSUB[c.k])FSUB[c.k].forEach((q,m)=>{const e=document.createElement('button');e.textContent=q.n;e.className='sub'+(m===fsub[c.k]?' on':'');e.onclick=()=>{fsub[c.k]=m;dpick=null;$('dl').scrollLeft=0;renderDeco()};S.appendChild(e)})});
    /* 고른 묶음과 작은 칸이 보이게 줄을 밀어 둬요 */if(g.k==='fur'&&FSUB[FCAT[fcat].k]){const on=S.children[fcat];if(on)S.scrollLeft=Math.max(0,on.offsetLeft-8)}if(g.sl)g.sl.forEach((k,j)=>{const sl=SLOTS.find(x=>x.k===k),b=document.createElement('button');b.textContent=sl.n;if(j===dsub)b.className='on';b.onclick=()=>{dsub=j;prev=null;$('dl').scrollLeft=0;renderDeco()};S.appendChild(b)})}
@@ -751,7 +756,7 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
  if(tk==='fur'){
   const fc=FCAT[fcat].k,fcard=f=>{if(f.gift&&!(save.inv[f.k]|0))return;const sp=spare(f.k),lk=sp>0?null:lockOf(f),pl=placed(f.k),b=document.createElement('button');b.className='cd fu'+(dpick===f.k?' on':'')+(lk?' lk':'');
    b.innerHTML='<img src="'+thumbOf(f.k)+'" alt=""'+(TI.imgReady(f.k)?'':' data-k="'+f.k+'"')+'><span class="fn"></span><small class="fp">'+(lk?lk.replace(' 등급','부터'):sp>0?'📦 보관 '+sp+'개':'🪙 '+fmt(f.p))+'</small><i class="fs">✨+'+(Math.floor(ptV(f.p)/100)+(pl?0:KIND_PT))+'</i>'+(pl?'<i class="fpl">놓음 '+pl+'</i>':isNewF(f.k)&&!(save.inv[f.k]|0)?'<i class="fnw">NEW</i>':'');b.querySelector('.fn').textContent=f.n;
-   b.onclick=()=>{if(lk){toast(f.xm?'🎄 12월 한정 가구는 12월에만 살 수 있어요 (산 건 언제든 놓아요)':lk.replace('🔒 ','')+'이 되면 살 수 있어요');snd('no');return}dpick=dpick===f.k?null:f.k;dsel=null;renderDeco()};L.appendChild(b)};
+   b.onclick=()=>{if(lk){toast(f.xm?'🎄 12월 한정 가구는 12월에만 살 수 있어요 (산 건 언제든 놓아요)':lk.replace('🔒 ','')+'이 되면 살 수 있어요');snd('no');return}dpick=dpick===f.k?null:f.k;dsel=null;dmul=null;renderDeco()};L.appendChild(b)};
   if(fc==='set')IS.SETS.forEach(st=>{const its=IS.FUR.filter(f=>f.set===st.k),hv=its.filter(f=>placed(f.k)>0).length,h=document.createElement('div');h.className='cdh'+(hv===its.length?' done':'');h.innerHTML='<b></b><small>'+hv+'/'+its.length+(hv===its.length?' 완성! ✨+'+(st.b||IS.SET_BONUS):' · 다 놓으면 ✨+'+(st.b||IS.SET_BONUS))+'</small>';h.querySelector('b').textContent=st.n;L.appendChild(h);its.forEach(fcard)});
   else if(fc==='own'){/* 11/19 VOC: 보관함에 남은 게 없는(다 놓았거나 팔아서 0개) 가구는 안 보여요 — 놓은 가구는 가게에서 눌러 골라요 */const my=IS.FUR.concat(IS.WFUR).filter(f=>spare(f.k)>0).sort((a,b)=>b.p-a.p);if(my.length)my.forEach(fcard);else{const h=document.createElement('div');h.className='cdh';h.innerHTML='<b>보관함이 비었어요</b><small>산 가구를 📦 보관하면 여기 모여요 · 놓은 가구는 가게에서 눌러 골라요</small>';L.appendChild(h)}}
   else if(fc==='new'){/* 12/18 가장 최근에 나온 가구부터 (같은 날이면 싼 것부터) */const nD=k=>{const p=NEWP.find(([q])=>k.indexOf(q)===0);return p?p[1]:XMN},nl=IS.FUR.concat(IS.WFUR).filter(f=>isNewF(f.k)).sort((a,b)=>nD(b.k)-nD(a.k)||a.p-b.p);if(nl.length)nl.forEach(fcard);else{const h=document.createElement('div');h.className='cdh';h.innerHTML='<b>지금은 새 가구가 없어요</b><small>새 가구가 나오면 2주 동안 여기 모여요</small>';L.appendChild(h)}}
@@ -769,12 +774,20 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
    const msg='반짝이가 붙고 꾸미기 ✨+'+fmt(gain)+(tk?' · 🎫 강화권은 비싼 가구의 높은 별에 쓰면 이득이에요':'');
    if(tk)JUICE.ask('✨ '+F.n+' ★'+(sv+1)+' 강화',msg,'🎫 강화권 1장 쓰기 (남은 '+save.tix+'장)',()=>up(1),'그만두기',()=>{},okC?'🪙 코인 '+fmt(c)+' 쓰기':null,()=>up(0));
    else JUICE.ask('✨ '+F.n+' ★'+(sv+1)+' 강화','🪙'+fmt(c)+' · '+msg,'✨ 강화하기',()=>up(0),'그만두기',()=>{})})}
+  if(dmul){const fl=FUR(),L=[...dmul].filter(q=>fl.includes(q));dmul=new Set(L);const nn=L.length;
+   dbtn('da1','✖ 그만두기','',()=>{dmul=null;snd('tap');renderDeco()});
+   dbtn('da3','☑️ 이 층 다 고르기','go',()=>{FUR().forEach(q=>{if(IS.FK[q.k]||IS.WK[q.k])dmul.add(q)});snd('tap');renderDeco()});
+   dbtn('da2','📦 '+nn+'개 보관',nn?'go':'dis',()=>{const fl2=FUR(),G=[...dmul].filter(q=>fl2.includes(q));if(!G.length)return;const nst=G.filter(q=>q.s&&!q.pend).length;
+    JUICE.ask('📦 '+G.length+'개 보관','고른 가구 '+G.length+'개를 보관함에 넣어요 · 언제든 다시 놓을 수 있어요'+(nst?' · ★ 강화도 그대로 남아요':''),'📦 '+G.length+'개 보관하기',()=>{const S=new Set(G.filter(q=>FUR().includes(q)));S.forEach(q=>keepS(q));setFUR(FUR().filter(q=>!S.has(q)));dmul=null;dsel=null;store();snd('place');toast('📦 '+S.size+'개를 보관함에 넣었어요');renderDeco()},'그만두기',()=>{})});
+   msg=nn?'📦 '+nn+'개 골랐어요 · 더 톡 = 고르기 · 다시 톡 = 빼기':'📦 보관할 가구를 톡톡 골라요 (벽 장식도 돼요)'}
+  else{
   dbtn('da1','↻ 돌리기',f&&f.rot?'go':'dis',()=>{if(dsel&&IS.FK[dsel.k].rot){const nd=IS.nextRot(FUR(),dsel,RMN());if(nd==null){toast('🚧 돌릴 자리가 없어요 (2칸 가구)');snd('no');return}dsel.d=nd;store();snd('tap')}});
-  dbtn('da2','📦 보관',dsel?'':'dis',()=>{if(!dsel)return;const it=dsel,F0=f0(it.k),keep=()=>{if(!FUR().includes(it))return;keepS(it);setFUR(FUR().filter(q=>q!==it));if(dsel===it)dsel=null;store();snd('tap');renderDeco()};
+  dbtn('da2',dsel?'📦 보관':'📦 여러 개 보관',dsel||!dpick?'':'dis',()=>{if(!dsel){if(dpick)return;dmul=new Set();snd('tap');renderDeco();return}const it=dsel,F0=f0(it.k),keep=()=>{if(!FUR().includes(it))return;keepS(it);setFUR(FUR().filter(q=>q!==it));if(dsel===it)dsel=null;store();snd('tap');renderDeco()};
    /* 💰 11/14 VOC: 되팔기를 찾기 쉽게 — 📦을 누르면 보관/팔기 고르기 (값은 산 값의 절반, ★ 강화는 못 돌려받아요) */const v=F0&&F0.p>0&&!it.pend&&!F0.stp?Math.floor(F0.p/2):0;if(!v){keep();return}
    JUICE.ask('📦 '+F0.n+(it.s?' ★'+it.s:''),'보관하면 언제든 다시 놓을 수 있어요 · 팔면 산 값의 절반 🪙'+fmt(v)+(it.s?' · ⚠️ ★ 강화는 돌려받지 못해요':''),'📦 보관하기',keep,'그만두기',()=>{},'💰 팔기 🪙'+fmt(v),()=>{if(!FUR().includes(it))return;const I=save.inv[it.k]|0,P=placed(it.k);setFUR(FUR().filter(q=>q!==it));if(dsel===it)dsel=null;/* 보관함 개수는 그대로 (산 개수에서 1개 빼기) */if(I>=P){save.inv[it.k]=I-1;if(save.inv[it.k]<=0)delete save.inv[it.k]}save.coins+=v;store();snd('coins');toast('💰 '+F0.n+' 팔았어요 +🪙'+fmt(v));renderDeco()})});
-  msg=wsel?f.n+' 골랐어요 · 다른 빈 벽 칸 톡 = 옮기기 · 📦 = 떼기':wpk?(spare(dpick)>0?f0(dpick).n+' 걸 벽 칸(초록)을 톡! (보관함 '+spare(dpick)+'개)':f0(dpick).n+' 걸 벽 칸(초록)을 톡! 걸면 🪙'+fmt(f0(dpick).p)):fc==='wall'&&!dsel?'벽 장식을 고르고 초록 벽 칸을 톡! · 가게를 넓히면 벽 칸도 늘어요':dsel?f.n+(dsel.s?' ★'+dsel.s:'')+' 골랐어요 · 한 번 더 톡 = 돌리기 · 끌거나 빈 칸 톡 = 옮기기':dpick?(spare(dpick)>0?IS.FK[dpick].n+' 놓을 칸을 톡! (보관함 '+spare(dpick)+'개)':IS.FK[dpick].n+' 놓을 칸을 톡! 놓으면 🪙'+fmt(IS.FK[dpick].p)):((save.dHint|0)<3?'가구를 고르고 바닥을 톡! · 놓인 가구 톡 = 고르기 · 🚪🧾 칸만 비워요':'');
-  if(tight&&!dsel&&!wsel&&fc!=='wall'){const fn_=freeN();msg=(fn_?'🧱 빈 칸 '+fn_+'개 남았어요':'🧱 빈 칸이 없어요')+' → 📐 넓히기로 가게를 넓혀요'}}
+  }
+  if(!dmul)msg=wsel?f.n+' 골랐어요 · 다른 빈 벽 칸 톡 = 옮기기 · 📦 = 떼기':wpk?(spare(dpick)>0?f0(dpick).n+' 걸 벽 칸(초록)을 톡! (보관함 '+spare(dpick)+'개)':f0(dpick).n+' 걸 벽 칸(초록)을 톡! 걸면 🪙'+fmt(f0(dpick).p)):fc==='wall'&&!dsel?'벽 장식을 고르고 초록 벽 칸을 톡! · 가게를 넓히면 벽 칸도 늘어요':dsel?f.n+(dsel.s?' ★'+dsel.s:'')+' 골랐어요 · 한 번 더 톡 = 돌리기 · 끌거나 빈 칸 톡 = 옮기기':dpick?(spare(dpick)>0?IS.FK[dpick].n+' 놓을 칸을 톡! (보관함 '+spare(dpick)+'개)':IS.FK[dpick].n+' 놓을 칸을 톡! 놓으면 🪙'+fmt(IS.FK[dpick].p)):((save.dHint|0)<3?'가구를 고르고 바닥을 톡! · 놓인 가구 톡 = 고르기 · 🚪🧾 칸만 비워요':'');
+  if(tight&&!dsel&&!wsel&&!dmul&&fc!=='wall'){const fn_=freeN();msg=(fn_?'🧱 빈 칸 '+fn_+'개 남았어요':'🧱 빈 칸이 없어요')+' → 📐 넓히기로 가게를 넓혀요'}}
  else if(tk==='room'&&F2V){const f2=UPN(),TBL=F3?BIZ.F3ROOM:BIZ.F2ROOM,CH=F3?BIZ.F3CH:BIZ.F2CH,MU=F3?BIZ.F3MUL:BIZ.F2MUL,FL=FLN(),nxF=()=>F3?BIZ.f3Next(save):BIZ.f2Next(save),bld=()=>F3?buildF3():buildF2();
   TBL.forEach(r=>{const own=f2>=r.n;card('🏢',r.n+'×'+r.n,own?(f2===r.n?'지금 크기':'✅'):'🪙'+fmtS(r.p),(prev&&prev.k==='room2'&&prev.id===r.n?'on':f2===r.n?'eq':''),()=>{prev=own?null:{k:'room2',id:r.n};renderDeco()})});
   if(prev&&prev.k==='room2'){const r=TBL.find(q=>q.n===prev.id),seq=r.n===f2+1;dbtn('da1',!seq?'먼저 '+(f2+1)+'×'+(f2+1):'🏢 넓히기 🪙'+fmtS(r.p),seq?'go':'dis',()=>{if(seq)bld()});msg='🏢 '+FL+' '+r.n+'×'+r.n+' · ✨ 매력 상한 +'+Math.round(CH[r.n]*100)+'%p · 🐾 손님 +'+Math.round(MU[r.n]*100)+'%'}
@@ -808,6 +821,8 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
 /* 🏠 마루 윗면은 한 단 위에 그려져요 → 손가락 아래 칸이 마루면 그 칸으로 */
 const deckTile=(x,y)=>{const t=IS.toTile(x,y+IS.deckH());return FUR().some(o=>IS.isDeck(o)&&o.x===t.gx&&o.y===t.gy)?t:IS.toTile(x,y)};
 function decoTap(x,y){if(dtabK()!=='fur'||y>H-DPH||y<56)return;const n=RMN(),{gx,gy}=deckTile(x,y);
+ /* 📦 여러 개 고르기: 톡 = 고르기/빼기만 (옮기기·돌리기 없음) */
+ if(dmul){const ws=IS.wallAt(x,y,n);let it=ws?IS.wallItemAt(FUR(),ws):null;if(!it&&IS.inRoom(gx,gy,n))it=IS.itemAtPx(FUR(),x,y)||IS.occAt(FUR(),gx,gy);if(!it){snd('no');return}if(dmul.has(it))dmul.delete(it);else dmul.add(it);snd('tap');renderDeco();return}
  /* 🖼️ 벽 장식: 벽 칸을 톡 = 고르기 / 걸기 / 옮기기 */
  {const ws=IS.wallAt(x,y,n),wpk=dpick&&IS.WK[dpick],wsl=dsel&&IS.WK[dsel.k];
   if(ws){const it=IS.wallItemAt(FUR(),ws);
@@ -848,7 +863,7 @@ cv.addEventListener('pointerdown',e=>{if(!panScr())return;e.preventDefault();con
  if(pts.size===2){const [a,b]=[...pts.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y)};drg=null;pinAcc=1;return}
  if(pts.size===1){drg={id:e.pointerId,x:p.x,y:p.y,lx:p.x,ly:p.y,mv:false};
   /* 🖐️ 꾸미기: 놓인 가구를 누른 채 끌면 옮겨요 */
-  if(scr==='deco'&&dtabK()==='fur'&&!dpick){const t=deckTile(p.x,p.y),it=IS.itemAtPx(FUR(),p.x,p.y)||IS.occAt(FUR(),t.gx,t.gy);if(it){drg.fur=it;drg.ox=t.gx-it.x;drg.oy=t.gy-it.y}}}});
+  if(scr==='deco'&&dtabK()==='fur'&&!dpick&&!dmul){const t=deckTile(p.x,p.y),it=IS.itemAtPx(FUR(),p.x,p.y)||IS.occAt(FUR(),t.gx,t.gy);if(it){drg.fur=it;drg.ox=t.gx-it.x;drg.oy=t.gy-it.y}}}});
 cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=cvPt(e);pts.set(e.pointerId,p);
  if(pin&&pts.size>=2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>10&&pin.d>10)zoomBy(d/pin.d);pin.d=d;return}
  if(!drg||e.pointerId!==drg.id)return;if(!drg.mv&&Math.hypot(p.x-drg.x,p.y-drg.y)>9)drg.mv=true;if(drg.mv){if(drg.fur){const t=deckTile(p.x,p.y),f=drg.fur,gx=t.gx-drg.ox,gy=t.gy-drg.oy;dsel=f;dghost={x:gx,y:gy,k:f.k,d:f.d,ok:IS.okPlace(FUR(),gx,gy,f.k,f,RMN())}}else if(scr==='street')SV.drag(p.x-drg.lx,p.y-drg.ly);else if(IS.canPan())IS.pan(p.x-drg.lx,p.y-drg.ly)}drg.lx=p.x;drg.ly=p.y});
