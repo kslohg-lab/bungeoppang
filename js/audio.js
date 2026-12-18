@@ -44,7 +44,7 @@ const S={
  place(){tone(300,.08,'sine',.12,0,160);nz(.05,.05,0,'lowpass',800)}};
 function sfx(k,o){if(!cfg.fx||!S[k])return;try{if(!ctx())return;S[k](o)}catch(e){}}
 /* 🗣️ 콤보 목소리: 단계 외침(snd/v_<말>.mp3, 남자 아나운서) + 12/18 사용자 '격양된 여자 목소리로 콤보가 계속되는 느낌' → 3콤보부터 매번 여자 응원(snd/f_*.mp3, Pixabay floraphonic 'Woman Excited Cheers'), 콤보가 높을수록 더 신나는 소리·살짝 높게 */
-const VOX=new Set(['great','awesome','excellent','amazing','outstanding','phenomenal','legendary']),VB={};
+const VOX=new Set(['great','awesome','excellent','amazing']),VB={};
 const CH=[['f_yes1','f_ya2','f_yes3','f_yay1','f_wow2','f_ya1'],['f_yay2','f_wow1','f_woo2','f_yippee2','f_yippee1','f_yay3'],['f_woo1','f_woo3','f_yoohoo','f_woohoo','f_ya3','f_yes2']];
 let vEnd=0,chLast='';
 function ld(name){const a=ctx();if(!a||VB[name])return;VB[name]=1;fetch('snd/'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(x=>new Promise((ok,no)=>a.decodeAudioData(x,ok,no))).then(b=>{VB[name]=b}).catch(()=>{VB[name]=2})}

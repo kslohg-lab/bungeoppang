@@ -393,8 +393,9 @@ function drawPlay(o){STM=!!o.street;const B=BP2,R=B.R,t=performance.now()/1000;c
  if(s.ph==='end')tx(run.mode==='quick'?'💔 하트를 다 잃었어요':'🌙 영업 종료!',225,380,run.mode==='quick'?36:52,'#fff','center','#8a5a3a');cx.restore()}
 /* 🔥 12/18 사용자 '콤보가 더 도파민 터지게 · 목소리도 · 우린 너무 심심해': 콤보마다 숫자 팡 · 단계마다 큰 외침(+목소리) · 10콤보부터 피버(금빛) · 끊기면 💔 (보이기만, 점수 그대로) */
 /* 말 = 목소리 파일(snd/v_*.mp3, Pixabay floraphonic 'Positive Tone Man Says', 무료·상업 사용 가능)과 같게 */
-const CBW=[[3,'Great!'],[5,'Awesome!'],[10,'Excellent!'],[15,'Amazing!'],[20,'Outstanding!'],[30,'Phenomenal!'],[50,'Legendary!']];
-const cbWord=n=>{for(const [k,w] of CBW)if(n===k)return w;return n>50&&n%25===0?'Legendary!':null};
+/* 12/18 사용자 '단계가 너무 빨리·너무 많아, 못 알아듣는 말 · 4개로 줄이고 간격 벌려' → 10·20·30·50 (그 뒤 25마다 Amazing!) */
+const CBW=[[10,'Great!'],[20,'Awesome!'],[30,'Excellent!'],[50,'Amazing!']];
+const cbWord=n=>{for(const [k,w] of CBW)if(n===k)return w;return n>50&&n%25===0?'Amazing!':null};
 const cbCol=n=>n>=30?null:n>=20?['#f0c8ff','#7a2aa8']:n>=15?['#ffc0d8','#b0204a']:n>=10?['#ffb0a0','#b02a1a']:n>=5?['#ffd27a','#b0501a']:['#fff0a0','#a4601f'];
 function cbTx(t,x,y,z,n,tm){const C=cbCol(n);if(C){tx(t,x,y,z,C[0],'center',C[1]);return}const g=cx.createLinearGradient(x-z*2.5,0,x+z*2.5,0),h=(tm*120)%360;for(let k=0;k<5;k++)g.addColorStop(k/4,'hsl('+((h+k*70)%360)+',95%,72%)');tx(t,x,y,z,g,'center','#5a2a8a')}
 function comboFx(t){const c=s.combo|0,play=s.ph==='play';
