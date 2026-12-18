@@ -53,14 +53,16 @@ function fever(on){try{if(el){el.preservesPitch=true;el.playbackRate=on?1.1:1}}c
 /* ---------- 진동 (안드로이드만, 아이폰은 조용히 무시) ---------- */
 function vib(ms){if(!cfg.fx)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 /* ---------- 배경음악: 곡 목록을 돌아가며, 바꿀 땐 살짝 줄였다 키워요 ---------- */
-const LIST={menu:['m1'],chal:['c1','c2','c3','c4'],shop:['s1','s2','s3','s4','s5']};
-const VOL={menu:.32,chal:.3,shop:.28};
+/* 🔥 12/18 사용자 '굽기 모드 배경음도 박진감 넘치게': bake = 굽는 판(챌린지·무한 굽기·도와주기) 전용, Pixabay 빠른 곡 5개(b1 Colors Everywhere · b2 Fast Chiptune for Gaming · b3 Brand New Day · b4 Woodland Caper · b5 Energetic Chiptune), 80kbps·소리 크기 맞춤 */
+const LIST={menu:['m1'],chal:['c1','c2','c3','c4'],shop:['s1','s2','s3','s4','s5'],bake:['b1','b2','b3','b4','b5']};
+const VOL={menu:.32,chal:.3,shop:.28,bake:.3};
 const xmas=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()<=26};
-let el=null,src=null,EG=null,cur=null,want=null,idx={},fadeT=null,unlocked=false;
-function pick(n){let L=LIST[n].slice();if(n==='shop'&&xmas())L=['x1',...L];if(n==='chal'){return L[Math.floor(Math.random()*L.length)]}
+let bakeBad=false,el=null,src=null,EG=null,cur=null,want=null,idx={},fadeT=null,unlocked=false;
+function pick(n){let L=LIST[n].slice();if(n==='shop'&&xmas())L=['x1',...L];if(n==='chal'||n==='bake'){return L[Math.floor(Math.random()*L.length)]}
  let i=idx[n];if(i==null){try{i=+(localStorage.getItem('bpMusI_'+n))||0}catch(e){i=0}}i=i%L.length;idx[n]=i+1;try{localStorage.setItem('bpMusI_'+n,String((i+1)%L.length))}catch(e){}return L[i]}
 function mk(){if(el)return;el=new Audio();el.preload='auto';el.loop=false;el.setAttribute('playsinline','');
  el.addEventListener('ended',()=>{if(cur)play(cur,true)});
+ /* 곡 파일이 아직 없으면(올리기 전) 예전 곡으로 */el.addEventListener('error',()=>{if(cur==='bake'&&!bakeBad){bakeBad=true;LIST.bake=LIST.chal.slice();play('bake',true)}});
  const a=ctx();if(a){try{src=a.createMediaElementSource(el);EG=a.createGain();EG.gain.value=0;src.connect(EG);EG.connect(MG)}catch(e){src=null}}}
 function setVol(v,sec){if(EG&&AC){const t=AC.currentTime;EG.gain.cancelScheduledValues(t);EG.gain.setValueAtTime(EG.gain.value,t);EG.gain.linearRampToValueAtTime(v,t+sec)}else if(el){try{el.volume=Math.max(0,Math.min(1,v))}catch(e){}}}
 function play(n,next){mk();cur=n;clearTimeout(fadeT);const f=pick(n);
