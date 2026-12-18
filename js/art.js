@@ -434,7 +434,7 @@ function drainFx(){const q=s.fx;s.fx=[];for(const f of q){
 function tickFx(dt){for(const q of ui.rg)q.l-=dt;ui.rg=ui.rg.filter(q=>q.l>0);if(ui.cb)ui.cb.l-=dt;
  if(s){const cb=s.combo|0,lc=ui.lc|0,AU=window.AUDIO;
   if(cb>lc&&cb>=2){const p=at({a:'c',i:ui.lci|0});ui.cp=[{n:cb,x:Math.max(96,Math.min(354,p.x)),y:p.y-34,l:.9}];const w=cbWord(cb);
-   if(w){ui.cw={w,n:cb,l:1.5};ui.shake=Math.max(ui.shake,cb>=10?.3:.2);if(AU){AU.sfx('cw',{n:cb});AU.voice&&AU.voice(w);AU.vib(cb>=10?[40,40,60]:35)}
+   if(!w&&cb>=3&&AU&&AU.cheer)AU.cheer(cb);if(w){ui.cw={w,n:cb,l:1.5};ui.shake=Math.max(ui.shake,cb>=10?.3:.2);if(AU){AU.sfx('cw',{n:cb});AU.voice&&AU.voice(w);AU.vib(cb>=10?[40,40,60]:35)}
     if(ui.pa.length<40)for(let k=0;k<14;k++){const a=k/14*Math.PI*2,v=120+Math.random()*90;ui.pa.push({e:k%3?'✨':cb>=10?'🌟':'⭐',x:225,y:440,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:.7+Math.random()*.3,s:16+Math.random()*10})}}}
   if(cb===0&&lc>=3&&s.ph==='play'){ui.brk={n:lc,l:1.2};ui.cw=null;if(AU){AU.sfx('cbk');AU.vib(60)}}
   const fv=s.ph==='play'&&cb>=10;if(fv!==!!ui.fv){ui.fv=fv;if(AU&&AU.fever)AU.fever(fv)}
@@ -442,7 +442,7 @@ function tickFx(dt){for(const q of ui.rg)q.l-=dt;ui.rg=ui.rg.filter(q=>q.l>0);if
   ui.lc=cb}
  if(ui.slo>0)ui.slo-=dt;if(ui.stp)ui.stp.l-=dt;for(const p of ui.sp){p.y+=p.vy*dt;p.l-=dt}ui.sp=ui.sp.filter(p=>p.l>0);for(const p of ui.cp)p.l-=dt;ui.cp=ui.cp.filter(p=>p.l>0);if(ui.cw)ui.cw.l-=dt;if(ui.brk)ui.brk.l-=dt;
  if(s)for(const c of s.cust)if(c){if(c.ag==null&&!s.noHint)OPT.snd('hi');c.ag=(c.ag||0)+dt;if(c.nb>0)c.nb-=dt;if(c.rxT>0)c.rxT-=dt}for(const q of ui.ft){q.y-=40*dt;q.l-=dt}ui.ft=ui.ft.filter(q=>q.l>0);for(const q of ui.pa){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.g!=null?q.g:200)*dt;q.l-=dt}ui.pa=ui.pa.filter(q=>q.l>0);if(ui.rb>0)ui.rb-=dt;if(ui.hb>0)ui.hb-=dt;if(ui.qb>0)ui.qb-=dt;if(ui.hu>0)ui.hu-=dt;if(ui.spb>0)ui.spb-=dt;if(ui.shake>0)ui.shake-=dt;if(ui.hud>0)ui.hud-=dt;for(const f of ui.fly)f.t+=dt/.4;ui.fly=ui.fly.filter(f=>f.t<1);for(const c of ui.coin){c.t+=dt/.6;if(c.t>=1){ui.hud=.2;if(ui.tw.length<8)ui.tw.push({x:c.x1+(Math.random()*16-8),y:c.y1+(Math.random()*10-5),l:.35})}}ui.coin=ui.coin.filter(c=>c.t<1);for(const q of ui.tw)q.l-=dt;ui.tw=ui.tw.filter(q=>q.l>0)}
-const newUi=()=>{try{window.AUDIO&&AUDIO.fever&&AUDIO.fever(false)}catch(e){}return newUi0()},newUi0=()=>({ft:[],pa:[],rb:0,ma:[],tp:[],fly:[],coin:[],shake:0,hud:0,rg:[],cb:null,lc:0,cp:[],cw:null,brk:null,sp:[],fv:false,lci:0,tw:[],slo:0,stp:null,pf1:false});
+const newUi=()=>{try{if(window.AUDIO){AUDIO.fever&&AUDIO.fever(false);AUDIO.voicePre&&AUDIO.voicePre()}}catch(e){}return newUi0()},newUi0=()=>({ft:[],pa:[],rb:0,ma:[],tp:[],fly:[],coin:[],shake:0,hud:0,rg:[],cb:null,lc:0,cp:[],cw:null,brk:null,sp:[],fv:false,lci:0,tw:[],slo:0,stp:null,pf1:false});
 
 const tScale=()=>ui&&ui.slo>0?.25:1;
 return{tScale,use,E,em,tx,rr,m2,fish,rgbOf,mix,lite,dark,animal,fish2,shapePath,bread,bakeCol,steam,mold,custDraw,mpos,hit,at,rackRow,menuBar,hints,weather,fxDraw,timeBar,drawPlay,tapPlay,drainFx,tickFx,newUi,QC}};

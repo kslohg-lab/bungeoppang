@@ -43,11 +43,17 @@ const S={
  cbk(){[76,72,67,60].forEach((n,i)=>tone(NOTE(n),.16,'square',.04,i*.07));nz(.25,.08,.05,'highpass',3500,7000,1.2);tone(1800,.05,'triangle',.05,.08);tone(2600,.05,'triangle',.04,.13)},
  place(){tone(300,.08,'sine',.12,0,160);nz(.05,.05,0,'lowpass',800)}};
 function sfx(k,o){if(!cfg.fx||!S[k])return;try{if(!ctx())return;S[k](o)}catch(e){}}
-/* 🗣️ 콤보 목소리: snd/v_<말>.mp3 (VOX에 있는 것만, 파일이 오면 이름을 넣어요) */
+/* 🗣️ 콤보 목소리: 단계 외침(snd/v_<말>.mp3, 남자 아나운서) + 12/18 사용자 '격양된 여자 목소리로 콤보가 계속되는 느낌' → 3콤보부터 매번 여자 응원(snd/f_*.mp3, Pixabay floraphonic 'Woman Excited Cheers'), 콤보가 높을수록 더 신나는 소리·살짝 높게 */
 const VOX=new Set(['great','awesome','excellent','amazing','outstanding','phenomenal','legendary']),VB={};
-function voice(w){if(!cfg.fx)return;const k=String(w).toLowerCase().replace(/[^a-z]/g,'');if(!VOX.has(k))return;const a=ctx();if(!a)return;
- const go=b=>{try{const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=.9;s.connect(g);g.connect(FG);s.start()}catch(e){}};
- if(VB[k]&&VB[k]!==1){go(VB[k]);return}if(VB[k]===1)return;VB[k]=1;fetch('snd/v_'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(x=>new Promise((ok,no)=>a.decodeAudioData(x,ok,no))).then(b=>{VB[k]=b;go(b)}).catch(()=>{VB[k]=1})}/* 파일이 없으면 다시 안 받아요 */
+const CH=[['f_yes1','f_ya2','f_yes3','f_yay1','f_wow2','f_ya1'],['f_yay2','f_wow1','f_woo2','f_yippee2','f_yippee1','f_yay3'],['f_woo1','f_woo3','f_yoohoo','f_woohoo','f_ya3','f_yes2']];
+let vEnd=0,chLast='';
+function ld(name){const a=ctx();if(!a||VB[name])return;VB[name]=1;fetch('snd/'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(x=>new Promise((ok,no)=>a.decodeAudioData(x,ok,no))).then(b=>{VB[name]=b}).catch(()=>{VB[name]=2})}
+/* 받아 둔 것만 바로 소리 (처음 받는 중이면 이번엔 건너뛰어요 — 늦게 나오면 어색해서) */
+function pf(name,rate,vol){const a=ctx();if(!a)return;const b=VB[name];if(!b){ld(name);return}if(b===1||b===2)return;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate||1;g.gain.value=vol||.9;s.connect(g);g.connect(FG);s.start();vEnd=a.currentTime+b.duration/(rate||1)}catch(e){}}
+function voice(w){if(!cfg.fx)return;const k=String(w).toLowerCase().replace(/[^a-z]/g,'');if(!VOX.has(k))return;pf('v_'+k,1,.95)}
+function cheer(n){if(!cfg.fx)return;const a=ctx();if(!a||a.currentTime<vEnd-.15)return;const L=CH[n>=20?2:n>=10?1:0];let k;do{k=L[Math.floor(Math.random()*L.length)]}while(k===chLast&&L.length>1);chLast=k;pf(k,1+Math.min(.12,(n-3)*.004),.85)}
+/* 미리 받아 두기 (첫 판 시작 때) */
+function voicePre(){if(!cfg.fx||!ctx())return;[...VOX].forEach(k=>ld('v_'+k));CH.flat().forEach(ld)}
 /* 🌟 피버: 배경음악을 살짝 빠르게 */
 function fever(on){try{if(el){el.preservesPitch=true;el.playbackRate=on?1.1:1}}catch(e){}}
 /* ---------- 진동 (안드로이드만, 아이폰은 조용히 무시) ---------- */
@@ -76,5 +82,5 @@ function unlock(){if(unlocked){ctx();return}unlocked=true;ctx();if(want&&cfg.mu)
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(el&&!el.paused){try{el.pause()}catch(e){}}if(AC)try{AC.suspend()}catch(e){}}
  else{if(AC)try{AC.resume()}catch(e){}if(el&&cur&&cfg.mu&&unlocked){const p=el.play();if(p&&p.catch)p.catch(()=>{})}}});
 function set(k,v){cfg[k]=v?1:0;save();if(k==='mu'){if(MG)MG.gain.value=v?1:0;if(v){if(want)music(want)}else stop()}}
-return{sfx,voice,fever,vib,music,set,get:()=>Object.assign({},cfg),unlock,ctx}})();
+return{sfx,voice,cheer,voicePre,fever,vib,music,set,get:()=>Object.assign({},cfg),unlock,ctx}})();
 window.AUDIO=AUDIO;
