@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.59.9';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.59.10';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -205,7 +205,7 @@ function renderHow(){const wk=save.week.id===wid()?save.week:{stage:0,net:0};
 $('m4').onclick=()=>{au();renderHow();show('how')};$('hx').onclick=()=>show(homeScr);
 $('m6').onclick=()=>{au();openLb(0)};
 $('qm1').onclick=()=>{fun('c8');startQuick()};$('qm6').onclick=()=>{au();openQlb()};$('ct5').onclick=()=>{au();to50()};$('ctq').onclick=()=>{};$('m0').onclick=()=>{au();toQm()};$('qm7').onclick=()=>$('m7').onclick();$('qm4').onclick=()=>$('m4').onclick();$('qm3').onclick=()=>$('m3').onclick();$('m7').onclick=()=>share();
-$('o6').onclick=()=>{if(lastMode==='quick'){qShare();return}share({stage:run?run.stage:0,net:run?run.tot:0})};$('o7').addEventListener('click',()=>{const g=qGift();if(g&&shopNew()){try{localStorage.setItem('bpQGift',String(g))}catch(e){}fun('c7')}});
+$('o6').onclick=()=>{if(lastMode==='quick'){qShare();return}share({stage:run?run.stage:0,net:run?run.tot:0})};/* 12/19 통계 '가게 열기 누름 0' 확인: 누르자마자 페이지가 넘어가 기록이 끊길 수 있어 → 기록을 먼저 넣고 0.35초 뒤 이동 */$('o7').addEventListener('click',e=>{const g=qGift();if(g&&shopNew()){try{localStorage.setItem('bpQGift',String(g))}catch(er){}e.preventDefault();fun('c7');setTimeout(()=>{location.href='shop.html'},350)}});
 const sndLbl=()=>{const c=AU?AU.get():{mu:0,fx:0};$('smu').textContent=c.mu?'🎵 음악 켜짐':'🎵 음악 꺼짐';$('sfx').textContent=c.fx?'🔊 효과음 켜짐':'🔇 효과음 꺼짐';$('smu').classList.toggle('on',!!c.mu);$('sfx').classList.toggle('on',!!c.fx)};
 $('m3').onclick=()=>{au();sndLbl();$('sk').textContent='✏️ 닉네임 바꾸기 ('+save.nick+')';$('rs').textContent='🗑️ 기록·저장 지우기';show('set')};
 $('sk').onclick=()=>openNick(false);
