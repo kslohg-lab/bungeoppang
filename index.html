@@ -82,6 +82,11 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 .ctab{display:flex;gap:6px;padding:4px;border-radius:16px;background:rgba(0,0,0,.25)}.ctab button{flex:1;height:46px;padding:0;border-radius:12px;font-size:18px;font-weight:800;background:rgba(255,248,236,.18);color:#f3e6d0;box-shadow:none}.ctab button.on{background:linear-gradient(#ffe8a8,#ffc94a);color:#5a3410;box-shadow:0 3px 0 #c98a1a}
 #qmfc button{flex:1;height:46px;padding:0;border-radius:12px;font-size:15px;line-height:1.05;background:#fff6e4;box-shadow:0 3px 0 #d8b888;color:#5a3a22}#qmfc button.on{background:#ffc94a;box-shadow:0 3px 0 #d9a020;font-weight:900}#qmfc small{display:block;font-size:12px}
 #qm1{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:66px;margin:4px 0 0;border-radius:18px;font-size:26px;font-weight:900;color:#fff;background:linear-gradient(#ff8cc6,#e0559a);box-shadow:0 5px 0 #a8326c;text-shadow:0 2px 0 rgba(120,20,70,.45)}
+#qlv{display:flex;align-items:center;gap:6px;margin:5px 0 5px;padding:4px 6px 4px 10px;border-radius:14px;background:rgba(255,248,236,.92);color:#3b2a20;font-size:14px;white-space:nowrap;height:34px;box-sizing:border-box}#qlv .qnx{flex:1;overflow:hidden;text-overflow:ellipsis;font-size:13px}#qlv .qnx img{height:22px!important;width:auto!important}#qlv button{margin:0;height:26px;padding:0 9px;font-size:13px;border-radius:12px;width:auto;flex:none}
+.qbar{display:inline-block;height:10px;border-radius:6px;background:rgba(120,80,40,.22);overflow:hidden;vertical-align:middle;flex:none}.qbar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ffb347,#ff6a88)}
+.qxp{text-align:center;padding:8px 10px!important}.qup{margin-top:6px;padding:6px 8px;border-radius:12px;background:linear-gradient(135deg,#fff3c4,#ffd9e6);color:#7a2a10;font-weight:900;font-size:18px;animation:qpop .5s ease-out}@keyframes qpop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+#qdxg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}.qdc{background:rgba(255,248,236,.92);border-radius:10px;padding:3px 1px;color:#3b2a20;text-align:center;line-height:1.15}.qdc b{display:block;font-size:11px;white-space:nowrap;overflow:hidden}.qdc small{display:block;font-size:10px;opacity:.75;white-space:nowrap}.qdc.lk{background:rgba(255,248,236,.5)}
+#over #o4,#over #o3{display:inline-block;width:calc(50% - 5px);margin-left:2px;margin-right:2px}
 #qmr{margin:8px 0 0;padding:6px 10px;border-radius:16px;background:rgba(255,248,236,.92);color:#3b2a20;text-align:left}#qmr .qrh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}#qmr .qrh b{font-size:16px}#qm6{height:30px;padding:0 10px;font-size:13px}#qml{min-height:140px}#qml .qr{display:flex;align-items:center;gap:8px;height:28px;font-size:15px;border-bottom:1px dashed #ead6b8}#qml .qr:last-child{border-bottom:0}#qml .qr i{width:28px;text-align:center;font-style:normal;font-weight:900}#qml .qr span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#qml .qr em{font-style:normal;font-weight:800;color:#c0397a}#qml .qr.me{background:#ffe9f4;border-radius:8px}#qml .ht{padding:10px 0;text-align:center}
 #qm2{display:flex;flex-direction:column;align-items:center;justify-content:center;height:64px;margin-top:10px}#qm2 small{font-size:13px;opacity:.85;margin-top:2px}
 #qbk{display:flex;align-items:center;justify-content:center;height:44px;margin-top:8px;border-radius:16px;text-decoration:none;color:#1f5a4a!important;font-size:18px;font-weight:800;background:linear-gradient(#b8f0dc,#8fdcc2);box-shadow:0 4px 0 #5fb89a}
@@ -101,7 +106,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
  <div id="qm" class="ov">
   <div class="card" style="top:14px">
    <div class="ctab"><button id="ctq" class="on">⚡ 무한 굽기</button><button id="ct5">🏔️ 50단계</button></div>
-   <p class="ht" style="margin:5px 0 5px;font-size:14px;white-space:nowrap">❤️ 하트 3개로 끝없이 · 점수가 오르면 불이 세져요</p>
+   <div id="qlv"></div>
    <div id="qmb" class="sum" style="text-align:center;margin:0 0 6px"></div>
    <div id="qmf" class="sum" style="margin:0 0 4px;padding:8px 10px"><div style="text-align:center;font-weight:800;font-size:16px">🍞 맛 몇 가지로 할까요?</div><div id="qmfc" style="display:flex;gap:4px;margin:6px 0 4px"></div><div id="qmft" class="ht" style="text-align:center;font-size:12px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div></div>
    <button id="qm1">⚡ 무한 굽기 시작!</button>
@@ -109,6 +114,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
    <a id="qbk" href="shop.html"><span>🏪 내 가게 가기</span></a>
    <div class="mrow"><button id="qm7"><b>📤</b>자랑하기</button><button id="qm4"><b>📖</b>규칙·기록</button><button id="qm3"><b>⚙️</b>설정</button><button id="qmapp"><b>📲</b>앱 설치</button></div><div id="qver" class="ht" style="text-align:center;margin-top:4px"></div></div>
  </div>
+ <div id="qdx" class="ov sh"><div class="card" style="top:14px;padding:12px"><h2 style="margin:0 0 4px;font-size:24px">🐾 무한 굽기 손님 도감</h2><div id="qdxh" class="sum" style="text-align:center;font-size:15px;line-height:1.6"></div><div id="qdxg"></div><div class="ht" style="text-align:left;font-size:13px;margin:6px 2px 2px"><b>🔓 다음에 열리는 것</b></div><div id="qdxn" style="font-size:13px;line-height:1.75;text-align:left;padding:0 4px"></div><div class="ht" style="font-size:12px;margin-top:4px">판마다 경험치: 점수 ÷ 200 + PERFECT × 2 · ✨ 반짝 손님 PERFECT +30 · 오늘 첫 판 2배</div><button id="qdxc" class="big sm" style="margin-top:8px">닫기</button></div></div>
  <div id="menu" class="ov">
   <div class="card" style="top:22px"><div class="ctab"><button id="m0">⚡ 무한 굽기</button><button class="on">🏔️ 50단계</button></div><div style="font-size:48px;line-height:1.1;margin-top:4px">🏔️</div><h2>50단계 챌린지</h2>
    <div id="mw"></div><p id="mi" style="font-size:16px;line-height:1.5;margin:8px 0 0"></p>
@@ -132,12 +138,12 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
  <div id="toast"></div>
 </div>
 <script src="js/sim.js?v=25"></script>
-<script src="js/art.js?v=46"></script>
+<script src="js/art.js?v=47"></script>
 <script src="js/filter.js?v=1"></script>
 <script src="js/share.js?v=4"></script>
-<script src="js/news.js?v=271"></script>
+<script src="js/news.js?v=272"></script>
 <script src="js/install.js?v=8"></script>
-<script src="js/challenge.js?v=297"></script>
+<script src="js/challenge.js?v=298"></script>
 <script src="js/hide.js?v=1"></script>
 <script type="module" src="js/lb.js?v=15"></script>
 <script type="module" src="js/xfer.js?v=4"></script>
