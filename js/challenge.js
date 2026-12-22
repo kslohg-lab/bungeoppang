@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.61.0';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.61.1';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -20,7 +20,7 @@ if(save.snd===false&&AU){try{if(!localStorage.getItem('bpAudio'))AU.set('fx',0)}
 
 /* ---------- 화면 전환 ---------- */
 const show=n=>{$('over').classList.toggle('nov',!!(run&&run.nov));['qm','menu','shop','over','pause','set','how','nick','lb','rv','wel','goal','nwk','qdx'].forEach(i=>$(i).style.display=i===n?'block':'none');$('home').style.display=scr==='game'?'block':'none';$('toast').classList.toggle('top',scr==='game'||scr==='tut'||scr==='demo')};
-function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1700)}
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,Math.min(4800,1500+String(t).length*55))}
 function ask(btn,label,fn){if(btn.dataset.a!=='1'){btn.dataset.a='1';btn.dataset.o=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.dataset.a==='1'){btn.dataset.a='0';btn.textContent=btn.dataset.o}},3000)}else{btn.dataset.a='0';btn.textContent=btn.dataset.o;fn()}}
 const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 /* 체크포인트: 10단계마다 그 순간의 판을 저장해 두고, 죽으면 거기서 다시 */
@@ -30,7 +30,7 @@ function startFromCp(){if(!cpOK())return;au();run=clone(save.cp.run);pityApply()
 function renderMenu(){
  if(save.run&&save.run.run&&save.run.run.over){run=save.run.run;record();save.run=null;store();run=null}
  const sr=save.run,wk=save.week.id===wid()?save.week:{stage:0,net:0};
- $('mw').innerHTML=(save.nick?'<span class="pill">🙂 '+esc(save.nick)+'</span>':'')+'<span class="pill">🏅 이번 주 '+wk.stage+'단계</span>';mus('menu');bkGift();if(window.MEDAL&&wk.stage)medalGet(wk.stage);if(window.MEDAL&&wid()>=MEDAL.WK)$('mw').innerHTML+='<a class="pill" href="shop.html?medal=1" style="background:#fff0c0;text-decoration:none;color:inherit">🏅 '+MEDAL.get().n+' 상점 ›</a>';{let sh=null;try{sh=JSON.parse(localStorage.getItem('bpShopPubV1'))}catch(e){}const dk=Math.floor((Date.now()+9*3600e3)/864e5);if(sh&&sh.name&&(!sh.att||(sh.att.last|0)<dk))$('mw').innerHTML+='<a class="pill" href="shop.html" style="background:#e8f4ff;text-decoration:none;color:inherit">📅 출석 선물 받기 ›</a>'}$('ver').textContent='시험판 v'+VER+' · 이번 주 판 #'+wid();
+ $('mw').innerHTML=(save.nick?'<span class="pill">🙂 '+esc(save.nick)+'</span>':'')+'<span class="pill">🏅 이번 주 '+wk.stage+'단계</span>';mus('menu');bkGift();if(window.MEDAL&&wk.stage)medalGet(wk.stage);if(window.MEDAL&&wid()>=MEDAL.WK)$('mw').innerHTML+='<a class="pill" href="shop.html?medal=1" style="background:#fff0c0;text-decoration:none;color:inherit">🏅 '+MEDAL.get().n+' 상점 ›</a>';{let sh=null;try{sh=JSON.parse(localStorage.getItem('bpShopPubV1'))}catch(e){}const dk=Math.floor((Date.now()+9*3600e3)/864e5);if(sh&&sh.name&&(!sh.att||(sh.att.last|0)<dk))$('mw').innerHTML+='<a class="pill" href="shop.html" style="background:#e8f4ff;text-decoration:none;color:inherit">📅 출석 선물 받기 ›</a>'}$('ver').textContent='v'+VER+' · 이번 주 판 #'+wid();
  {const wr=B.wkRule(wid());$('mi').innerHTML=wr?'<span style="display:inline-block;background:#fff0c8;border-radius:14px;padding:4px 12px;margin-bottom:4px">📅 이번 주 규칙: '+wr.e+' <b>'+wr.n+'</b></span><br><small>'+wr.d+'</small><br><small style="opacity:.7">모두 같은 규칙 · 순위표에서 겨뤄요</small>':'컷트라인을 넘기며 몇 단계까지 갈까요? 🔥<br><small style="opacity:.7">이번 주엔 모두 같은 손님 · 순위표에서 겨뤄요</small>'}
  if(sr&&sr.run&&!sr.run.over&&sr.run.mode==='week'&&sr.run.wid===wid()){$('m1').textContent='▶ 이어서 하기 · '+sr.run.day+'일차';$('m5').style.display='block';$('m5').textContent='🆕 처음부터 다시 시작'}
  else if(cpOK()){$('m1').textContent='▶ 이번 주 판 1단계부터';$('m5').style.display='block';$('m5').textContent='🔁 '+(save.cp.stage+1)+'단계부터 다시 (체크포인트)'}
@@ -41,7 +41,7 @@ let homeScr='qm';
 function toQm(){scr='menu';s=null;paused=false;homeScr='qm';lastMode='quick';renderQm();show('qm')}
 function to50(){scr='menu';s=null;paused=false;homeScr='menu';lastMode='week';renderMenu();show('menu')}
 function toMenu(){if(lastMode==='quick'){toQm();return}to50()}
-async function renderQm(){const q=qWk();renderQmf();{const p=qpS(),met=QALL.filter(a=>p.an[a]).length;$('qlv').innerHTML='<span>🔥 Lv <b>'+p.lv+'</b></span>'+qBar(p,74)+'<span class="qnx">다음 '+qRwH(p.lv+1).split(' · ')[0]+'</span><button id="qdxb">🐾 '+met+'/'+QALL.length+'</button>';$('qdxb').onclick=()=>{snd('pop');openQdx()}}$('qmb').innerHTML=q.sc?'이번 주 내 최고 <b style="font-size:20px;color:#c0397a">'+fmt(q.sc)+'</b> · ⚡ '+(q.lv+1)+'단계':'아직 기록이 없어요 · 첫 판을 해 봐요!';$('qver').textContent='시험판 v'+VER;
+async function renderQm(){const q=qWk();renderQmf();{const p=qpS(),met=QALL.filter(a=>p.an[a]).length;$('qlv').innerHTML='<span>🔥 Lv <b>'+p.lv+'</b></span>'+qBar(p,74)+'<span class="qnx">다음 '+qRwH(p.lv+1).split(' · ')[0].replace('가게 코인','코인')+'</span><button id="qdxb">🐾 '+met+'/'+QALL.length+'</button>';$('qdxb').onclick=()=>{snd('pop');openQdx()}}$('qmb').innerHTML=q.sc?'이번 주 내 최고 <b style="font-size:20px;color:#c0397a">'+fmt(q.sc)+'</b> · ⚡ '+(q.lv+1)+'단계':'아직 기록이 없어요 · 첫 판을 해 봐요!';$('qver').textContent='v'+VER;
  const L=$('qml');let lb=LB();if(!lb&&!window.LB){L.innerHTML='<p class="ht">불러오는 중…</p>';lb=await waitLB(()=>scr==='menu'&&homeScr==='qm');if(scr!=='menu'||homeScr!=='qm')return}if(!lb||!lb.qtop){L.innerHTML='<p class="ht">순위표를 불러올 수 없어요</p>';return}L.innerHTML='<p class="ht">불러오는 중…</p>';let rows=null;try{rows=await lb.qtop(wid())}catch(e){}
  if(scr!=='menu'||homeScr!=='qm')return;if(!rows){L.innerHTML='<p class="ht">불러오지 못했어요</p>';return}if(!rows.length){L.innerHTML='<p class="ht">아직 아무도 없어요. 첫 번째 주인공이 되어 보세요! ⚡</p>';return}
  const me=lb.uid;L.innerHTML='';rows.slice(0,5).forEach((r,i)=>{const d=document.createElement('div');d.className='qr'+(r.u===me?' me':'');d.innerHTML='<i>'+(i<3?['🥇','🥈','🥉'][i]:(i+1))+'</i><span></span><em>'+fmt(r.sc)+'</em>';d.querySelector('span').textContent=r.n;L.appendChild(d)});
@@ -72,7 +72,7 @@ function qGain(sc){const p=qpS(),td=new Date(Date.now()+324e5).toISOString().sli
  save.qfin=(save.qfin|0)+1;if(save.qfin===2)fun('v4');if(save.qfin===3)fun('v5');if(save.qfin===5)fun('v6');if(p.lv>=5)fun('v7');store();return{xp,first,lv0,xp0,news,rn}}
 function qGainH(g){const p=qpS(),up=g.news.length,nl=p.lv+1;
  let h='<div class="sum qxp"><div style="display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:19px">🔥 굽기 Lv <span id="qlvn">'+(up?g.lv0:p.lv)+'</span>'+qBar(up?{lv:g.lv0,xp:g.xp0}:{lv:p.lv,xp:p.xp-g.xp},120)+'<span style="font-size:15px;color:#c0397a">+'+fmt(g.xp)+' XP</span></div>'+
-  '<div style="font-size:12px;opacity:.75;margin-top:1px">'+(g.first?'☀️ 오늘 첫 판 경험치 2배 · ':'')+(g.rn?'✨ 반짝 손님 '+g.rn+' · ':'')+'점수 ÷ 200 + PERFECT × 2</div>';
+  '<div style="font-size:12px;opacity:.75;margin-top:1px">'+(g.first?'☀️ 오늘 첫 판 경험치 2배 · ':'')+(g.rn?'✨ 반짝 손님 '+g.rn+' · ':'')+'잘 구울수록 많이 받아요</div>';
  if(up)h+='<div class="qup">🎉 레벨 업! Lv '+p.lv+'<div style="font-size:14px;font-weight:700;margin-top:2px;line-height:1.6">'+g.news.slice(-2).map(l=>qRwH(l)).join('<br>')+(g.news.length>2?' · 외 '+(g.news.length-2)+'개':'')+'</div></div>';
  h+='<div style="font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">다음 Lv '+nl+': '+qRwH(nl)+' <span style="opacity:.7">('+fmt(qNeed(p.lv)-p.xp)+' XP)</span></div></div>';return h}
 function qAnimBar(g){const p=qpS();const b=document.querySelector('.qxp .qbar i');if(!b)return;const steps=[];if(g.news.length){steps.push(100);for(let i=1;i<g.news.length;i++)steps.push(100);steps.push(Math.round(p.xp/qNeed(p.lv)*100))}else steps.push(Math.round(p.xp/qNeed(p.lv)*100));
@@ -95,10 +95,10 @@ function finishNov(){const pf=s.perf|0,sv=s.served|0;save.nv=Math.min(3000,2000+
  scr='over';$('ot').textContent=sv>=B.NOV?'🎉 첫 장사 성공!':'🎉 첫 장사 끝!';
  $('obd').innerHTML='<div class="sum nvs"><b>🙋 '+sv+'명</b> 대접<i></i><b>✨ PERFECT '+pf+'</b></div><div class="nvp"><img src="img/play/shop1.webp?v=1" alt=""><span>이제 나만의 가게를 꾸며요</span></div>';$('ork').textContent='';
  $('o7').style.display='';$('o7').innerHTML='<span>🏪 내 가게 꾸미러 가기</span><small>🪙 '+fmt(save.nv)+' + 🎁 첫 가구 선물</small>';show('over');mus('menu');if(window.JUICE)JUICE.confetti(140);snd('fanfare')}
-function finishQuick(){if(run.nov){finishNov();return}const sc=Math.max(0,Math.round(s.net)),lv=s.qL|0,t=Math.round(s.t),q=qWk(),nb=sc>q.sc,first=!save.q1;
+function finishQuick(){if(run.nov){finishNov();return}const sc=Math.max(0,Math.round(s.net)),lv=s.qL|0,t=Math.round(s.t),q=qWk(),nb=sc>q.sc,rec=nb&&q.sc>0,first=!save.q1;
  if(save.q&&save.q.w<wid())save.qPrev=save.q;if(nb){save.q={w:wid(),sc,lv,t}}save.qbest=Math.max(save.qbest|0,sc);save.q1=1;store();if(first)fun('c6');lastQ={w:wid(),sc,lv,t,seed:run.seed,lg:run.lg,nb};
  let pr=null;const lb=LB();if(lb&&lb.qsubmit&&save.nick&&sc>0&&nb)pr=lb.qsubmit({w:wid(),n:save.nick,sc,lv,t,seed:run.seed,lg:run.lg});
- scr='over';$('ot').textContent=run.giveUp?'🏳️ 그만했어요':'💔 하트를 다 잃었어요';
+ scr='over';$('ot').textContent=run.giveUp?'🏳️ 그만했어요':rec?'🎉 이번 주 새 기록!':'🌙 오늘은 여기까지!';
  const mm=Math.floor(t/60),ss=t%60,qg=qGain(sc);
  $('obd').innerHTML=qGainH(qg)+'<div class="sum" style="text-align:center;margin-top:6px;padding:6px 10px"><div style="font-size:34px;font-weight:900;color:#c0397a;line-height:1.15">⚡ '+fmt(sc)+'</div>'+(nb?'<div style="color:#e8455a;font-weight:700;font-size:15px">🎉 이번 주 내 최고 기록!</div>':'<div style="opacity:.8;font-size:15px">이번 주 내 최고 '+fmt(q.sc)+'</div>')+'</div>'+
   '<div style="font-size:15px;line-height:1.45">⚡ <b>'+(lv+1)+'단계</b> · ⏱️ '+mm+'분 '+ss+'초 · 🙋 '+s.served+'명 · ✨ PERFECT '+s.perf+'</div>';setTimeout(()=>qAnimBar(qg),30);

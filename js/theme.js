@@ -21,7 +21,7 @@ function css(k,v){const h='html[data-th="'+k+'"] ';return[
  h+'.big.sm,'+h+'.tab,'+h+'.rtabs button,'+h+'#dtabs button{background:'+v.cd+';box-shadow:0 4px 0 '+v.sh+'}',
  /* 노란 주 버튼은 그대로 (글자는 진하게) */
  h+'.big:not(.sm):not(.alt):not(.no),'+h+'.tab.on,'+h+'.rtabs button.on,'+h+'#dtabs button.on,'+h+'#dact button.go{background:#ffc94a;color:#4a3010;box-shadow:0 4px 0 #d9a020}',
- h+'.big.alt{color:#1f3a4a}',h+'.big.no,'+h+'.it button.no{background:'+v.so2+';color:#8a8a8a;box-shadow:0 4px 0 '+v.sh+'}',
+ h+'.big.alt{color:#1f3a4a}',h+'.big.no,'+h+'.it button.no{background:'+v.so2+';color:#6a6a6a;box-shadow:0 4px 0 '+v.sh+'}',
  h+'.pill{background:'+v.pill+'}',
  h+'.sum,'+h+'.it,'+h+'.lr,'+h+'.rr,'+h+'.dx div{background:'+v.so+'}',
  h+'.it.rec,'+h+'.lr.me,'+h+'.rr.me{background:'+v.hi+'}',
@@ -74,7 +74,7 @@ function nightCss(){const h='html[data-th="night"] ';const P=(sel)=>sel.split(',
  P('.card .big.sm,.card .tab,.card .rtabs button,#dtabs button')+'{background:transparent;color:#ffe3a8;box-shadow:inset 0 0 0 1.5px rgba(255,217,138,.5)}',
  P('.tab.on,.rtabs button.on,#dtabs button.on,.seg button.on,.ub')+'{background:#f1dcb0;color:'+DK+';box-shadow:0 3px 0 #c4a072}',P('.uc.hot')+'{box-shadow:0 0 0 3px #d98e70}',
  P('.seg button')+'{background:transparent;box-shadow:none;color:'+DK+'}',P('.more')+'{background:transparent;box-shadow:none}',
- P('.big.no,.it button.no,.ub.no')+'{background:#4a4f6e;color:#9aa0c0;box-shadow:0 4px 0 #2c3050}',P('.ub.done')+'{background:#dcebc0;color:'+DK+'}',
+ P('.big.no,.it button.no,.ub.no')+'{background:#4a4f6e;color:#d2d7ee;box-shadow:0 4px 0 #2c3050}',P('.ub.done')+'{background:#dcebc0;color:'+DK+'}',
  P('.big.alt')+'{color:#1f3a4a}',P('.bkg,#biz,#happ,#nbs,#nst,#nms,#str,#vlk,#bk,#qbk,.debt')+'{color:#4a3010}',
  /* 집 화면 아래 판 · 꾸미기 판 · 길거리 판 = 남색 */
  P('#hm .pn,#dc .pn,#stbot,#stnm,#vbot,#vnm,#zf')+'{background:'+NB+';color:'+LT+';box-shadow:0 0 0 2px #2c3560,0 -6px 24px rgba(0,0,0,.25)}',
@@ -100,7 +100,7 @@ function nightCss(){const h='html[data-th="night"] ';const P=(sel)=>sel.split(',
  /* 12/5 VOC '플립에서 글씨 겹쳐요' → 주황·민트 큰 버튼 글씨가 아래로 내려가 잘리던 것(위아래 틀 두께 줄임) · 경영 탭 글씨가 나무 기둥에 겹치던 것 */
  P('.big:not(.sm):not(.alt):not(.no),.big.alt,#dact button.go,#rcv #rgo,#rcv .gzb,#rcv #rsv,#rcv #rag')+'{border-width:11px 16px 15px!important;line-height:1.1}',
  P('#utabs')+'{gap:4px!important}',P('#utabs button')+'{font-size:16px!important;letter-spacing:-.3px;border-width:8px 11px!important}',P('#utabs img.ei,#dtabs img.ei')+'{max-width:1.5em!important;margin:0!important}',
- P('#dtabs')+'{gap:4px!important}',P('#dtabs button')+'{flex:1 1 auto!important;min-width:max-content!important;font-size:15px!important;letter-spacing:-.4px;border-width:8px 10px!important}',
+ P('#dtabs')+'{gap:4px!important}',P('#rcv .rtabs')+'{gap:3px!important}',P('#rcv .rtabs button')+'{font-size:14.5px!important;letter-spacing:-.6px;border-width:8px 8px!important;white-space:nowrap}',P('#dtabs button')+'{flex:1 1 auto!important;min-width:max-content!important;font-size:15px!important;letter-spacing:-.4px;border-width:8px 10px!important}',
  P('#set .card')+'{top:40px!important}',P('#up .card')+'{display:flex;flex-direction:column}',P('#up #shl')+'{flex:1 1 0;height:auto!important;min-height:0}',P('#up #ux')+'{flex:0 0 54px}',
  /* 12/4 사용자 '도와주기·챌린지 모양 왜 저래' → 두 버튼 같은 높이, 글이 틀 안에, 챌린지는 빨간 불꽃색으로 구분 */
  P('#hm #h1,#hm #hc')+'{height:62px!important;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:center;line-height:1.1!important;font-size:21px!important;padding:0 4px!important;gap:1px}',

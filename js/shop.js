@@ -121,7 +121,7 @@ const shopLv=()=>Math.min(40,1+Math.floor(Math.sqrt(decoScore()/20)));
 let scr='home',paused=false,acc=0,last=0,run=null,s=null,ui={ft:[],pa:[],rb:0,ma:[],tp:[],fly:[],coin:[],shake:0,hud:0},prev=null,dtab=0,goals=[],bg=null;
 const walk=[0,1,2,3].map(i=>({off:i*131,sp:22+i*7,an:R.an[(i*3+1)%12]}));
 const show=n=>{['hm','dc','up','res','pause','set','col','sp','nm','rk','vs','led','stv','gbv','fdv'].forEach(i=>$(i).style.display=i===n?'block':'none');$('home2').style.display=scr==='game'||scr==='cafe'?'block':'none';$('toast').classList.toggle('top',scr==='game'||scr==='cafe')};
-function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1800)}
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,Math.min(4800,1500+String(t).length*55))/* 긴 안내는 읽을 시간만큼 */}
 const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 function ask(btn,label,fn){if(btn.dataset.a!=='1'){btn.dataset.a='1';btn.dataset.o=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.dataset.a==='1'){btn.dataset.a='0';btn.textContent=btn.dataset.o}},3000)}else{btn.dataset.a='0';btn.textContent=btn.dataset.o;fn()}}
 /* ---------- 소리 ---------- */
@@ -370,7 +370,7 @@ const nextMs=s=>{for(let k=s+1;k<=s+30;k++){const m=attMs(k);if(m)return{k,m}}re
 function attClaim(){if(!attCan())return null;const A=att(),g=attNext(),d=dayKey();if(g.prot)A.pw=wkOf(d);A.s=g.s;A.best=Math.max(A.best|0,g.s);A.last=d;A.n=(A.n|0)+1;
  save.coins+=g.c;if(g.ms&&g.ms.m&&window.MEDAL&&MEDAL.add)MEDAL.add(g.ms.m);if(g.ms&&g.ms.x)save.tix=(save.tix|0)+g.ms.x;store();return g}
 function attCard(){if(!attCan())return false;const g=attNext(),A=att(),nm2=nextMs(g.s),base=Math.floor((g.s-1)/7)*7;
- const dots=Array.from({length:7},(_,j)=>{const k=base+j+1,m=attMs(k),done=k<g.s,cur=k===g.s;return'<span style="display:inline-block;width:36px;height:40px;line-height:1.1;padding-top:4px;border-radius:10px;margin:2px;font-size:12px;vertical-align:top;background:'+(done?'#d8f5dc':cur?'#ffd76a':'#f1e6d4')+'">'+(done?'✅':cur?'🐟':k)+'<br><small style="font-size:10px">'+(m?m.t.split(' ')[0]:k+'일')+'</small></span>'}).join('');
+ const dots=Array.from({length:7},(_,j)=>{const k=base+j+1,m=attMs(k),done=k<g.s,cur=k===g.s;return'<span style="display:inline-block;width:36px;height:40px;line-height:1.1;padding-top:4px;border-radius:10px;margin:2px;font-size:12px;vertical-align:top;background:'+(done?'#d8f5dc':cur?'#ffd76a':'#f1e6d4')+'">'+(done?'✅':cur?'🐟':k)+'<br><small style="font-size:11px">'+(m?m.t.split(' ')[0]:k+'일')+'</small></span>'}).join('');
  bzShow('📅','🔥 연속 출석 '+g.s+'일째!','<div style="text-align:center">'+(g.broke?'<p class="ht" style="margin:0 0 6px;color:#c03030">연속이 끊겨서 1일부터 다시 시작해요 (전에 '+g.old+'일)</p>':g.prot?'<p class="ht" style="margin:0 0 6px;color:#2a7ac0">🛡️ 어제 빠졌지만 이번 주 보호로 이어졌어요!</p>':'')+dots+
   '<p style="margin:8px 0 0;font-size:19px">오늘 선물: <b style="color:#e8642a">'+attTxt(g)+'</b></p>'+(g.ms?'<p class="ht" style="margin:4px 0 0">'+g.ms.t+' 포함!</p>':'')+
   (nm2?'<p class="ht" style="margin:6px 0 0">🎁 '+nm2.k+'일째: '+nm2.m.t+(nm2.m.m?' · 🏅'+nm2.m.m:'')+(nm2.m.x?' · 🎫'+nm2.m.x:'')+'</p>':'')+'<p class="ht" style="margin:4px 0 0">🛡️ 한 주에 한 번은 하루 빠져도 이어져요'+(A.pw===wkOf(dayKey())&&!g.prot?' (이번 주 사용함)':'')+'</p></div>',
@@ -394,7 +394,7 @@ function advClaim(){if(!advCan())return null;const d=advDay(),r=ADV(d),A=adv();A
  if(r.m&&window.MEDAL&&MEDAL.add)MEDAL.add(r.m);if(r.x)save.tix=(save.tix|0)+r.x;if(r.f&&IS.CK(r.f))save.inv[r.f]=(save.inv[r.f]|0)+1;store();return{d,r,c}}
 const advN=()=>{let n=0;for(let i=1;i<=25;i++)if(advGot(i))n++;return n};
 function advCard(){const d=advDay();if(!save.name||!d)return false;const can=advCan(),r=ADV(d);
- const cells=Array.from({length:25},(_,j)=>{const k=j+1,got=advGot(k),cur=k===d,miss=k<d&&!got,R=ADV(k);return'<span style="display:inline-block;width:44px;height:46px;line-height:1.15;padding-top:4px;border-radius:10px;margin:2px;font-size:17px;vertical-align:top;'+(cur&&can?'background:#ffd76a;box-shadow:0 0 0 3px #e8642a':got?'background:#d8f5dc':miss?'background:#e8e2da;opacity:.72':k===25?'background:#ffe0e0':'background:#f1e6d4')+'">'+(got?'✅':cur&&can?'🎁':miss?'·':advIco(R))+'<br><small style="font-size:10px">'+k+'일</small></span>'}).join('');
+ const cells=Array.from({length:25},(_,j)=>{const k=j+1,got=advGot(k),cur=k===d,miss=k<d&&!got,R=ADV(k);return'<span style="display:inline-block;width:44px;height:46px;line-height:1.15;padding-top:4px;border-radius:10px;margin:2px;font-size:17px;vertical-align:top;'+(cur&&can?'background:#ffd76a;box-shadow:0 0 0 3px #e8642a':got?'background:#d8f5dc':miss?'background:#e8e2da;opacity:.72':k===25?'background:#ffe0e0':'background:#f1e6d4')+'">'+(got?'✅':cur&&can?'🎁':miss?'·':advIco(R))+'<br><small style="font-size:11px">'+k+'일</small></span>'}).join('');
  bzShow('🎄','크리스마스 달력 '+advN()+'/25',(can?'':'<p class="ht" style="text-align:center;margin:0 0 6px">오늘 칸은 열었어요 · 내일 또 와요!</p>')+'<div style="text-align:center">'+cells+
   (can?'<p style="margin:8px 0 0;font-size:18px">'+d+'일 선물: <b style="color:#e8642a">'+advTxt(r)+'</b></p>':'')+(d<25?'<p class="ht" style="margin:6px 0 0">🎅 25일: '+advTxt(ADV(25))+'</p>':'')+'<p class="ht" style="margin:4px 0 0">하루에 그날 칸 하나만 열려요 · 가구는 꾸미기 › 📦 내 가구에 들어가요</p></div>',
   can?'🎁 '+d+'일 칸 열기':'닫기',()=>{if(!can)return;const g=advClaim();if(!g)return;snd('fanfare');if(window.JUICE)JUICE.confetti(g.d===25?180:90);toast('🎄 '+g.d+'일 선물: '+advTxt(g.r)+' 받았어요!');renderHome();bizBtn();popNext()});return can}
@@ -585,7 +585,7 @@ const quitHelp=()=>{quitEarly=true;paused=false;$('pause').style.display='none';
 $('p2').onclick=()=>JUICE.ask('🏁 그만 도와줄까요?','지금까지 번 만큼 정산해요','🏁 네, 그만할래요',quitHelp,'▶ 계속하기',resumeGame);
 /* 📱 뒤로 가기: 게임 중이면 멈추고 물어봐요 */
 /* ← 12/22 폰 뒤로가기: 예전엔 게임 중이 아니면 페이지가 뒤로 가서 늘 내 가게로 돌아왔어요 → 열린 화면의 닫기 버튼을 누른 것처럼 한 단계만 */
-const BKB=[['vs','vx'],['fdv','fdx'],['gbv','gbx'],['rk','rkx'],['stv','stx'],['up','ux'],['sp','spx'],['col','cx'],['set','sc'],['dc','dx']],bkOpen=()=>BKB.find(q=>{const e=$(q[0]);return e&&e.style.display==='block'});
+const BKB=[['bz','bzx'],['vs','vx'],['fdv','fdx'],['gbv','gbx'],['rk','rkx'],['stv','stx'],['up','ux'],['sp','spx'],['col','cx'],['set','sc'],['dc','dx']],bkOpen=()=>BKB.find(q=>{const e=$(q[0]);const c=$(q[1]);return e&&c&&e.style.display==='block'&&getComputedStyle(c).display!=='none'});
 JUICE.backGuard(()=>scr==='game'||scr==='cafe'||!!bkOpen(),()=>{if(scr!=='game'&&scr!=='cafe'){const q=bkOpen();if(q)$(q[1]).click();return}pauseGame();JUICE.ask('🏁 그만 도와줄까요?','지금까지 번 만큼 정산해요','🏁 네, 그만할래요',quitHelp,'▶ 계속하기',resumeGame)});
 /* ---------- 가게 키우기 (굽기 업그레이드) ---------- */
 let backTo='home',utab=0;
@@ -718,6 +718,8 @@ const FSUB={fur:[{k:'seat',n:'의자·소파',f:f=>!!f.seat},{k:'tbl',n:'탁자'
 let fsub={fur:0,prop:0};
 const FCAT=[{k:'own',n:'📦 내 가구'},{k:'new',n:'🆕 새로 나온'},{k:'fur',n:'🪑 가구'},{k:'prop',n:'🎀 소품'},{k:'set',n:'🎁 세트'},{k:'wall',n:'🖼️ 벽 장식'}];
 if(IS.FUR.some(f=>isNewF(f.k)))fcat=1;
+/* 12/22 점검: 새 가게가 꾸미기를 열면 '새로 나온'이 전부 🔒이었어요 → 놓은 게 적고 보관함에 가구가 있으면 📦 내 가구, 새 가구를 거의 못 사면 🪑 가구(싼 것부터)로 열어요 (이번에 켠 뒤 처음 한 번만) */
+let fcSet=false;function fcStart(){if(fcSet)return;fcSet=true;const all=IS.FUR.concat(IS.WFUR);if(allFur().length<6&&all.some(f=>spare(f.k)>0)){fcat=0;return}if(fcat===1&&all.filter(f=>isNewF(f.k)&&!lockOf(f)&&f.p<=(save.coins|0)*2).length<3)fcat=2}
 /* 가구 카드 그림: 작은 캔버스에 실제 가구를 그려서 */
 const TCV=document.createElement('canvas');TCV.width=TCV.height=240;const TCX=TCV.getContext('2d'),TI=ISO(TCX,ART(TCX,{shape:()=>save.eq.shape|0})),THC={};
 const thumbOf=k=>{if(THC[k])return THC[k];const v=TI.thumb(k);if(TI.imgReady(k))THC[k]=v;return v};
@@ -744,7 +746,7 @@ function slotPic(k,id){const box='display:block;margin:0 auto 2px;width:56px;hei
  if(k==='awn'&&AWC2[id]){const a=AWC2[id],bg=a[0]==='rb'?'repeating-linear-gradient(90deg,#ff6a6a 0 8px,#ffb04a 8px 16px,#ffe45a 16px 24px,#6ad08a 24px 32px,#5ab0ff 32px 40px,#a07aff 40px 48px)':'repeating-linear-gradient(90deg,'+a[0]+' 0 9px,'+a[1]+' 9px 18px)';
   return '<span style="'+box+'background:'+bg+';-webkit-mask:radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 0 0/9px 100% repeat-x;mask:radial-gradient(circle at 50% 100%,transparent 4.5px,#000 5px) 0 0/9px 100% repeat-x"></span>'}
  return ''}
-let dSc0=0;function openDeco(from,room){fun('s5');dSc0=decoScore();if(!dMed)dMed=false;if(dFit0==null){dFit0=IS.fit;IS.fit=true;IS.resetPan();zfK=''}save.dHint=(save.dHint|0)+1;dback=from;dtab=room?DG.length-1:0;dsub=0;prev=null;dsel=null;dmul=null;dpick=null;dghost=null;scr='deco';renderDeco();show('dc')}
+let dSc0=0;function openDeco(from,room){fun('s5');fcStart();dSc0=decoScore();if(!dMed)dMed=false;if(dFit0==null){dFit0=IS.fit;IS.fit=true;IS.resetPan();zfK=''}save.dHint=(save.dHint|0)+1;dback=from;dtab=room?DG.length-1:0;dsub=0;prev=null;dsel=null;dmul=null;dpick=null;dghost=null;scr='deco';renderDeco();show('dc')}
 function lockOf(it){if(it.stp)return'🔒 ⭐ 별 상점에서 '+it.stp+'⭐';if(it.xm&&!(window.XMAS&&XMAS()))return'🔒 12월 한정';if(it.f2&&!BIZ.f2Of(save))return'🔒 🏢 2층을 올리면';if(it.win&&seasonNow()!==3)return'🔒 겨울(12~2월) 한정';if(it.from&&Date.now()<it.from){const d=new Date(it.from+9*3600e3);return'🔒 '+(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 공개'}if(it.g>grade())return'🔒 '+GR[it.g].e+' '+GR[it.g].n+' 등급';if(it.st&&save.stars<it.st)return'🔒 ⭐ '+it.st;return null}
 const f0=k=>IS.CK(k)||{n:'',p:0};const placed=k=>allFur().filter(it=>it.k===k).length,spare=k=>(save.inv[k]||0)-placed(k);
 const pendList=()=>{const L=allFur().filter(f=>f.pend);return{L,n:L.length,sum:L.reduce((a,f)=>a+((IS.CK(f.k)||{}).p||0),0)}};
@@ -785,7 +787,7 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
    b.onclick=()=>{if(lk){toast(f.xm?'🎄 12월 한정 가구는 12월에만 살 수 있어요 (산 건 언제든 놓아요)':lk.replace('🔒 ','')+'이 되면 살 수 있어요');snd('no');return}dpick=dpick===f.k?null:f.k;dsel=null;dmul=null;renderDeco()};L.appendChild(b)};
   if(fc==='set')IS.SETS.forEach(st=>{const its=IS.FUR.filter(f=>f.set===st.k),hv=its.filter(f=>placed(f.k)>0).length,h=document.createElement('div');h.className='cdh'+(hv===its.length?' done':'');h.innerHTML='<b></b><small>'+hv+'/'+its.length+(hv===its.length?' 완성! ✨+'+(st.b||IS.SET_BONUS):' · 다 놓으면 ✨+'+(st.b||IS.SET_BONUS))+'</small>';h.querySelector('b').textContent=st.n;L.appendChild(h);its.forEach(fcard)});
   else if(fc==='own'){/* 11/19 VOC: 보관함에 남은 게 없는(다 놓았거나 팔아서 0개) 가구는 안 보여요 — 놓은 가구는 가게에서 눌러 골라요 */const my=IS.FUR.concat(IS.WFUR).filter(f=>spare(f.k)>0).sort((a,b)=>b.p-a.p);if(my.length)my.forEach(fcard);else{const h=document.createElement('div');h.className='cdh';h.innerHTML='<b>보관함이 비었어요</b><small>산 가구를 📦 보관하면 여기 모여요 · 놓은 가구는 가게에서 눌러 골라요</small>';L.appendChild(h)}}
-  else if(fc==='new'){/* 12/18 가장 최근에 나온 가구부터 (같은 날이면 싼 것부터) */const nD=k=>{const p=NEWP.find(([q])=>k.indexOf(q)===0);return p?p[1]:XMN},nl=IS.FUR.concat(IS.WFUR).filter(f=>isNewF(f.k)).sort((a,b)=>nD(b.k)-nD(a.k)||a.p-b.p);if(nl.length)nl.forEach(fcard);else{const h=document.createElement('div');h.className='cdh';h.innerHTML='<b>지금은 새 가구가 없어요</b><small>새 가구가 나오면 2주 동안 여기 모여요</small>';L.appendChild(h)}}
+  else if(fc==='new'){/* 12/18 가장 최근에 나온 가구부터 (같은 날이면 싼 것부터) */const nD=k=>{const p=NEWP.find(([q])=>k.indexOf(q)===0);return p?p[1]:XMN},nl=IS.FUR.concat(IS.WFUR).filter(f=>isNewF(f.k)).sort((a,b)=>(lockOf(a)?1:0)-(lockOf(b)?1:0)||nD(b.k)-nD(a.k)||a.p-b.p);if(nl.length)nl.forEach(fcard);else{const h=document.createElement('div');h.className='cdh';h.innerHTML='<b>지금은 새 가구가 없어요</b><small>새 가구가 나오면 2주 동안 여기 모여요</small>';L.appendChild(h)}}
   else if(fc==='wall')IS.WFUR.forEach(fcard);
   else if(FSUB[fc]){const q=FSUB[fc][fsub[fc]]||FSUB[fc][0];IS.FUR.filter(f=>f.c!=='stair'&&q.f(f)).sort((a,b)=>a.p-b.p).forEach(fcard)}
   else IS.FUR.filter(f=>f.c===fc).sort((a,b)=>a.p-b.p).forEach(fcard);

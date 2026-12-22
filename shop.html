@@ -8,15 +8,15 @@ if(window.BPTEST){try{if(!sessionStorage.getItem('bpTestS')){localStorage.clear(
 <meta charset="utf-8"><script src="js/move.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>붕어빵 가게</title>
-<meta name="description" content="나만의 붕어빵 가게를 꾸미고 키워요! 🔥 챌린지에서는 친구들과 이번 주 순위를 겨뤄요 🐟">
+<meta name="description" content="붕어빵을 굽고, 귀여운 동물 손님을 맞고, 나만의 가게를 꾸며요! 설치 없이 바로 할 수 있어요 🐾">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="붕어빵 가게">
-<meta property="og:title" content="🐟 붕어빵 가게">
-<meta property="og:description" content="나만의 붕어빵 가게를 꾸미고 키워요! 🔥 챌린지에서 친구들과 이번 주 순위도 겨뤄 보세요">
-<meta property="og:image" content="https://bungeoppang-shop.vercel.app/og.jpg?v=2">
+<meta property="og:title" content="🐟 붕어빵 가게 - 굽고 꾸미는 타이쿤">
+<meta property="og:description" content="붕어빵을 굽고, 귀여운 동물 손님을 맞고, 나만의 가게를 꾸며요! 설치 없이 바로 할 수 있어요 🐾">
+<meta property="og:image" content="https://bungeoppang-shop.pages.dev/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://bungeoppang-shop.vercel.app/shop.html">
+<meta property="og:url" content="https://bungeoppang-shop.pages.dev/shop.html">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffd9a0">
@@ -88,11 +88,11 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 .gb .fb{height:38px;padding:0 9px;font-size:14px;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 /* ---- 새 UI (경영·장부·결과·도감): 글 대신 숫자·아이콘·카드 ---- */
 .flow{display:flex;align-items:center;justify-content:space-between;background:#fff6e6;border-radius:16px;padding:8px 10px}
-.flow .nd{width:96px;height:54px;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;line-height:1.05;position:relative}.flow .nd b{font-size:18px;font-weight:400}.flow .nd small{font-size:10px;opacity:.6}
+.flow .nd{width:96px;height:54px;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;line-height:1.05;position:relative}.flow .nd b{font-size:18px;font-weight:400}.flow .nd small{font-size:11.5px;opacity:.75;letter-spacing:-.3px}
 .flow .nd.red{box-shadow:0 0 0 3px #ff7a5a;background:#ffe9e2}.flow .nd.red:after{content:'👆';position:absolute;bottom:-17px;font-size:16px}.flow .ar{font-size:15px;opacity:.45}
 .chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0 2px}.chip{display:inline-flex;align-items:center;gap:3px;background:#fff6e6;border-radius:10px;padding:3px 8px;font-size:13px;line-height:1.2}.chip.red{background:#ffe2da;color:#b03a20}.chip.ok{background:#dff5e3;color:#2a6a3a}
 .prc{position:relative;background:#fff6e6;border-radius:16px;padding:8px 10px;margin-top:14px}.prc .pt{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.prc .pt b{font-size:19px;font-weight:400;color:#2a8a4a}.prc .pt b.neg{color:#d04a3a}
-.seg{display:flex;gap:3px;background:#f1e2c8;border-radius:13px;padding:3px;margin-top:5px}.seg button{flex:1;height:auto;padding:3px 0 2px;border-radius:10px;background:transparent;box-shadow:none;font-size:19px;line-height:1.05}.seg button small{display:block;font-size:10px;opacity:.75}.seg button i{display:block;font-style:normal;font-size:10px;color:#7a5a3a}.seg button i.dn{color:#d04a3a}.seg button i.up{color:#2a8a4a}
+.seg{display:flex;gap:3px;background:#f1e2c8;border-radius:13px;padding:3px;margin-top:5px}.seg button{flex:1;height:auto;padding:3px 0 2px;border-radius:10px;background:transparent;box-shadow:none;font-size:19px;line-height:1.05}.seg button small{display:block;font-size:12px;opacity:.85}.seg button i{display:block;font-style:normal;font-size:11.5px;color:#7a5a3a}.seg button i.dn{color:#d04a3a}.seg button i.up{color:#2a8a4a}
 .seg button.on{background:#ffc94a;box-shadow:0 2px 0 #d9a020;color:#4a3010}.seg button:active{transform:none}
 .gr2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.gr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:8px}
 .uc{background:#fff6e6;border-radius:16px;padding:8px 6px 7px;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
@@ -100,10 +100,10 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 .uc .av{font-size:34px;line-height:1.05}.uc .nm{font-size:15px;margin-top:1px;white-space:nowrap;overflow:hidden;max-width:100%}.uc .st{font-size:13px;margin:2px 0 5px;line-height:1.25;min-height:16px}.uc .st b{color:#2a8a4a;font-weight:400}
 .gr3 .uc .av{font-size:30px}.gr3 .uc .nm{font-size:13px}
 .lvn{font-size:13px;color:#8a6a48;margin:1px 0}.lvn b{font-size:18px;color:#b86400}.lvn small{font-size:11px;color:#8a7050}
-.wk{display:flex;align-items:center;gap:4px;width:100%;margin:4px 0 2px;padding-top:6px;border-top:1px dashed #ead6b4}.wk button{width:30px;height:30px;flex:none;border:0;border-radius:10px;background:#f1e2c8;color:#6a4a2a;font:900 18px sans-serif;padding:0}.wk button:disabled{opacity:.35}.wk span{flex:1;min-width:0;font-size:12px;font-weight:700;color:#6a4a2a;line-height:1.15;display:flex;flex-direction:column}.wk+.st{margin-bottom:10px}.wk span small{font-weight:400;font-size:11px;color:#9a7a58}.wk.low span{color:#2a7ac0}
+.wk{display:flex;align-items:center;gap:4px;width:100%;margin:4px 0 2px;padding-top:6px;border-top:1px dashed #ead6b4}.wk button{width:34px;height:34px;flex:none;border:0;border-radius:10px;background:#f1e2c8;color:#6a4a2a;font:900 18px sans-serif;padding:0}.wk button:disabled{opacity:.35}.wk span{flex:1;min-width:0;font-size:12px;font-weight:700;color:#6a4a2a;line-height:1.15;display:flex;flex-direction:column}.wk+.st{margin-bottom:10px}.wk span small{font-weight:400;font-size:11px;color:#9a7a58}.wk.low span{color:#2a7ac0}
 .dots{display:flex;gap:2px;margin:3px 0 1px;flex-wrap:wrap;justify-content:center}.dots i{width:6px;height:6px;border-radius:50%;background:#e6d2b2}.dots i.f{background:#ffb02a}
 .stars{color:#ffb02a;font-size:14px;letter-spacing:1px}.stars s{color:#e6d2b2;text-decoration:none}
-.ub{width:100%;height:36px;border-radius:11px;background:#ffc94a;box-shadow:0 3px 0 #d9a020;font-size:14px;padding:0;color:#4a3010}.ub.no{background:#eee;box-shadow:0 3px 0 #d8d8d8;color:#7a7a7a}.ub.done{background:#dff5e3;box-shadow:0 3px 0 #a8d8a8;color:#2a6a3a}
+.ub{width:100%;height:36px;border-radius:11px;background:#ffc94a;box-shadow:0 3px 0 #d9a020;font-size:14px;padding:0;color:#4a3010}.ub.no{background:#eee;box-shadow:0 3px 0 #d8d8d8;color:#666}.uc>.ub{margin-top:auto}.ub.done{background:#dff5e3;box-shadow:0 3px 0 #a8d8a8;color:#2a6a3a}
 .inf{position:absolute;top:5px;left:6px;width:20px;height:20px;border-radius:50%;background:#fff;font-size:11px;font-style:normal;display:flex;align-items:center;justify-content:center;color:#a08060;box-shadow:0 1px 0 #e0c4a0;cursor:pointer}
 .warn{position:absolute;top:4px;right:6px;font-size:15px}
 .srow{display:flex;justify-content:space-around;background:#fff6e6;border-radius:14px;padding:6px 8px;text-align:center;font-size:12px}.srow b{display:block;font-size:18px;font-weight:400}
@@ -132,9 +132,9 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 #dsub button.sub.on{background:#ffd98a;color:#5a3a22;border-color:#c89040;box-shadow:none}
 #dl{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x;padding:2px 2px 8px;scrollbar-width:none}#dl::-webkit-scrollbar{display:none}
 .cd{flex:0 0 80px;height:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:1.2;padding:0 2px;border-radius:14px}
-.cd b{font-size:30px;font-weight:400;line-height:1.15}.cd small{font-size:11px;opacity:.75}
-.cd.fu{flex:0 0 100px;height:128px;position:relative;justify-content:flex-start;padding:4px 2px 2px}.cd.fu img{width:80px;height:72px;object-fit:contain;margin:8px 0 2px}.cd.fu .fn{font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;max-width:96px}.cd.fu .fp{font-size:11px;opacity:.8;white-space:nowrap;overflow:hidden;max-width:96px}
-.cd.fu .fs{position:absolute;right:4px;top:4px;font-style:normal;font-size:10px;background:#fff1b8;border-radius:8px;padding:1px 4px;color:#a06010}.cd.fu .fnw{position:absolute;left:4px;top:4px;font-style:normal;font-size:10px;font-weight:700;background:#ff5a7a;border-radius:8px;padding:1px 5px;color:#fff}.cd.fu .fpl{position:absolute;left:4px;top:4px;font-style:normal;font-size:10px;background:#d6f5d6;border-radius:8px;padding:1px 4px;color:#2a7a3a}
+.cd b{font-size:30px;font-weight:400;line-height:1.15}.cd small{font-size:11.5px;opacity:.85}
+.cd.fu{flex:0 0 100px;height:128px;position:relative;justify-content:flex-start;padding:4px 2px 2px}.cd.fu img{width:80px;height:72px;object-fit:contain;margin:8px 0 2px}.cd.fu .fn{font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;max-width:96px}.cd.fu .fp{font-size:11.5px;letter-spacing:-.3px;opacity:.9;white-space:nowrap;overflow:hidden;max-width:96px}
+.cd.fu .fs{position:absolute;right:4px;top:4px;font-style:normal;font-size:11px;background:#fff1b8;border-radius:8px;padding:1px 4px;color:#a06010}.cd.fu .fnw{position:absolute;left:4px;top:4px;font-style:normal;font-size:11px;font-weight:700;background:#ff5a7a;border-radius:8px;padding:1px 5px;color:#fff}.cd.fu .fpl{position:absolute;left:4px;top:4px;font-style:normal;font-size:11px;background:#d6f5d6;border-radius:8px;padding:1px 4px;color:#2a7a3a}
 .cdh{flex:0 0 86px;height:128px;box-sizing:border-box;border-radius:14px;background:#5a3a22;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px}.cdh b{font-size:15px;font-weight:400;line-height:1.25}.cdh small{font-size:11px;opacity:.85;margin-top:4px}.cdh.done{background:#3a8a5a}
 .cd.on{background:#ffe9a0;box-shadow:0 3px 0 #d9a020;outline:3px solid #ffc94a}.cd.eq{background:#d6f5d6;box-shadow:0 3px 0 #a8d8a8}.cd.lk{opacity:.55}
 #dact{display:flex;gap:8px}#dact button{flex:1;height:46px;font-size:17px;padding:0}#dact button.dis{opacity:.7}#dact button.go{background:#ffc94a;box-shadow:0 3px 0 #d9a020}
@@ -168,7 +168,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 #hc:active{transform:translateY(3px);box-shadow:0 1px 0 #c8501f}
 .n7b{display:flex;gap:3px;justify-content:center;flex-wrap:nowrap;margin:10px 0 2px}.n7t{position:relative;width:46px;flex:0 0 46px;padding:6px 1px 4px;border-radius:12px;background:#f1e6d4;color:#5a3418;text-align:center;line-height:1.1}.n7t b{display:block;font-size:22px;height:27px}.n7t b{overflow:hidden}.n7t b img.ei{height:25px!important;width:auto!important;max-width:40px!important;object-fit:contain;margin:0!important;vertical-align:middle}.n7t span{display:block;font-size:11px;font-weight:700}.n7t small{display:block;font-size:9.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.n7t.n7k{background:#d8f5dc}.n7t.n7c{background:#ffd76a;box-shadow:0 0 0 3px #e8642a;transform:scale(1.07)}.n7t.n7n{background:#fff3c8;box-shadow:0 0 0 2px #ffb84a}.n7t i{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#e8642a;color:#fff;font-style:normal;font-size:10px;padding:1px 6px;border-radius:8px;white-space:nowrap}
 </style>
-<script src="js/theme.js?v=18"></script><script src="js/icons.js?v=12"></script><script src="js/ios.js?v=2"></script><script src="js/audio.js?v=9"></script><script src="js/juice.js?v=6"></script><script src="js/medal.js?v=8"></script></head><body>
+<script src="js/theme.js?v=19"></script><script src="js/icons.js?v=12"></script><script src="js/ios.js?v=2"></script><script src="js/audio.js?v=9"></script><script src="js/juice.js?v=6"></script><script src="js/medal.js?v=8"></script></head><body>
 <!-- 12/8 첫날 점검: 불러오는 동안 빈 남색 화면 대신 (게임이 뜨면 shop.js가 걷어요, 늦어도 10초 뒤엔 걷혀요) -->
 <div id="boot" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 38%,#33467a,#1d2747 70%);color:#ffe9b0;font:700 18px/1.3 sans-serif;transition:opacity .35s"><img src="img/icon-192.png" alt="" width="104" height="104" style="border-radius:26px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:bootB 1.1s ease-in-out infinite"><div>🐟 가게 문 여는 중…</div><style>@keyframes bootB{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}</style><script>setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},10000)</script></div>
 <div id="box">
@@ -205,10 +205,10 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 <script src="js/share.js?v=4"></script>
 <script src="js/biz.js?v=21"></script>
 <script src="js/cafe.js?v=9"></script>
-<script src="js/news.js?v=274"></script>
+<script src="js/news.js?v=275"></script>
 <script src="js/install.js?v=8"></script>
 <script src="js/ads.js?v=3"></script>
-<script src="js/recipe.js?v=34"></script><script src="js/shop.js?v=181"></script>
+<script src="js/recipe.js?v=34"></script><script src="js/shop.js?v=182"></script>
 <script src="js/hide.js?v=1"></script>
 <script type="module" src="js/net.js?v=34"></script>
 <script type="module" src="js/xfer.js?v=4"></script>
