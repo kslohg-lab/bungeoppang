@@ -1502,6 +1502,7 @@ function fit(){const b=document.body,w=b.clientWidth,h=window.visualViewport?Mat
  bx.style.height=BH+'px';bx.style.transform='translate('+(w-W*sc)/2+'px,'+(h-BH*sc)/2+'px) scale('+sc+')';fitScr=scr;boxBg();hmLay()}
 /* 11/26 아이폰 홈 화면 앱: 켜자마자는 화면 크기를 잘못 알려 줄 때가 있어서 조금씩 뒤에 다시 맞춰요 */[150,600,1500,3000].forEach(t=>setTimeout(fit,t));addEventListener('pageshow',()=>{fit();setTimeout(fit,400)});
 addEventListener('resize',fit);try{new ResizeObserver(()=>fit()).observe(document.body)}catch(e){}try{visualViewport.addEventListener('resize',()=>fit())}catch(e){}addEventListener('orientationchange',()=>setTimeout(fit,200));
+/* 🔄 새 버전으로 다시 열기 전에 저장 (js/upd.js) */addEventListener('bp-save',()=>{try{store()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){bizTick(false);store()}else bizTick(true);if(document.hidden)pauseGame();if(0){if(document.hidden)AC.suspend();else AC.resume()}});
 addEventListener('pagehide',()=>{bizTick(false);store();pauseGame()});
 /* 1초마다 직원 장사 정산 */
