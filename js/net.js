@@ -67,6 +67,8 @@ if(CFG&&CFG.apiKey&&CFG.projectId){window.NET={off:true,pending:true};
      const sn=await Promise.all([getDocs(query(col,where('nk','>=',q),where('nk','<=',hi),orderBy('nk'),limit(10))),getDocs(query(col,where('n','>=',q),where('n','<=',hi),orderBy('n'),limit(10)))]).catch(full);
      const m=new Map();for(const x of [...sn[0].docs,...sn[1].docs]){if(H(x.id)||m.has(x.id))continue;const d=x.data();m.set(x.id,{u:x.id,n:String(d.n||''),nk:String(d.nk||''),g:d.g|0,room:d.room|0,rt:d.rt|0,sc:Number.isInteger(d.rs)?d.rs:d.sc|0,ts:d.ts&&d.ts.toMillis?d.ts.toMillis():0})}
      const ex=r=>r.nk===q||r.n===q?0:1,seen=new Set();/* 같은 사람이 여러 기기에서 만든 가게(같은 이름+닉네임)는 최근 것 하나만 */return[...m.values()].sort((a,b)=>ex(a)-ex(b)||b.ts-a.ts).filter(r=>{const k=r.n.trim()+'|'+r.nk.trim();if(seen.has(k))return false;seen.add(k);return true}).slice(0,10)},
+    /* 🪧 12/22 같은 가게 이름이 있는지 (띄어쓰기 뺀 것도, 읽기 최대 6) */
+    async nameTaken(n){const me=await login().catch(()=>null);N.uid=me||N.uid;const col=collection(db,'shops'),L=[...new Set([n,n.replace(/\s+/g,'')])],sn=await Promise.all(L.map(q=>getDocs(query(col,where('n','==',q),limit(3)))));return sn.some(s=>s.docs.some(x=>x.id!==me))},
     /* 📍 12/1 가게 위치: 본점(lotOf)·2호점(lotB)이 가리키는 칸에 지금도 그 사람이 있는지 확인 (읽기 최대 4) */
     async locate(u){const ps=await Promise.all([getDoc(doc(db,'lotOf',u)),getDoc(doc(db,'lotB',u))]).catch(full),out=[];
      for(const b of [0,1]){const s=ps[b];if(!s.exists())continue;const l=String(s.data().l||'');if(!/^[0-9]{4,6}$/.test(l))continue;const o=await getDoc(doc(db,'lots',l)).catch(()=>null);if(!o||!o.exists())continue;const v=o.data();if(v.u!==u||!!v.b!==!!b)continue;out.push({l:+l,tw:(v.tw|0)||Math.floor(+l/1000),z:String(v.z||''),b,t:v.t&&v.t.toMillis?v.t.toMillis():0})}return out},
