@@ -68,6 +68,8 @@ let save=DEF();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o=
  if(/^[A-Za-z0-9]{10,128}$/.test(iu)&&!save.name&&!(save.days|0)&&!(ch&&(ch.runs|0))&&!localStorage.getItem('bpInv'))localStorage.setItem('bpInv',JSON.stringify({u:iu,t:Date.now()}))}catch(e){}}
 const store=()=>{if(window.__noStore)return;/* 기록 옮겨 받는 중엔 덮어쓰지 않기 */try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 /* 처음 가구: 새 가게(또는 업데이트 전 가게)에 탁자·의자 2개·화분을 놓아 드려요 */
+/* 🔥 12/22 가게 틀 4칸부터(전 2칸): 첫 장사는 8칸인데 가게에 오면 2칸이라 답답 · 봇: 신규 한 판 손님 7.7→13.2명, 놓침 1.3→0.1. 이미 4칸 이상인 가게는 그대로 */
+if(((save.up&&save.up.mold)|0)<2)save.up.mold=2;
 const starter=()=>{if(Array.isArray(save.fur))return;save.inv=Object.assign({chair:2,table:1,plant:1},save.inv);save.fur=[{k:'table',x:0,y:2,d:0},{k:'chair',x:0,y:3,d:1},{k:'chair',x:1,y:2,d:1},{k:'plant',x:0,y:1,d:0}];store()};starter();
 const gradeOf=n=>{let g=0;for(let i=0;i<GR.length;i++)if(n>=GR[i].at)g=i;return g};
 /* 🏪 11/14 VOC: 등급 점수 = 도와주기로 직접 대접한 손님 + 자동 영업 손님 4명당 1점 (6.13.10: 절반은 꾸밈 많은 가게가 3단계씩 뛰어서 낮춤) */
