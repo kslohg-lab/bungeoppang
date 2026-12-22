@@ -139,6 +139,7 @@ const FUR=[
 const SETS=[{k:'cafe',n:'☕ 카페 세트'},{k:'cafe2',n:'🪴 카페 인테리어 세트',b:1500},{k:'spring',n:'🌸 봄 소풍 세트'},{k:'winter',n:'❄️ 겨울 세트'},{k:'bungeo',n:'🐟 붕어빵 세트'},{k:'xmas',n:'🎄 크리스마스 세트 (12월 한정)'},{k:'cloud',n:'☁️ 구름 세트',b:3000},{k:'dessert',n:'🍰 디저트 세트',b:2000},{k:'sea',n:'🏖️ 바다 세트',b:2000},{k:'xmas2',n:'🧣 따뜻한 겨울 세트 (12월 한정)',b:2000},{k:'royal',n:'🏰 왕궁 세트',b:2500},{k:'sakura',n:'🌸 벚꽃 카페 세트',b:5000},{k:'princess',n:'👑 공주 궁전 세트',b:8000},{k:'starry',n:'🌙 별빛 밤하늘 세트',b:7000},{k:'berry',n:'🍓 딸기 디저트 세트',b:5000},{k:'toy',n:'🧸 곰돌이 장난감 세트',b:6000},{k:'lodge',n:'🏔️ 겨울 오두막 세트',b:5000}]; /* b = 세트 보너스(없으면 SET_BONUS 400) — 비싼 구름 세트는 3,000 */
 const SET_BONUS=400;
 const FK={};FUR.forEach(f=>FK[f.k]=f);
+/* 🔄 12/22 VOC '모든 가구들이 다 돌아갔으면' → 그림 있는 가구는 다 돌려요 (뒷모습 그림이 없으면 좌우 두 방향, rot:2 = 카드 그림은 예전 방향 그대로). 바닥에 그린 러그만 빼고 */
 /* 🖼️ 벽 장식: 뒤쪽 두 벽에 거는 물건. 바닥 가구와 같은 save.fur에 담고 자리만 벽(왼쪽 벽 {x:-1,y:칸} · 오른쪽 벽 {x:칸,y:-1}).
    h=걸리는 높이(벽 높이 비율), s=크기, glow=빛. 그림 img/fu/{키}.webp 가 있으면 그림, 없으면 이모지 */
 const WFUR=[
@@ -271,16 +272,17 @@ const FIMG={f1_chair:{w:.66},f1_lamp:{w:.4},f1_flower:{w:.62},s_ring:{w:.62},s_c
  table:{w:.9},plant:{w:.6},cf_planter:{w:.98,fy:1},cf_lattice:{w:.9,fy:1},cf_wbench:{w:.7,bk:.17},cf_table:{w:.66},cf_fig:{w:.52},cf_books:{w:.88},cf_rattan:{w:.86},bear:{w:.72},stand:{w:.62},lamp:{w:.5},tree:{w:.68},tank:{w:.82},ctable:{w:.78},pond:{w:1.05},fire:{w:.9,r:12},bcushion:{w:.82},bcart:{w:.95},bflag:{w:.55},bstatue:{w:.62}};
 /* 🆕 12/18 새 가구 그림 크기 (w = 칸 너비 대비, b = 뒷모습 그림 있음, bs = 뒷모습 크기 보정 — VOC '딸기 암체어 뒤로 돌리면 엄청 커져요': 뒷모습은 등받이가 그림을 꽉 채워서 같은 키면 더 커 보임 → 앞모습과 보이는 넓이가 같게) */
 Object.assign(FIMG,{sk_chair:{w:.58,fr:1,b:1,bs:0.9},sk_table:{w:.74},sk_lamp:{w:.42},sk_cake:{w:.5},sk_tree:{w:.7},sk_mail:{w:.5},sk_swing:{w:.9,fr:1,b:1},sk_bike:{w:.92},
- pr_chair:{w:.66,fr:1,b:1,bs:0.9},pr_rose:{w:.56},pr_candle:{w:.5},pr_table:{w:.74},pr_sofa:{w:.86,fr:1,b:1,bs:0.82},pr_dress:{w:.6},pr_slipper:{w:.62},pr_harp:{w:.56},
- sy_moon:{w:.68,fr:1,b:1,bs:0.89},sy_table:{w:.72},sy_lamp:{w:.46},sy_tree:{w:.62},sy_box:{w:.56},sy_cloud:{w:.86,fr:1,b:1,bs:0.86},sy_mobile:{w:.6},sy_globe:{w:.7},
- be_chair:{w:.64,fr:1,b:1,bs:0.85},be_plant:{w:.6},be_lamp:{w:.5},be_table:{w:.76},be_milk:{w:.5},be_parfait:{w:.48},be_sofa:{w:.82,fr:1,b:1,bs:0.93},be_cart:{w:.8},
- ty_chair:{w:.68,fr:1,b:1,bs:0.88},ty_balloon:{w:.6},ty_bean:{w:.7,fr:1,b:1,bs:0.94},ty_table:{w:.74},ty_lamp:{w:.6},ty_train:{w:1.05},ty_carousel:{w:.62},ty_big:{w:1.08},
- lg_chair:{w:.68,fr:1,b:1,bs:0.85},lg_fir:{w:.6},lg_table:{w:.76},lg_bench:{w:.86,fr:1,b:1,bs:0.92},lg_wood:{w:.82},lg_lantern:{w:.42},lg_ski:{w:.7},lg_cocoa:{w:.78},
+ pr_chair:{w:.66,fr:1,b:1},pr_rose:{w:.56},pr_candle:{w:.5},pr_table:{w:.74},pr_sofa:{w:.86,fr:1,b:1},pr_dress:{w:.6},pr_slipper:{w:.62},pr_harp:{w:.56},
+ sy_moon:{w:.68,fr:1,b:1,by:1,bs:0.89},sy_table:{w:.72},sy_lamp:{w:.46},sy_tree:{w:.62},sy_box:{w:.56},sy_cloud:{w:.86,fr:1,b:1},sy_mobile:{w:.6},sy_globe:{w:.7},
+ be_chair:{w:.64,fr:1,b:1},be_plant:{w:.6},be_lamp:{w:.5},be_table:{w:.76},be_milk:{w:.5},be_parfait:{w:.48},be_sofa:{w:.82,fr:1,b:1,by:1,bs:0.93},be_cart:{w:.8},
+ ty_chair:{w:.68,fr:1,b:1},ty_balloon:{w:.6},ty_bean:{w:.7,fr:1,b:1},ty_table:{w:.74},ty_lamp:{w:.6},ty_train:{w:1.05},ty_carousel:{w:.62},ty_big:{w:1.08},
+ lg_chair:{w:.68,fr:1,b:1},lg_fir:{w:.6},lg_table:{w:.76},lg_bench:{w:.86,fr:1,b:1,bs:0.92},lg_wood:{w:.82},lg_lantern:{w:.42},lg_ski:{w:.7},lg_cocoa:{w:.78},
  pt_sakura:{w:.98,fy:1},pt_rose:{w:.98,fy:1},pt_berry:{w:.98,fy:1},pt_block:{w:.98,fy:1},pt_log:{w:.96,fy:1},pt_bamboo:{w:.98,fy:1},pt_hedge:{w:.98,fy:1},pt_glass:{w:.98,fy:1},pt_heart:{w:.94,fy:1},pt_star:{w:.94,fy:1},pt_stain:{w:.94,fy:1},pt_aqua:{w:.98,fy:1},
  pm_slide:{w:.92},pm_balloon:{w:.62},pm_doll:{w:.74},pm_star:{w:.78},pm_cake:{w:.7},pm_mirror:{w:.56},pm_fish:{w:.66},pm_unicorn:{w:1},pm_swan:{w:.72},pm_tree:{w:.9},pm_green:{w:.92},pm_music:{w:.7},
  pm_aurora:{w:.6},pm_fountain:{w:.96},pm_sakura:{w:1.05},pm_castle:{w:.96},pm_wheel:{w:1},pm_carousel:{w:1},pm_piano:{w:.98},pm_carriage:{w:1.05},pm_gold:{w:.9}});
+FUR.forEach(f=>{if(!f.rot&&!f.noimg&&(f.emo||FIMG[f.k]))f.rot=2});
 const FUI={};function ld(src){let im=FUI[src];if(!im){im=new Image();im.decoding='async';im.src=src;FUI[src]=im}return im.complete&&im.naturalWidth?im:null}
-/* 11/8 파란 배경 그림자 다시 지운 그림 → 새로 받게 */const FV=new Set(['stool','wchair','ptable','rattan','barstool','beanbag','bartable','marble','leather','cloud','gtable']);
+/* 11/8 파란 배경 그림자 다시 지운 그림 → 새로 받게 */const FV=new Set(['stool','wchair','ptable','rattan','barstool','beanbag','bartable','marble','leather','cloud','gtable',/* 12/22 뒷모습을 비스듬히 다시 그림 */'pr_chair','pr_sofa','sy_cloud','be_chair','ty_chair','ty_bean','lg_chair']);
 function fuImg(k,back){if(!FK[k]||FK[k].noimg||!(FK[k].emo||FIMG[k]))return null;const q=FV.has(k)?'?v=2':'';if(back&&FIMG[k]&&FIMG[k].b){const b=ld('img/fu/'+k+'_b.webp'+q);if(b)return b}return ld('img/fu/'+k+'.webp'+q)}
 /* 🧱 12/6 벽에 붙는 가구(bk): 등받이 쪽으로 밀어서 벽·옆 가구와 줄 맞추기. d0 등 -y · d1 -x · d2 +x · d3 +y */
 const BKV=[[0,-1],[-1,0],[1,0],[0,1]],bkOf=it=>{const fi=FIMG[it.k],b=fi&&fi.bk||0,v=BKV[(it.d|0)&3];return{x:v[0]*b,y:v[1]*b}};
@@ -400,7 +402,7 @@ function drawItem(it,t,sel){if(FK[it.k]&&FK[it.k].deck){drawDeck(it);if(sel)selB
 function thumb(k){const f=FK[k],wf=WK[k];if(!f&&!wf)return'';const C=cx.canvas,S=C.width;cx.clearRect(0,0,S,S);
  N=1;TW=Math.round(S*.6);TH=TW/2;WH=Math.round(TW*1.25);OX=S/2;OY=Math.round(S*.62);
  if(wf){const im=wImg(k);if(im){const z=S*.8/Math.max(im.naturalWidth,im.naturalHeight);cx.drawImage(im,S/2-im.naturalWidth*z/2,S/2-im.naturalHeight*z/2,im.naturalWidth*z,im.naturalHeight*z)}else em(wf.e,S/2,S/2,S*.6)}
- else{const D0=DECK;DECK=new Set(f.deck?['0,0']:[]);try{drawItem({k,x:0,y:0,d:f.rot?1:0},0,false)}finally{DECK=D0}}
+ else{const D0=DECK;DECK=new Set(f.deck?['0,0']:[]);try{drawItem({k,x:0,y:0,d:f.rot===1?1:0},0,false)}finally{DECK=D0}}
  /* 그림이 있는 곳만 잘라서 카드에 꽉 차게 */
  try{const D=cx.getImageData(0,0,S,S).data;let x0=S,y0=S,x1=-1,y1=-1;for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(D[(y*S+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return C.toDataURL();const pd=4;x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(S-1,x1+pd);y1=Math.min(S-1,y1+pd);const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(C,x0,y0,o.width,o.height,0,0,o.width,o.height);return o.toDataURL()}catch(e){return''}}
@@ -448,7 +450,7 @@ function drawFish(x,y,z,st){if(st===0){em('🐟',x,y,z);return}if(st===1){cx.sav
 /* ☕ 12/6 카페 손님 (사용자 '손님이 책 읽고, 노트북 하고, 수다 떠는 거' · '퀄리티 최우선'): 앉으면 할 일을 골라요 · 보이기만, 돈·점수엔 영향 없음
    앉은 그림(빙, img/as_*.webp = 한 줄 4칸: 0 책 · 1 노트북 · 2 음료 · 3 수다) — 아직 못 받았으면 예전처럼 서 있는 그림 */
 const SITK={'🐿️':'squirrel','🍁':'redpanda','🦔':'hedgehog','🦆':'duck','🐑':'sheep','🦝':'raccoon','🦌':'deer','🦦':'otter','🦉':'owl','🐮':'cow','🐷':'pig','🐨':'koala','🐶':'dog','🐱':'cat','🐰':'rabbit','🐻':'bear','🐼':'panda','🦊':'fox','🐯':'tiger','🐸':'frog','🐵':'monkey','🐧':'penguin','🐹':'hamster','🦁':'lion'},
- SIM={},sitImg=(an,bk)=>{const k=SITK[an];if(!k)return null;const q=(bk?'ab_':'as_')+k;let i=SIM[q];if(!i){i=new Image();i.decoding='async';i.src='img/'+q+'.webp?v=1';SIM[q]=i}return i.complete&&i.naturalWidth?i:null};
+ SIM={},sitImg=(an,bk)=>{const k=SITK[an];if(!k)return null;const q=(bk?'ab_':'as_')+k;let i=SIM[q];if(!i){i=new Image();i.decoding='async';i.src='img/'+q+'.webp?v='+(q==='as_frog'?2:1);SIM[q]=i}return i.complete&&i.naturalWidth?i:null};
 /* 🪑 12/6 VOC '의자 돌려 놓으면 앉을 때 캐릭터도 같이 방향 맞춰 앉게': 의자가 뒤를 보면(d 2·3, 뒷모습 그림 있는 가구) 손님도 뒷모습(img/ab_*, 2칸: 0 가만히 · 1 수다) + 등받이 뒤에 그려요 */
 /* 의자 그림 윗끝(화면 y): drawImgF와 같은 계산 — 뒷모습 손님 머리가 등받이 위로 보이게 */
 function chairTop(it){const fi=FIMG[it.k];if(!fi)return null;const im=fuImg(it.k,true);if(!im)return null;const C=cells(it);if(C.length>1)return null;const bo=bkOf(it),c=iso(it.x+.5+bo.x,it.y+.5+bo.y),fr=fuImg(it.k,false),ww0=TW*fi.w*.86,ww=fr&&fr!==im?ww0*Math.max(.85,Math.min(1.45,(im.naturalWidth/im.naturalHeight)/(fr.naturalWidth/fr.naturalHeight)))*(fi.bs||1):ww0;return c.y+TH*.3-ww*im.naturalHeight/im.naturalWidth}

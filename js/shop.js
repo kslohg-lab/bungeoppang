@@ -301,7 +301,7 @@ const HB={x:225,base:470,h:380,w:380},VB={x:225,base:580,h:440,w:400};
 function drawHome(t,deco){
  cx.fillStyle='#4a3426';cx.fillRect(0,0,W,H);
  if(deco&&(dtabK()==='skin'||dtabK()==='fx')){SV.preview(t,myD(prev),0,H-DPH+30);return}
- if(deco){const lk=look(prev);lk.staff={};IS.draw(t,lk,FUR(),{top:56,bottom:H-DPH,edit:dtabK()==='fur',sel:dsel,msel:dmul,ghost:dghost,noCust:true,wedit:dtabK()==='fur'&&(FCAT[fcat].k==='wall'||!!(dpick&&IS.WK[dpick])||!!(dsel&&IS.WK[dsel.k]))});
+ if(deco){const mp=prev&&prev.k==='my'&&prev.r,lk=mp?myLook(prev):look(prev);lk.staff={};IS.draw(t,lk,mp?(F2V?prev.r[UPK()]:prev.r.fur):FUR(),{top:56,bottom:H-DPH,edit:dtabK()==='fur',sel:dsel,msel:dmul,ghost:dghost,noCust:true,wedit:dtabK()==='fur'&&(FCAT[fcat].k==='wall'||!!(dpick&&IS.WK[dpick])||!!(dsel&&IS.WK[dsel.k]))});
   if(F2V){rr(W/2-46,62,92,30,15,'rgba(255,241,196,.95)');tx('🏢 '+FLN(),W/2,77,16,'#5a3a22','center')}
   if(dtabK()==='shape'){const sid=id_('shape',prev);rr(W-150,64,138,108,18,'rgba(255,248,236,.95)');bread(W-81,110,.9,'#e8a840',{shp:sid});tx(MSH[sid].n,W-81,154,14,'#5a3a22','center','#fff')}}
  else{const fk=eqG('fx')|0;IS.draw(t,look(null),FUR(),{top:64,bottom:518,junk:!F2V,stTag:true,vil:1,fxB:fk?()=>SFX.draw(cx,t,fk,HB,{n:lowFps?5:9,sc:.6,edge:1}):null});if(fk)SFX.draw(cx,t,fk,HB,{front:true,n:lowFps?5:9,sc:.6,edge:1});if(F2V){rr(W/2-46,176,92,30,15,'rgba(255,241,196,.95)');tx('🏢 '+FLN(),W/2,191,16,'#5a3a22','center')}const g=cx.createLinearGradient(0,470,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(30,18,10,.55)');cx.fillStyle=g;cx.fillRect(0,470,W,330);hud();
@@ -516,7 +516,7 @@ document.addEventListener('click',e=>{const m=$('nhm');if(m&&m.classList.contain
 const nhdBadge=()=>{const b=$('nhd');if(!b)return;b.style.display=save.name&&scr==='home'?'block':'none';const h='🏘️ 동네'+(nNew?'<i>'+(nNew>=9?'9+':nNew)+'</i>':'');if(b.innerHTML!==h)b.innerHTML=h;const n=$('nhn');if(n){const h2='📮 방명록'+(nNew?'<i>새 글 '+(nNew>=9?'9+':nNew)+'</i>':'');if(n.innerHTML!==h2)n.innerHTML=h2}};
 /* 🔥 12/19 무한 굽기 레벨 보상 코인: 챌린지에서 쌓아 둔 걸(bpQCoin) 가게에 들어오면 넣어요 (첫날 흐름 중엔 기다림) */
 function qCoinTake(){if(!save.name||f1Busy())return;let c=0;try{c=parseInt(localStorage.getItem('bpQCoin'),10)||0;if(c>0)localStorage.removeItem('bpQCoin')}catch(e){}c=Math.max(0,Math.min(200000,c));if(!c)return;save.coins+=c;store();setTimeout(()=>toast('🔥 굽기 레벨 보상 🪙 '+fmt(c)+'이 가게에 들어왔어요!'),700)}
-function toHome(){try{qCoinTake()}catch(e){}/* 선물 창 뒤에 꾸미기·상점·동네에 다녀오면 남은 선물 창(출석 등)을 이어서 */if(attShown)setTimeout(popNext,400);scr='home';$('nhm').classList.remove('on');s=null;paused=false;prev=null;tipMake();if(f1Busy()){renderHome();show('hm');if(!f1Res&&!f1Fx){f1Res=true;setTimeout(()=>{f1Res=false;if(scr!=='home'||!f1Busy()||f1Fx)return;if(!save.f1b&&!(save.days|0))f1Boss();else if(!save.f1s&&!(save.days|0))f1Skin();else if(!(save.days|0))f1Intro();else if(save.f1nm)f1Name();else if(!save.f1)f1Gift();else if(!save.f1g)f1Place();else f1Next()},700)}return}if(tipLeft()&&!save.tipH){save.tipH=1;store();setTimeout(()=>{if(scr==='home')toast('🧹 손님들이 팁·접시를 남겼어요! 가게 바닥에서 톡톡 눌러 모아요')},900)}renderHome();show('hm');attAuto(0);evAuto(0);setTimeout(()=>{if(scr!=='home'||$('bz').style.display==='block')return;if(save.name&&(save.days|0)>=1&&!mgr().k&&!save.mgAsk&&!f1Busy()&&!f1Day()){save.mgAsk=1;store();mgPick();return}decoWkReward()},2500)}
+function toHome(){try{qCoinTake()}catch(e){}/* 선물 창 뒤에 꾸미기·상점·동네에 다녀오면 남은 선물 창(출석 등)을 이어서 */if(attShown)setTimeout(popNext,400);scr='home';$('nhm').classList.remove('on');s=null;paused=false;prev=null;tipMake();if(f1Busy()){renderHome();show('hm');if(!f1Res&&!f1Fx){f1Res=true;setTimeout(()=>{f1Res=false;if(scr!=='home'||!f1Busy()||f1Fx)return;if(!save.f1b&&!(save.days|0))f1Boss();else if(!save.f1s&&!(save.days|0))f1Skin();else if(!save.f1k&&!(save.days|0))f1Intro();else if(save.f1nm&&!save.f1k)f1Name();else if(!save.f1)f1Gift();else if(!save.f1g)f1Place();else if(save.f1nm)f1Name();else if(save.f1k&&!save.f1ph)f1Photo();else f1Next()},700)}return}if(tipLeft()&&!save.tipH){save.tipH=1;store();setTimeout(()=>{if(scr==='home')toast('🧹 손님들이 팁·접시를 남겼어요! 가게 바닥에서 톡톡 눌러 모아요')},900)}renderHome();show('hm');attAuto(0);evAuto(0);setTimeout(()=>{if(scr!=='home'||$('bz').style.display==='block')return;if(save.name&&(save.days|0)>=1&&!mgr().k&&!save.mgAsk&&!f1Busy()&&!f1Day()){save.mgAsk=1;store();mgPick();return}decoWkReward()},2500)}
 /* 오늘의 사건 카드: 다른 창(자리 비운 동안·새 소식·선물 등)이 다 닫힌 뒤 한 번 자동으로 */
 function evAuto(n){if(evShown||!save.name||n>40||f1Busy()||f1Day())return;setTimeout(()=>{if(evShown)return;if(attCan()){evAuto(n+1);return}const busy=[...document.querySelectorAll('.ov')].some(o=>o.id!=='hm'&&getComputedStyle(o).display!=='none');
  if(scr!=='home'||busy){evAuto(n+1);return}evShown=true;evCard()},n?1500:1200)}
@@ -681,7 +681,29 @@ $('l1').onclick=()=>openUp('led',0);$('lx').onclick=()=>toHome();$('biz').onclic
 let dback='home',dsel=null,dpick=null,dghost=null,dmul=null;/* 📦 12/18 VOC '가구 한 번에 골라 보관': dmul = 여러 개 고르기 중이면 고른 가구 Set */
 /* 꾸미기 탭 4개: 가구 / 벽·바닥 / 간판·장식 / 넓히기 (벽·바닥·장식은 아래 작은 칸으로 고르기) */
 const DPH=324; /* 꾸미기 아래 판 높이 */
-const DG=[{k:'fur',n:'🪑 가구'},{k:'wf',n:'🧱 벽·바닥',sl:['wall','floor','sky']},{k:'dec',n:'🏮 장식',sl:['sign','awn','top','lit','sL','sR','mas','shape']},{k:'skin',n:'🏠 외관',sl:['skin']},{k:'room',n:'📐 넓히기'}];
+const DG=[{k:'fur',n:'가구'},{k:'wf',n:'벽·바닥',sl:['wall','floor','sky']},{k:'dec',n:'장식',sl:['sign','awn','top','lit','sL','sR','mas','shape']},{k:'skin',n:'외관',sl:['skin']},{k:'my',n:'내 테마'},{k:'room',n:'넓히기'}];
+/* 💾 12/22 VOC(최지우) '테마를 본인이 저장해뒀다가 3개까지! 바로 한번에 싹 변경': 지금 꾸민 모습(가구 1~3층·벽·바닥·장식·외관)을 3칸에 저장 → 눌러서 미리 보고 한 번에 바꾸기.
+   save.myD[0~2] = {t,a,b,c(층마다 'k,x,y,d,s;…'),e,e2,e3} · save.myU = 바꾸기 바로 전 모습(되돌리기). 가진 가구만 놓여요(판 건 빠짐) · ★은 가구 종류별로 높은 것부터 다시 붙어요(없어지지 않음) */
+const myEnc=a=>(a||[]).filter(f=>f&&!f.pend&&IS.CK(f.k)).map(f=>[f.k,f.x,f.y,f.d|0,f.s|0].join(',')).join(';'),
+ myDec=s=>s?String(s).split(';').map(q=>{const a=q.split(','),o={k:a[0],x:+a[1],y:+a[2],d:a[3]|0};if(+a[4])o.s=+a[4];return o}).filter(o=>IS.CK(o.k)&&isFinite(o.x)&&isFinite(o.y)):[],
+ myNow=()=>({t:Date.now(),a:myEnc(save.fur),b:myEnc(save.fur2),c:myEnc(save.fur3),e:Object.assign({},save.eq),e2:save.eq2?Object.assign({},save.eq2):null,e3:save.eq3?Object.assign({},save.eq3):null}),
+ myCnt=D=>['a','b','c'].reduce((n,k)=>n+(D[k]?D[k].split(';').length:0),0),
+ myGet=i=>i===3?save.myU:(save.myD||[])[i],
+ myDay=D=>{const d=new Date((D.t||0)+9*3600e3);return(d.getUTCMonth()+1)+'/'+d.getUTCDate()};
+function myRes(D){const have={},st={},add=(k,v)=>(st[k]=st[k]||[]).push(v|0);Object.keys(save.inv||{}).forEach(k=>have[k]=save.inv[k]|0);
+ const pl={};allFur().forEach(it=>{if(it.pend)return;pl[it.k]=(pl[it.k]|0)+1;if(it.s)add(it.k,it.s)});Object.keys(pl).forEach(k=>{if((have[k]|0)<pl[k])have[k]=pl[k]});Object.keys(save.stS||{}).forEach(k=>save.stS[k].forEach(v=>add(k,v)));
+ let miss=0;const all=[],go=(str,n)=>myDec(str).filter(it=>{if(!(n>0)||!(IS.WK[it.k]?IS.isWallAt(it,n):IS.inRoom(it.x,it.y,n))||!((have[it.k]|0)>0)){miss++;return false}have[it.k]--;all.push(it);return true});
+ const r={fur:go(D.a,save.room),fur2:go(D.b,BIZ.f2Of(save)),fur3:go(D.c,BIZ.f3Of(save))};
+ all.slice().sort((p,q)=>(q.s|0)-(p.s|0)).forEach(it=>{const L=st[it.k];delete it.s;if(L&&L.length){L.sort((a,b)=>b-a);it.s=L.shift();if(!L.length)delete st[it.k]}});r.miss=miss;r.st=st;return r}
+const myEq=(D,k)=>{const o=D.e||{};const q={};SLOTS.forEach(s=>{const v=o[s.k];q[s.k]=v!=null&&(!v||(save.own[s.k]||[]).includes(v))?v:save.eq[s.k]});return q};
+/* 미리보기: 그리는 동안만 벽·바닥·장식을 바꿔치기 */
+function myLook(pv){const D=myGet(pv.id),o=[save.eq,save.eq2,save.eq3];try{save.eq=Object.assign({},save.eq,myEq(D));save.eq2=D.e2||{};save.eq3=D.e3||{};return look(null)}finally{save.eq=o[0];save.eq2=o[1];save.eq3=o[2]}}
+function myApply(i){const D=myGet(i);if(!D)return;const r=myRes(D),f1=allFur().find(q=>q.f1),U=myNow();save.fur=r.fur;save.fur2=r.fur2;save.fur3=r.fur3;save.stS=r.st;Object.assign(save.eq,myEq(D));if(D.e2)save.eq2=Object.assign({},D.e2);else delete save.eq2;if(D.e3)save.eq3=Object.assign({},D.e3);else delete save.eq3;
+ if(f1){const q=allFur().find(z=>z.k===f1.k);if(q)q.f1=f1.f1}
+ save.myU=U;/* 저장한 뒤 가게를 넓혔으면 문·계단 자리가 바뀌어 있어요 */try{stClr();IS.setFloor(0,BIZ.f2Of(save)>0,0);IS.fixDoor(save.fur,save.room).forEach(it=>keepS(it))}catch(e){}
+ prev=null;dsel=null;dpick=null;dmul=null;hPre2=0;IS.reset();store();snd('fanfare');if(window.JUICE)JUICE.confetti(110);toast('🪄 싹 바뀌었어요!'+(r.miss?' (지금 없는 가구 '+r.miss+'개는 빠졌어요)':'')+' · ↩ 바꾸기 전으로도 돌아갈 수 있어요');renderDeco();bizBtn()}
+function mySave(i){const go=()=>{const pend=pendList().n;save.myD=save.myD||[null,null,null];const D=save.myD[i]=myNow();prev=null;dsel=null;store();/* 다음 화면(미리보기 끝난 지금 모습)을 작은 사진으로 */setTimeout(()=>{try{const c=document.createElement('canvas');c.width=168;c.height=120;const k=cv.width/W;c.getContext('2d').drawImage(cv,20*k,175*k,410*k,293*k,0,0,168,120);const u=c.toDataURL('image/jpeg',.7);if(u.length<30000&&myGet(i)===D){D.p=u;store();if(scr==='deco'&&dtabK()==='my')renderDeco()}}catch(e){}},220);snd('coins');toast('💾 '+(i+1)+'번에 지금 모습을 저장했어요'+(pend?' (아직 안 산 가구는 빼고요)':''));renderDeco()};
+ if(!myGet(i)){go();return}JUICE.ask('💾 '+(i+1)+'번에 덮어쓸까요?','전에 저장한 모습('+myDay(myGet(i))+' · 가구 '+myCnt(myGet(i))+'개)은 없어지고 지금 모습이 들어가요','💾 덮어쓰기',go,'그만두기',()=>{})}
 let dsub=0,fcat=2;
 /* 🆕 11/14 새로 나온 가구: 나온 날부터 2주 동안 'NEW' + 🆕 칸 (키 앞부분 → 나온 날) */
 const NEWP=[['sk_',Date.UTC(2026,11,18)],['pr_',Date.UTC(2026,11,18)],['sy_',Date.UTC(2026,11,18)],['be_',Date.UTC(2026,11,18)],['ty_',Date.UTC(2026,11,18)],['lg_',Date.UTC(2026,11,18)],['pt_',Date.UTC(2026,11,18)],['pm_',Date.UTC(2026,11,18)],['w_sakura',Date.UTC(2026,11,18)],['w_bclock',Date.UTC(2026,11,18)],['w_tshelf',Date.UTC(2026,11,18)],['w_ski',Date.UTC(2026,11,18)],['w_butter',Date.UTC(2026,11,18)],['w_macrame',Date.UTC(2026,11,18)],['w_window',Date.UTC(2026,11,18)],['w_balloon',Date.UTC(2026,11,18)],['w_stars',Date.UTC(2026,11,18)],['w_heart',Date.UTC(2026,11,18)],['w_pmirror',Date.UTC(2026,11,18)],['w_medal',Date.UTC(2026,11,18)],['cf_',Date.UTC(2026,11,6)],['r_',Date.UTC(2026,10,16)],['w_crown',Date.UTC(2026,10,16)],['c_',Date.UTC(2026,10,12)],['d_',Date.UTC(2026,10,13)],['w_mac',Date.UTC(2026,10,13)],['s_',Date.UTC(2026,10,14)],['v_',Date.UTC(2026,10,14)],['w_wheel',Date.UTC(2026,10,14)],['w_stock',Date.UTC(2026,10,14)],['bean_',Date.UTC(2026,10,14)],['mar_',Date.UTC(2026,10,14)],['lea_',Date.UTC(2026,10,14)],['cld_',Date.UTC(2026,10,14)]];
@@ -806,6 +828,13 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
   else if(!nx&&BIZ.f2Of(save)){dbtn('da1','⬆️ 2층 꾸미러 가기','go',()=>setF2V(true));msg='가장 넓은 1층이에요 🎉 2층은 2층에서 넓혀요'}
   else{dbtn('da1',nx?'다음: '+nx.n+'×'+nx.n:'최대 크기예요!','dis');msg=nx?'카드를 눌러 넓어진 모습을 미리 봐요':'가장 넓은 가게예요 🎉'}
   dbtn('da2','✔ 완료','',()=>$('dx').click())}
+ else if(tk==='my'){const sel=prev&&prev.k==='my'?prev.id:-1;
+  for(let i=0;i<4;i++){const D=myGet(i);if(i===3&&!D)continue;card(D&&D.p&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(D.p)?'<img src="'+D.p+'" alt="" style="width:84px;height:60px;object-fit:cover;border-radius:9px;display:block;margin:0 auto 2px">':'<span style="display:flex;align-items:center;justify-content:center;width:84px;height:60px;margin:0 auto 2px;border-radius:9px;border:2px dashed #c9a06a;font-size:26px;color:#b07a40">'+(i===3?'↶':D?'▦':'＋')+'</span>',i===3?'바꾸기 전':(i+1)+'번',D?myDay(D)+' · '+myCnt(D)+'개':'비어 있어요',sel===i?'on':'',()=>{prev=sel===i?null:{k:'my',id:i,r:D?myRes(D):null};snd('tap');renderDeco()})}
+  const D=sel>=0?myGet(sel):null;
+  if(sel<0){dbtn('da1','🪄 바꾸기','dis');dbtn('da2','✔ 완료','',()=>$('dx').click());msg='칸을 골라 지금 모습을 저장하거나, 저장한 모습으로 한 번에 바꿔요'}
+  else{if(D)dbtn('da1','🪄 싹 바꾸기','go',()=>{if(pendList().n){toast('🛒 담아 둔 가구를 먼저 ✔ 완료로 계산해 주세요');snd('no');return}myApply(sel)});else dbtn('da1','💾 여기에 저장','go',()=>mySave(sel));
+   if(D&&sel<3){$('da3').style.display='';dbtn('da3','💾 덮어쓰기','',()=>mySave(sel))}
+   dbtn('da2','↩ 닫기','',()=>{prev=null;renderDeco()});msg=D?'미리 보는 중'+(prev.r&&prev.r.miss?' · 지금 없는 가구 '+prev.r.miss+'개는 빠져요':' · 마음에 들면 🪄 싹 바꾸기'):'지금 꾸민 모습을 '+(sel+1)+'번에 저장해요 (가구·벽·바닥·외관까지)'}}
  else{const sl=SLOTS.find(x=>x.k===tk);
   slOrd(sl).forEach(([it,id])=>{if(dMed?!(it.m||it.off):it.m&&!save.own[sl.k].includes(id))return;const own=save.own[sl.k].includes(id),eqd=eqG(sl.k)===id,lk=own?null:lockOf(it),free=!it.p&&it.st&&!lk;
    card(it.img?'<img src="'+(it.img.indexOf('/')>=0?it.img:'img/bg_'+it.img+'.webp')+'" alt="" style="height:'+(sl.k==='skin'||sl.k==='fx'?52:38)+'px;display:block;margin:0 auto">':slotPic(sl.k,id)||it.e,it.n,eqd?'사용 중':own?'가지고 있어요':lk?lk.replace('🔒 ',''):free?'⭐ 보상':it.m?'🏅'+it.m+(sl.k==='skin'?' · '+skTxt(it):''):'🪙'+fmt(it.p),(prev&&prev.k===sl.k&&prev.id===id?'on':eqd?'eq':'')+(lk?' lk':''),()=>{prev={k:sl.k,id};renderDeco()})});
@@ -842,7 +871,7 @@ function decoTap(x,y){if(dtabK()!=='fur'||y>H-DPH||y<56)return;const n=RMN(),{gx
   if(it&&IS.isDeck(it)&&((dpick&&!dk(dpick))||(!dpick&&dsel&&!IS.isDeck(dsel)&&dsel!==it)))it=null;
   else if(it&&!IS.isDeck(it)&&dpick&&dk(dpick)&&!onDeck)it=null}
  /* 고른 가구를 한 번 더 톡 = 돌리기 */
- if(it){if(dsel===it){if(IS.FK[it.k].rot){const nd=IS.nextRot(FUR(),it,n);if(nd==null){toast('🚧 돌릴 자리가 없어요 (2칸 가구)');snd('no')}else{it.d=nd;store();snd('tap')}}else toast('이 가구는 돌릴 수 없어요')}else{dsel=it;dpick=null;snd('tap');if(it.f1)toast('💛 우리 가게 첫 가구 · '+f1Date(it.f1))}renderDeco();return}
+ if(it){if(dsel===it){if(IS.FK[it.k].rot){const nd=IS.nextRot(FUR(),it,n);if(nd==null){toast('🚧 돌릴 자리가 없어요 (2칸 가구)');snd('no')}else{it.d=nd;store();snd('tap')}}else toast('러그는 어느 쪽에서 봐도 같은 모양이에요')}else{dsel=it;dpick=null;snd('tap');if(it.f1)toast('💛 우리 가게 첫 가구 · '+f1Date(it.f1))}renderDeco();return}
  if(IS.isCounter(gx,gy)){toast('여기는 카운터예요');snd('no');return}
  if(IS.isPath(gx,gy,n)){toast(F2V||IS.isStair(gx,gy,n)?'🪜 계단 자리는 비워 둬요':gy===1?'카운터 앞은 손님이 계산하는 자리예요':'문 앞은 비워 둬야 손님이 들어와요');snd('no');return}
  const bs0=IS.blockedSeats(FUR(),n),seatWarn=()=>{if(IS.blockedSeats(FUR(),n)>bs0)setTimeout(()=>toast('⚠️ 손님이 갈 수 없는 의자가 생겼어요'),350)};
@@ -1221,7 +1250,7 @@ var F1K=['f1_chair','f1_lamp','f1_flower'],f1Fx=null,f1Res=false,nmF1=false;
    그동안 이름은 '행복 붕어빵'(임시, save.f1nm=1). 퍼널: s2 = 첫 화면 통과(사장님 고름), s8 = 이름 지음 */
 /* ⚡ 12/13 단판 첫 판 선물(점수의 10%, 600~3,000): 가게를 열면 바로 넣어요 · 한 번만 (옛 따라 하기 선물 3,000과 겹치지 않게 g1도 표시) */
 function qGiftTake(){let g=0;try{g=parseInt(localStorage.getItem('bpQGift'),10)||0;localStorage.removeItem('bpQGift')}catch(e){}g=Math.max(0,Math.min(3000,g));if(!g||save.qg)return 0;save.qg=g;save.g1=1;save.coins+=g;return g}
-function f1Begin(){const qg=qGiftTake();if(qg)setTimeout(()=>toast('⚡ 무한 굽기 선물 🪙 '+fmt(qg)+'이 가게에 들어왔어요!'),900);save.name=save.name||'행복 붕어빵';save.f1nm=1;save.biz=1;if(!save.d0&&!(save.days|0))save.d0=dayKey();invStart();save.f1n=1;save.tour=1;if((save.fur||[]).length<=4)save.fur=[];store();attShown=true;evShown=true;toHome()}
+function f1Begin(){const qg=qGiftTake();if(qg)setTimeout(()=>toast('⚡ 무한 굽기 선물 🪙 '+fmt(qg)+'이 가게에 들어왔어요!'),900);save.name=save.name||'행복 붕어빵';save.f1nm=1;save.biz=1;if(!save.d0&&!(save.days|0))save.d0=dayKey();invStart();save.f1n=1;save.tour=1;/* 🌱 12/22 방금 첫 장사를 마치고 온 사람: 가게에서 또 굽지 않고 사장님 → 첫 가구 → 이름 → 사진 */try{if(localStorage.getItem('bpQF')){save.f1k=1;save.f1s=1;localStorage.removeItem('bpQF')}}catch(e){}if((save.fur||[]).length<=4)save.fur=[];store();attShown=true;evShown=true;toHome()}
 function f1Name(){nmFirst=false;nmF1=true;$('nmh').textContent='🪧 우리 가게 이름을 지어요!';$('nm1').textContent='✅ 이 이름으로 정해요';$('nmx').style.display='none';$('nmi').value=save.name||'행복 붕어빵';$('nme').textContent='';show('nm')}
 /* 첫날(새로 연 가게의 첫 날짜)엔 달력·출석·사건·수습생 창을 쉬어요 → 첫날 끝 카드의 '내일 약속'이 묻히지 않게 */
 function f1Day(){return!!save.f1n&&!!save.d0&&dayKey()===save.d0}
@@ -1231,7 +1260,7 @@ function f1El(id,html){let e=$(id);if(!e){e=document.createElement('div');e.id=i
 /* 🧑‍🍳 12/5 사장님 고르기 · 🏠 가게 겉모습 고르기 (이름 다음, 첫 장사 전에 · 둘 다 선물이라 무료) */
 function f1Pick(title,sub,items,cb,extra){const e=f1El('f1o','<div class="card f1c"><h2>'+title+'</h2><p class="f1s">'+sub+'</p><div class="f1r">'+items.map((it,i)=>'<button class="f1b" data-i="'+i+'"><img src="'+it.img+'" alt=""><span>'+it.n+'</span></button>').join('')+'</div><p class="f1s" style="opacity:.8;font-size:13px">나중에 언제든 바꿀 수 있어요</p>'+(extra||'')+'</div>');
  e.className='ov sh';e.style.display='block';e.style.zIndex='';snd('ui');e.querySelectorAll('.f1b').forEach(b=>b.onclick=()=>{e.style.display='none';snd('tap');cb(+b.dataset.i)})}
-function f1Boss(){f1Pick('🧑‍🍳 우리 가게 사장님은?','함께 붕어빵을 구울 <b>사장님</b>을 골라요',[1,2,3,4].map(i=>({img:COOKS[i].f,n:COOKS[i].n.replace(' 사장님','')})),i=>{save.cook=i+1;save.f1b=1;fun('s2');store();try{const im=new Image();im.src=COOKS[save.cook].f;window.ART_IMG.cook=im}catch(e){}toast('🧑‍🍳 '+COOKS[save.cook].n+'과 함께해요!');setTimeout(f1Skin,350)},!(save.days|0)&&typeof INSTALL!=='undefined'&&INSTALL.xrecv?'<button id="f1xr" class="f1x">예전에 하던 기록이 있어요 ›</button>':'');const xr=$('f1xr');if(xr)xr.onclick=()=>{snd('tap');$('f1o').style.zIndex='40';INSTALL.xrecv()}}
+function f1Boss(){f1Pick('🧑‍🍳 우리 가게 사장님은?','함께 붕어빵을 구울 <b>사장님</b>을 골라요',[1,2,3,4].map(i=>({img:COOKS[i].f,n:COOKS[i].n.replace(' 사장님','')})),i=>{save.cook=i+1;save.f1b=1;fun('s2');store();try{const im=new Image();im.src=COOKS[save.cook].f;window.ART_IMG.cook=im}catch(e){}toast('🧑‍🍳 '+COOKS[save.cook].n+'과 함께해요!');if(save.f1k){setTimeout(()=>giftCheck(f1Gift)||0,350);return}setTimeout(f1Skin,350)},!(save.days|0)&&typeof INSTALL!=='undefined'&&INSTALL.xrecv?'<button id="f1xr" class="f1x">예전에 하던 기록이 있어요 ›</button>':'');const xr=$('f1xr');if(xr)xr.onclick=()=>{snd('tap');$('f1o').style.zIndex='40';INSTALL.xrecv()}}
 function f1Skin(){const L=[0,1,2];f1Pick('🏠 가게 겉모습 고르기','동네에 보일 <b>우리 가게</b> 모습을 골라요',L.map(i=>({img:i?SKIN[i].img:'img/sk/'+(save.room<=4?'d0':'d1')+'.webp',n:SKIN[i].n})),k=>{const id=L[k];save.own.skin=save.own.skin||[0];if(!save.own.skin.includes(id))save.own.skin.push(id);save.eq.skin=id;save.f1s=1;store();toast('🏠 '+SKIN[id].n+(((SKIN[id].n.charCodeAt(SKIN[id].n.length-1)-44032)%28)?'으로':'로')+' 정했어요!');setTimeout(()=>giftCheck(f1Intro)||0,350)})}
 function f1Intro(){bzShow('🐟','첫 장사를 시작해요!','<p style="text-align:center;margin:0">손님 <b>3명</b>에게 붕어빵을 팔아 봐요<br>첫 장사가 끝나면 <b style="color:#e8642a">🎁 사장님 선물</b>이 있어요</p>','🙋 장사 시작!',()=>startDay())}
 function f1Gift(){scr='home';const it=F1K.map(k=>IS.CK(k));
@@ -1252,10 +1281,10 @@ function f1Draw(t){const F=f1Fx;if(!F||scr!=='home'||F2V)return;const u=performa
  if(w>=1){const v=Math.min(1,(u-1.9)*4);if(v>0){cx.save();cx.globalAlpha=v;const bw=150,bx=Math.max(6,Math.min(444-bw,x-bw/2)),by=y-112;rr(bx,by,bw,34,17,'#fff');cx.beginPath();cx.moveTo(x-8,by+34);cx.lineTo(x,by+44);cx.lineTo(x+8,by+34);cx.fillStyle='#fff';cx.fill();tx('여기 너무 좋아요! 💖',bx+bw/2,by+17,15,'#c03a6a','center');cx.restore()}
   for(let q=0;q<4;q++){const ph=((u-1.9)*.8+q/4)%1;if(u>1.9)em('💖',g.x-24+q*16,g.y-40-ph*50,14+q%2*4,1-ph)}
   if(u>2.3){const k=Math.min(1,(u-2.3)*3),yy=g.y-70-Math.min(30,(u-2.3)*30);cx.save();cx.globalAlpha=Math.min(1,k,(4.4-u)*2);tx('✨ 매력 +'+F.pt,g.x,yy,22,'#fff3a0','center','#7a4a1a');cx.restore()}}
- if(u>4.6){f1Fx=null;f1Photo()}}
+ if(u>4.6){f1Fx=null;if(save.f1k&&save.f1nm)f1Name();else f1Photo()}}
 /* 📸 폴라로이드: 가게 사진(손님 없이) + '○○의 첫 가구 · 날짜' → 도감 '추억 앨범'에 남아요 */
 function f1Snap(){const s0=shopSnap(),c=document.createElement('canvas');c.width=600;c.height=520;const x=c.getContext('2d');x.fillStyle='#a8dc8a';x.fillRect(0,0,600,520);const k=Math.max(600/s0.width,520/s0.height),w=s0.width*k,h=s0.height*k;x.drawImage(s0,(600-w)/2,(520-h)/2+30,w,h);return c}
-function f1Photo(){let url='';try{url=f1Snap().toDataURL('image/jpeg',.82);localStorage.setItem('bpPh1',JSON.stringify({u:url,k:save.f1.k,d:save.f1.d,n:nm()}))}catch(e){}
+function f1Photo(){save.f1ph=1;store();let url='';try{url=f1Snap().toDataURL('image/jpeg',.82);localStorage.setItem('bpPh1',JSON.stringify({u:url,k:save.f1.k,d:save.f1.d,n:nm()}))}catch(e){}
  const f=IS.CK(save.f1.k)||{n:''},cap=esc(nm())+'의 첫 가구 · '+f1Date(save.f1.d);
  const e=f1El('f1p','<div class="f1pol"><div class="f1tape"></div>'+(url?'<img src="'+url+'" alt="">':'')+'<div class="f1cap">'+cap+'<small>💛 '+esc(f.n)+'</small></div></div><div class="f1pb"><button id="f1k" class="big">💛 간직할게요</button><button id="f1s" class="big sm">📤 자랑하기</button></div>');
  e.className='ov sh';e.style.display='block';snd('coins');

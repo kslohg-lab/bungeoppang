@@ -355,9 +355,10 @@ function fxDraw(){for(const q of ui.rg){const u=1-q.l/.5;cx.strokeStyle='rgba(90
  for(const q of ui.ft){cx.globalAlpha=Math.min(1,q.l*2);tx(q.t,q.x,q.y,22,q.c);cx.globalAlpha=1}}
 /* 마감 시간 바: 남은 초를 크게 보여 주고 10초 전에 알려요 */
 /* ⚡ 단판: 시간 대신 '다음 단계까지' 막대 + 하트 */
-function quickBar(){const B=BP2,l=s.qL|0,a=B.qAt(l),b=B.qAt(l+1),tr=Math.max(0,Math.min(1,(s.net-a)/Math.max(1,b-a))),X=40,Y=56,W=404,H=24,ix=X+5,iy=Y+5,iw=W-10,ih=H-10;const PQ=fimg('plaque');
+function quickBar(){const B=BP2,l=s.qL|0,a=B.qAt(l),b=B.qAt(l+1),tr=run.nov?Math.min(1,(s.served|0)/B.NOV):Math.max(0,Math.min(1,(s.net-a)/Math.max(1,b-a))),X=40,Y=56,W=404,H=24,ix=X+5,iy=Y+5,iw=W-10,ih=H-10;const PQ=fimg('plaque');
  if(PQ)nine(PQ,X,Y,W,H,60,9);else rr(X,Y,W,H,12,'#7a4a22');
  cx.save();cx.beginPath();cx.roundRect(ix,iy,iw,ih,ih/2);cx.clip();cx.fillStyle='#3b2a20';cx.fillRect(ix,iy,iw,ih);const g=cx.createLinearGradient(0,iy,0,iy+ih);g.addColorStop(0,'#ffb0e0');g.addColorStop(1,'#e0559a');cx.fillStyle=g;cx.beginPath();cx.roundRect(ix,iy,Math.max(ih,iw*tr),ih,ih/2);cx.fill();cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(ix,iy+1.5,iw*tr,ih*.32);cx.restore();
+ if(run.nov){em('🙋',24,67,24);tx(s.ph==='end'?'🎉 첫 장사 성공!':s.noHint?'따라 해 봐요':'손님 '+B.NOV+'명 중 '+(s.served|0)+'명 대접했어요',X+W/2,Y+H/2+1,14,'#fff','center','#5a1a3a');return}
  em('⚡',24,67,26);tx(s.ph==='end'?'💔 가게 문 닫아요':'다음 '+B.qWhat(l+1,run.nf,run.qmf)+' · '+B.fmt(Math.max(0,b-Math.round(s.net)))+' 남음',X+W/2,Y+H/2+1,13,'#fff','center','#5a1a3a')}
 function timeBar(){if(run&&run.mode==='quick'){quickBar();return}const R=BP2.R,rem=Math.max(0,R.len-s.t),tr=rem/R.len,sec=Math.ceil(rem),hot=rem<=10&&s.ph==='play',bl=hot&&Math.floor(s.t*4)%2;
  /* 12/1 VOC: 10초 알림 글이 손님 주문 말풍선을 가려서 → 글은 빼고 소리만 (시간 줄이 빨갛게 깜빡이며 '마감까지 N초'를 크게 보여 줌) */
@@ -387,7 +388,7 @@ function drawPlay(o){STM=!!o.street;const B=BP2,R=B.R,t=performance.now()/1000;c
  const CB=counterBg();rackRow(CB);for(let i=0;i<B.MOLDS;i++)mold(i);
  {const pg=run.mode==='quick'?0:Math.max(0,Math.min(1,(s.t/R.len-.55)/.45));if(pg>0){cx.fillStyle='rgba(255,140,50,'+(.2*pg)+')';cx.fillRect(0,64,450,640)}const vg=cx.createRadialGradient(225,380,260,225,380,520);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(40,20,10,.28)');cx.fillStyle=vg;cx.fillRect(0,64,450,640)}
  hints();menuBar();weather();if(o.fx)o.fx(t);fxDraw();
- if(s.ban>0){cx.globalAlpha=Math.min(1,s.ban);rr(40,330,370,120,24,'rgba(90,58,34,.85)');tx((o.title||s.d+'일차 시작!')+' '+s.wea.e,225,362,30);tx(o.sub,225,400,19,'#ffe9a0');if(run.mode==='quick')tx(run.qmf>1?'점수가 오르면 불이 세져요 · 새 맛은 '+run.qmf+'가지까지 · 💖⏳ 손님':'점수가 오르면 불이 세져요 · 🫘 팥으로만 · 💖⏳ 손님도 와요',225,428,15,'#ffe066');else if(s.ev)tx(R.ev[s.ev].e+' '+R.ev[s.ev].n+' · '+R.ev[s.ev].d,225,428,15,'#ffe066');else tx(s.wea.sp>1?'손님이 많아요!':s.wea.sp<1?'손님이 적어요, 팁은 두둑해요':'평범한 하루',225,428,16,'#fff');cx.globalAlpha=1}
+ if(s.ban>0){cx.globalAlpha=Math.min(1,s.ban);rr(40,330,370,120,24,'rgba(90,58,34,.85)');tx((o.title||s.d+'일차 시작!')+' '+s.wea.e,225,362,30);tx(o.sub,225,400,19,'#ffe9a0');if(run.nov)tx('천천히 해도 괜찮아요 · 끝나면 🎁 선물이 있어요',225,428,16,'#ffe066');else if(run.mode==='quick')tx(run.qmf>1?'점수가 오르면 불이 세져요 · 새 맛은 '+run.qmf+'가지까지 · 💖⏳ 손님':'점수가 오르면 불이 세져요 · 🫘 팥으로만 · 💖⏳ 손님도 와요',225,428,15,'#ffe066');else if(s.ev)tx(R.ev[s.ev].e+' '+R.ev[s.ev].n+' · '+R.ev[s.ev].d,225,428,15,'#ffe066');else tx(s.wea.sp>1?'손님이 많아요!':s.wea.sp<1?'손님이 적어요, 팁은 두둑해요':'평범한 하루',225,428,16,'#fff');cx.globalAlpha=1}
  if(ui.rb>0)tx('🔥 퇴근 시간 피크! 손님이 몰려와요',225,120,22,'#fff0a0','center','#c0392b');
  timeBar();comboFx(t);
  if(run.mode==='quick'){
@@ -396,7 +397,7 @@ function drawPlay(o){STM=!!o.street;const B=BP2,R=B.R,t=performance.now()/1000;c
   if(ui.spb>0&&!(s.slowT>0)){const a=Math.min(1,ui.spb/.4,(2-ui.spb)/.2);cx.save();cx.globalAlpha=a;rr(40,52,404,32,16,ui.spk==='hp'?'rgba(160,30,90,.95)':'rgba(30,90,150,.95)');tx(ui.spk==='hp'?'💖 하트 손님! 빨리 챙기면 하트 +1':'⏳ 여유 손님! 챙기면 '+BP2.QSL+'초 동안 다들 기다려요',242,68,15,'#fff','center','#301020');cx.restore()}
   if(ui.hu>0){const a=Math.min(1,ui.hu/.4);cx.save();cx.globalAlpha=a*.3;cx.fillStyle='#ff8ac0';cx.fillRect(0,0,450,800);cx.restore();cx.save();cx.globalAlpha=a;rr(40,52,404,32,16,'rgba(190,40,110,.95)');tx('💖 하트 +1!',242,68,20,'#fff','center','#a01a60');cx.restore()}
   if(ui.hb>0){const a=Math.min(1,ui.hb/.4);cx.save();cx.globalAlpha=a*.35;cx.fillStyle='#e0302a';cx.fillRect(0,0,450,800);cx.restore();cx.save();cx.globalAlpha=a;tx('💔 '+(ui.hbw==='burn'?'붕어빵이 까맣게 탔어요!':'손님이 화나서 갔어요!'),225,180,24,'#fff','center','#a01a10');cx.restore()}}
- if(s.ph==='end')tx(run.mode==='quick'?'💔 하트를 다 잃었어요':'🌙 영업 종료!',225,380,run.mode==='quick'?36:52,'#fff','center','#8a5a3a');cx.restore()}
+ if(s.ph==='end'&&run.nov)tx('🎉 첫 장사 성공!',225,370,44,'#fff6c0','center','#c0642a');else if(s.ph==='end')tx(run.mode==='quick'?'💔 하트를 다 잃었어요':'🌙 영업 종료!',225,380,run.mode==='quick'?36:52,'#fff','center','#8a5a3a');cx.restore()}
 /* 🔥 12/18 사용자 '콤보가 더 도파민 터지게 · 목소리도 · 우린 너무 심심해': 콤보마다 숫자 팡 · 단계마다 큰 외침(+목소리) · 10콤보부터 피버(금빛) · 끊기면 💔 (보이기만, 점수 그대로) */
 /* 말 = 목소리 파일(snd/v_*.mp3, Pixabay floraphonic 'Positive Tone Man Says', 무료·상업 사용 가능)과 같게 */
 /* 12/18 사용자 '단계가 너무 빨리·너무 많아, 못 알아듣는 말 · 4개로 줄이고 간격 벌려' → 10·20·30·50 (그 뒤 25마다 Amazing!) */

@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.60.1';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.61.0';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -19,7 +19,7 @@ const mus=n=>{if(AU)AU.music(n)};
 if(save.snd===false&&AU){try{if(!localStorage.getItem('bpAudio'))AU.set('fx',0)}catch(e){}}
 
 /* ---------- 화면 전환 ---------- */
-const show=n=>{['qm','menu','shop','over','pause','set','how','nick','lb','rv','wel','goal','nwk','qdx'].forEach(i=>$(i).style.display=i===n?'block':'none');$('home').style.display=scr==='game'?'block':'none';$('toast').classList.toggle('top',scr==='game'||scr==='tut'||scr==='demo')};
+const show=n=>{$('over').classList.toggle('nov',!!(run&&run.nov));['qm','menu','shop','over','pause','set','how','nick','lb','rv','wel','goal','nwk','qdx'].forEach(i=>$(i).style.display=i===n?'block':'none');$('home').style.display=scr==='game'?'block':'none';$('toast').classList.toggle('top',scr==='game'||scr==='tut'||scr==='demo')};
 function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1700)}
 function ask(btn,label,fn){if(btn.dataset.a!=='1'){btn.dataset.a='1';btn.dataset.o=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.dataset.a==='1'){btn.dataset.a='0';btn.textContent=btn.dataset.o}},3000)}else{btn.dataset.a='0';btn.textContent=btn.dataset.o;fn()}}
 const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
@@ -88,9 +88,14 @@ function openQdx(){const p=qpS(),u=qUnl(p.lv);let lvOf={};for(let l=2;l<=QMAX;l+
 /* ⚡ 단판 챌린지 (12/11): 상점 없이 한 판. 끝나면 이번 주 단판 순위표(weeks/{w}/quick)에 점수 */
 const qWk=()=>save.q&&save.q.w===wid()?save.q:{w:wid(),sc:0,lv:0};
 let lastMode='week';
-function startQuick(){au();lastMode='quick';run=B.newRun((Math.random()*4294967296)>>>0,'quick');run.qmf=qmfOf();if(run.lg)run.lg.push([0,4,run.qmf]);run.wid=wid();run.sv=B.SIMV;save.qruns=(save.qruns|0)+1;qPrep();store();
+function startQuick(nov){au();lastMode='quick';run=B.newRun((Math.random()*4294967296)>>>0,'quick');if(nov===true)run.nov=1;run.qmf=qmfOf();if(run.lg)run.lg.push([0,4,run.qmf]);run.wid=wid();run.sv=B.SIMV;save.qruns=(save.qruns|0)+1;qPrep();if(run.nov){run.vRare=0;run.vSeen=null}store();
  s=B.newDay(run);ui=A.newUi();A.use(s,run,ui);scr='game';paused=false;acc=0;last=0;show('none');mus('chal')}
-function finishQuick(){const sc=Math.max(0,Math.round(s.net)),lv=s.qL|0,t=Math.round(s.t),q=qWk(),nb=sc>q.sc,first=!save.q1;
+/* 🌱 12/22 처음 온 사람 첫 장사 끝: '실패' 대신 성공 + 버튼 하나(가게 꾸미러 가기). 순위·굽기 레벨은 두 번째 판부터 */
+function finishNov(){const pf=s.perf|0,sv=s.served|0;save.nv=Math.min(3000,2000+pf*100);save.q1=1;save.qfin=(save.qfin|0)+1;store();fun('c6');try{localStorage.setItem('bpQGift',String(save.nv));localStorage.setItem('bpQF','1')}catch(e){}
+ scr='over';$('ot').textContent=sv>=B.NOV?'🎉 첫 장사 성공!':'🎉 첫 장사 끝!';
+ $('obd').innerHTML='<div class="sum nvs"><b>🙋 '+sv+'명</b> 대접<i></i><b>✨ PERFECT '+pf+'</b></div><div class="nvp"><img src="img/play/shop1.webp?v=1" alt=""><span>이제 나만의 가게를 꾸며요</span></div>';$('ork').textContent='';
+ $('o7').style.display='';$('o7').innerHTML='<span>🏪 내 가게 꾸미러 가기</span><small>🪙 '+fmt(save.nv)+' + 🎁 첫 가구 선물</small>';show('over');mus('menu');if(window.JUICE)JUICE.confetti(140);snd('fanfare')}
+function finishQuick(){if(run.nov){finishNov();return}const sc=Math.max(0,Math.round(s.net)),lv=s.qL|0,t=Math.round(s.t),q=qWk(),nb=sc>q.sc,first=!save.q1;
  if(save.q&&save.q.w<wid())save.qPrev=save.q;if(nb){save.q={w:wid(),sc,lv,t}}save.qbest=Math.max(save.qbest|0,sc);save.q1=1;store();if(first)fun('c6');lastQ={w:wid(),sc,lv,t,seed:run.seed,lg:run.lg,nb};
  let pr=null;const lb=LB();if(lb&&lb.qsubmit&&save.nick&&sc>0&&nb)pr=lb.qsubmit({w:wid(),n:save.nick,sc,lv,t,seed:run.seed,lg:run.lg});
  scr='over';$('ot').textContent=run.giveUp?'🏳️ 그만했어요':'💔 하트를 다 잃었어요';
@@ -301,7 +306,7 @@ $('lbt0').onclick=()=>openLb(0);$('lbt1').onclick=()=>openLb(1);$('lbr').onclick
 /* ---------- 공유 ---------- */
 /* 자랑하기: 그림 카드 + 링크 (js/share.js) */
 if(!window.ART_IMG.cook){const im=new Image();im.src='img/cook1.webp?v=2';window.ART_IMG.cook=im}
-const qGift=()=>Math.min(3000,Math.max(600,Math.round((save.qbest|0)*.1/10)*10));
+const qGift=()=>Math.min(3000,Math.max(600,save.nv|0,Math.round((save.qbest|0)*.1/10)*10));
 function qShare(){au();const q=lastQ||{sc:qWk().sc},sc=q.sc|0,url=location.origin+'/',u=url+'?q='+sc+'&n='+encodeURIComponent(save.nick||'친구')+'&w='+wid(),txt='⚡ 붕어빵 무한 굽기 '+fmt(sc)+'점! 이길 수 있어? 😎 (1~3분이면 끝나요)';
  if(navigator.share){navigator.share({title:'붕어빵 무한 굽기',text:txt,url:u}).catch(()=>{});return}SHARE.copy(txt+'\n'+u).then(()=>toast('복사했어요! 카톡에 붙여넣기 하세요'))}
 /* ⚡ 단판 등수 보상 (2972주=12/14~ 판부터): 지난 주 내 단판 최고로 순위 → 메달 (숨김 목록 제외) */
@@ -345,10 +350,11 @@ function drain(){A.drainFx()}
 /* ---------- 그리기 (가게와 같은 그림 도구, 배경만 챌린지 노점) ---------- */
 function awning(t){const n=15,w=W/n;for(let i=0;i<n;i++){const c=i%2?'#fff6ec':'#e8584a';cx.fillStyle=c;cx.fillRect(i*w,60,w,16);cx.beginPath();cx.arc(i*w+w/2,76,w/2,0,Math.PI);cx.fill()}
  cx.fillStyle='rgba(0,0,0,.12)';cx.fillRect(0,60,W,3)}
-function draw(){A.use(s,run,ui);const lc=B.L(run);A.drawPlay({street:true,title:run.mode==='quick'?'⚡ 무한 굽기 시작!':undefined,sub:run.mode==='quick'?'틀 8개 · 팥부터 · 하트 3개':s.wea.n+' · 컷트라인 '+fmt(s.cut)+'원'+(run.pity&&run.pity.d===s.d?' · 💪 응원 −'+run.pity.p+'%':''),
+function draw(){A.use(s,run,ui);const lc=B.L(run);A.drawPlay({street:true,title:run.nov?'🔥 첫 장사 시작!':run.mode==='quick'?'⚡ 무한 굽기 시작!':undefined,sub:run.nov?'손님 '+B.NOV+'명을 맞아요':run.mode==='quick'?'틀 8개 · 팥부터 · 하트 3개':s.wea.n+' · 컷트라인 '+fmt(s.cut)+'원'+(run.pity&&run.pity.d===s.d?' · 💪 응원 −'+run.pity.p+'%':''),
  bg:t=>{cx.fillStyle='#ffe0b5';cx.fillRect(0,0,W,H);cx.fillStyle='#c9935f';cx.fillRect(0,322,W,78);cx.fillStyle='#d9a873';cx.fillRect(0,322,W,6);cx.fillStyle='rgba(0,0,0,.14)';cx.fillRect(0,328,W,4);cx.fillStyle='#6b5344';cx.fillRect(0,394,W,310)},
  front:t=>{awning(t);/* 카운터 앞판 */const g=cx.createLinearGradient(0,318,0,330);g.addColorStop(0,'#b97d4a');g.addColorStop(1,'#a06a3a');cx.fillStyle=g;cx.fillRect(0,318,W,8)},
  head:t=>{rr(0,0,W,58,0,typeof THEME!=='undefined'?THEME.hud():'#8a5a3a');
+  if(run.nov){tx('🔥 첫 장사',16,29,24,'#fff','left');if(scr!=='tut'){const tv=Math.max(0,s.net);if(ui.cv==null)ui.cv=tv;ui.cv+=(tv-ui.cv)*.16;tx('🪙 '+fmt(Math.round(ui.cv)),388,29,22,'#ffe9a0','right')}return}
   if(run.mode==='quick'){tx('⚡ '+((s.qL|0)+1)+'단계',16,22,22,'#fff','left');for(let k=0;k<3;k++){const on=k<(s.hp|0),hb=ui.hb>0&&k===(s.hp|0);A.em(on?'❤️':'🤍',140+k*30+(hb?Math.sin(ui.hb*40)*3:0),22,hb?30:24,on?1:.5)}
    {const tv=Math.max(0,s.net);if(ui.cv==null)ui.cv=tv;ui.cv+=(tv-ui.cv)*.16;if(Math.abs(tv-ui.cv)<1)ui.cv=tv;tx('🏅 '+fmt(Math.round(ui.cv)),388,22,22,'#ffe9a0','right')}
    const q=qWk();if(q.sc){tx('이번 주 최고 '+fmt(q.sc)+(s.net>q.sc?' 🎉 넘었어요!':''),388,46,12,s.net>q.sc?'#ffd23a':'rgba(255,255,255,.8)','right')}tx('❤️ 화난 손님·탄 붕어빵마다 하나씩',16,46,12,'rgba(255,255,255,.8)','left');return}
@@ -384,9 +390,9 @@ const TS=[
  {c:'③ 또 초록 구간! 톡 해서 꺼내요',p:()=>MP(),ok:()=>s.rack.length>0||s.served>0,hold:4},
  {c:'④ 손님을 톡! 붕어빵을 건네요',p:()=>CP(),ok:()=>s.served>0}];
 /* ⚡ 12/13 처음 온 사람은 단판 따라 하기(q): 8칸 다 열린 단판 화면에서 배우고 바로 진짜 한 판 */
-function startTut(fromInv,q){au();fun('c2');run=B.newRun(777,q?'quick':'free');if(q)run.qmf=qmfOf();run.lg=null;run.up.auto=1;s=B.newDay(run);s.ban=0;s.spawnT=999;s.noHint=1;ui=A.newUi();A.use(s,run,ui);
+function startTut(fromInv,q){au();fun('c2');run=B.newRun(777,q?'quick':'free');const nov=!!q&&!fromInv&&!save.q1&&!save.qriv&&shopNew();if(nov)run.nov=1;if(q)run.qmf=qmfOf();run.lg=null;run.up.auto=1;s=B.newDay(run);s.ban=0;s.spawnT=999;s.noHint=1;ui=A.newUi();A.use(s,run,ui);
  s.cust=[null,{an:'🐰',ty:'n',ord:[1,0,0,0,0,0],got:[0,0,0,0,0,0],pat:999,max:999,in:1,leave:0,sh:0,ag:9},null];
- tut={i:0,done:0,inv:!!fromInv,t:0,q:!!q};lastMode=q?'quick':lastMode;scr='tut';paused=false;show('none');$('dm').style.display='block';$('dmx').textContent='건너뛰기 ▶';$('home').style.display='none'}
+ tut={i:0,done:0,inv:!!fromInv,t:0,q:!!q,nov};lastMode=q?'quick':lastMode;scr='tut';paused=false;show('none');$('dm').style.display='block';$('dmx').textContent='건너뛰기 ▶';$('home').style.display='none'}
 function tutTick(dt){if(!tut)return;s.spawnT=999;tut.t+=dt;s.t=Math.min(s.t,20);const m=s.mold[0];
  if(tut.done){if(tut.done>0)tut.done+=dt;return}
  const st=TS[tut.i];if(st.hold&&m.s===st.hold){const M=R.menu[m.f];if(m.p>1)m.p=1;tut.ready=m.p>=1-M.w*.5}else tut.ready=!st.hold;
@@ -394,14 +400,15 @@ function tutTick(dt){if(!tut)return;s.spawnT=999;tut.t+=dt;s.t=Math.min(s.t,20);
 function tutDraw(){if(!tut)return;
  if(tut.done){const u=Math.min(1,tut.done/.35),k=1+.12*Math.sin(Math.min(1,tut.done/.5)*Math.PI);cx.save();cx.globalAlpha=u;cx.translate(225,370);cx.scale(k*(.85+.15*u),k*(.85+.15*u));cx.translate(-225,-370);
   A.rr(30,215,390,300,26,'rgba(255,248,236,.97)');A.em('🎉',225,262,56);A.tx('첫 붕어빵 성공!',225,318,30,'#2a9a4a','center','#fff');
+  if(tut.nov){A.rr(60,342,330,54,18,'#fff1c8');A.em('🙋',96,369,28);A.tx('이제 손님 '+B.NOV+'명을 맞아 봐요',242,369,18,'#8a4a10','center','#fff1c8');A.rr(90,425,270,58,22,'#ff8a4a');A.tx('🔥 첫 장사 시작!',225,454,24,'#fff','center','#b04a10');A.tx('끝나면 🎁 가게와 첫 가구를 드려요',225,496,14,'#8a6a4a','center','#fff');cx.restore();return}
   if(tut.q){const gb=Math.abs(Math.sin(performance.now()/260))*4;A.rr(60,342,330,54,18,'#ffe0ee');A.em('❤️',92,369-gb,28);A.tx('이제 진짜 한 판! 하트 3개',238,369,18,'#a0285a','center','#ffe0ee');A.rr(90,425,270,58,22,'#ff8ac0');A.tx('⚡ 무한 굽기 시작!',225,454,24,'#fff','center','#c0397a');A.tx('점수만큼 🎁 가게 코인을 드려요',225,496,14,'#8a6a4a','center','#fff');cx.restore();return}
   const gb=Math.abs(Math.sin(performance.now()/260))*4;A.rr(60,342,330,54,18,'#fff1c8');A.em('🎁',92,369-gb,30);A.tx('첫 선물: 가게 오픈 자금 🪙3,000',238,369,17,'#8a4a10','center','#fff1c8');
   A.rr(90,425,270,58,22,'#ffc94a');A.tx('⚔️ 진짜 도전 시작',225,454,23,'#5a3a22','center','#ffc94a');A.tx('선물은 🏪 내 가게에서 받아요',225,496,14,'#8a6a4a','center','#fff');cx.restore();return}
  const st=TS[tut.i],tg=st.p(),wait=st.hold&&!tut.ready;
  A.rr(16,80,418,50,18,'rgba(90,58,34,.94)');A.tx(wait?'초록 구간이 올 때까지 잠깐만…':st.c,225,105,st.c.length>22?15:17,'#fff','center','#5a3a22');
  if(!wait){const b=Math.abs(Math.sin(performance.now()/180))*10;cx.strokeStyle='rgba(255,220,80,.9)';cx.lineWidth=4;cx.beginPath();cx.arc(tg.x,tg.y,34+b*.6,0,7);cx.stroke();A.em('👆',tg.x+14,tg.y+34+b,46)}}
-function endTut(go){const inv2=tut&&tut.inv,tq=tut&&tut.q;tut=null;s=null;run=null;$('dm').style.display='none';$('dmx').textContent='✕ 그만 보기';save.tut=1;store();
- if(tq){au();fun('c4');startQuick();return}if(go){au();startRun('week');return}toMenu()}
+function endTut(go){const inv2=tut&&tut.inv,tq=tut&&tut.q,nv=!!(tut&&tut.nov);tut=null;s=null;run=null;$('dm').style.display='none';$('dmx').textContent='✕ 그만 보기';save.tut=1;store();
+ if(tq){au();fun('c4');startQuick(nv);return}if(go){au();startRun('week');return}toMenu()}
 $('ht').onclick=()=>startTut(false);
 /* 👋 처음 온 사람: 닉네임 없이 바로 한 판 구워 보기 */
 function openWel(){scr='wel';show('wel')}
