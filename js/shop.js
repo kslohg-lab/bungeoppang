@@ -489,7 +489,7 @@ function evCard(){const e=save.ev;if(!e||e.dk!==BIZ.dayKey(Date.now())||e.ch!==-
  const go=i=>{const r=BIZ.evChoose(save,i,Date.now(),bctx());if(!r)return;if(r.err){toast(r.err);snd('no');setTimeout(evCard,300);return}store();snd(i===0?'win':'tap');toast(r.msg);renderHome()};
  bzShow(T[0],T[1],'<p style="margin:0;line-height:1.6">'+T[2](c)+'</p><p class="ht" style="margin:6px 0 0">📅 오늘의 사건 · 하루에 하나</p>',T[3],()=>go(0),T[4],()=>go(1));return true}
 function evLine(){const e=save.ev,dk=BIZ.dayKey(Date.now());if(!e||e.dk!==dk||!EVT[e.k])return'';const T=EVT[e.k];
- if(e.ch===-1)return'<div class="evl" id="evl">'+T[0]+' 오늘의 사건: '+T[1]+' <b>› 고르기</b></div>';
+ if(e.ch===-1)return'<div class="evl" id="evl">'+T[0]+' 오늘: '+T[1]+' <b>› 고르기</b></div>';
  if(e.k==='group'&&e.ch===0){if(e.res==='ok')return'<div class="evl ok">🚌 단체 주문 완료! ✅</div>';if(e.res==='fail')return'<div class="evl">🚌 단체 주문 실패 😢</div>';return'<div class="evl">🚌 단체 주문 '+(e.got|0)+'/'+e.need+'명 · '+hm(Math.max(0,(e.until-Date.now())/3600e3))+' 남음 · 🙋 도와주기!</div>'}
  return e.msg?'<div class="evl">'+T[0]+' '+e.msg+'</div>':''}
 /* 🎁 11/22 친구 초대 보상 (사용자 결정 '보통'): 초대받은 친구가 3일(서로 다른 날) 가게를 열면
@@ -853,7 +853,7 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
   else dbtn('da1','사기 🪙'+fmt(it.p),save.coins>=it.p?'go':'dis',()=>{if(save.coins<it.p){toast('코인이 부족해요!');snd('no');return}save.coins-=it.p;save.own[sl.k].push(id);eqS(sl.k,id);prev=null;store();snd('buy');if(window.JUICE)JUICE.confetti(60);toast(it.n+' 설치 완료!');renderDeco()});
   dbtn('da2',prev?'↩ 되돌리기':'✔ 완료','',()=>{if(prev){prev=null;renderDeco()}else $('dx').click()});
   msg=it.m&&(it.a||it.h)?(prev&&!eqd?'미리 보는 중 · ':'')+'효과: '+(it.a?'손님 +'+it.a+'%':'')+(it.a&&it.h?' · ':'')+(it.h?'도와주기 수익 +'+it.h+'%':'')+' (쓰면 100% · 갖고만 있어도 30%) · 지금 합계 '+(t=>'👥+'+t.a+'% 🙋+'+t.h+'%')(skSum())+' / 최대 👥'+SKCAP.a+'% 🙋'+SKCAP.h+'%':prev&&!eqd?'미리 보는 중 · '+(it.m?'🏅 메달 전용':'매력 +'+charmOf(it)):sl.n+' 고르기'}
- $('dmsg').textContent=msg;L.scrollLeft=sl0}
+ $('dmsg').textContent=msg;L.scrollLeft=sl0;/* 넓히기: 지금 크기 근처부터 보여요 */if(tk==='room'&&!prev&&!sl0){const e=L.querySelector('.eq');if(e)L.scrollLeft=Math.max(0,e.offsetLeft-90)}}
 /* 가게 바닥을 톡: 가구 고르기 / 놓기 */
 /* 🏠 마루 윗면은 한 단 위에 그려져요 → 손가락 아래 칸이 마루면 그 칸으로 */
 const deckTile=(x,y)=>{const t=IS.toTile(x,y+IS.deckH());return FUR().some(o=>IS.isDeck(o)&&o.x===t.gx&&o.y===t.gy)?t:IS.toTile(x,y)};
@@ -1395,7 +1395,7 @@ function stBuild(){if(!stTown)stTown=myTown();const live=lotLive(),me=meUid(),ot
  const place=r=>{for(const L of [SL,AL]){const n=L.length;let k=uh(r.u)%n;for(let j=0;j<n;j++){const l=L[(k+j)%n];if(fs.has(l)&&!used2.has(l)){used2.add(l);return l}}}return null};
  stList=[...(meL!=null?[{d:myD(null),me:true,u:'me',lid:meL}]:[]),...others.map(x=>({d:{r5:x.r5,room:x.room,skin:x.sk,fx:x.fx|0,awn:x.aw,sign:x.sg,n:dNm(x.n,x.nk,x.u),nk:x.nk,g:x.g,rt:x.rt|0},u:x.u,lid:x.l%1000,br:x.b?1:0,row:x})),...pick.map(r=>({d:dD(r),u:r.u,lid:place(r)})).filter(x=>x.lid!=null)];
  /* 11/22: 경영 카드 '지도에서 고르기'로 열면 늦게 오는 불러오기 뒤에도 그 상권을 보여 줘요 *//* 12/22 VOC '뒤로가기 누르면 보던 위치에 그대로': 손으로 움직였거나 구경 갔다 온 뒤엔 지도를 다시 가운데로 옮기지 않아요 */if(!stCen){}else if(stFocus&&stFocus.tw===stTown)SV.center(stFocus.l%1000);else if(stZ)SV.centerZone(stZ);else if(meL!=null)SV.center(meL);else SV.centerZone('prime');stTitle()}
-function stTitle(){const e=$('stnm');if(!e)return;const h=stTown===myTown();e.innerHTML='<button id="twPv" style="border:0;background:none;font:inherit;font-size:20px;padding:0 6px;pointer-events:auto">◀</button>🐟 마을 '+stTown+(h?' 🏠':'')+'<button id="twNx" style="border:0;background:none;font:inherit;font-size:20px;padding:0 6px;pointer-events:auto">▶</button>';
+function stTitle(){const e=$('stnm');if(!e)return;const h=stTown===myTown();e.innerHTML='<button id="twPv" style="border:0;background:none;font:inherit;font-size:20px;padding:6px 12px;pointer-events:auto">◀</button>🐟 마을 '+stTown+(h?' 🏠':'')+'<button id="twNx" style="border:0;background:none;font:inherit;font-size:20px;padding:6px 12px;pointer-events:auto">▶</button>';
  /* 11/22 VOC '폰에서 💌가 안 눌려요': 이 버튼 이름이 스티커 창(#stp)과 같아서, 동네를 연 뒤엔 💌·🚩가 스티커 창 대신 이 버튼을 열었어요 → 이름 바꿈 */$('twPv').onclick=e=>{e.stopPropagation();if(stTown<=1){snd('no');return}snd('tap');stGo(stTown-1)};
  $('twNx').onclick=e=>{e.stopPropagation();snd('tap');const t=stTown+1;if(t<=myTown()){stGo(t);return}whenNet(N=>{(N.lotCount?N.lotCount(t):Promise.resolve(0)).then(c=>{if(c>0)stGo(t);else toast('🏗️ 마을 '+t+'은 아직 없어요 · 마을 '+(t-1)+' 골목이 다 차면 생겨요')}).catch(()=>toast('📶 지금은 다른 마을을 볼 수 없어요'))},()=>toast('📶 인터넷이 연결되면 볼 수 있어요'))}}
 function stGo(t){stCen=true;stTown=t;stLots=null;lotsLoad(t,false).then(()=>{if(scr==='street')stBuild()});stBuild()}

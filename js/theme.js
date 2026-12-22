@@ -96,7 +96,7 @@ function nightCss(){const h='html[data-th="night"] ';const P=(sel)=>sel.split(',
  /* 집 화면 아래 네모 버튼 = 나무 틀 */
  P('#hm .pn .hmb button,#hm .pn>div>button:not(.big)')+'{border:8px solid transparent!important;padding:0 2px!important;min-width:0;border-image:url(img/frame/frWood.webp'+FV+') 56 fill / 8px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important}',
  /* ✕ 닫기 = 빨간 금테 단추 */
- P('#hm .hmb button')+'{display:flex!important;flex-direction:column;align-items:center;justify-content:center;font-size:12px!important;line-height:1.1;gap:1px;overflow:visible}',P('#hm .hmb button img.ei')+'{height:26px!important;max-width:34px!important;margin:0!important}',
+ P('#hm .hmb button')+'{display:flex!important;flex-direction:column;align-items:center;justify-content:center;height:64px!important;border-width:7px!important;font-size:13px!important;letter-spacing:-.4px;line-height:1.15;gap:1px;overflow:visible}',P('#hm .hmb button img.ei')+'{height:27px!important;max-width:34px!important;margin:0!important}',
  /* 12/5 VOC '플립에서 글씨 겹쳐요' → 주황·민트 큰 버튼 글씨가 아래로 내려가 잘리던 것(위아래 틀 두께 줄임) · 경영 탭 글씨가 나무 기둥에 겹치던 것 */
  P('.big:not(.sm):not(.alt):not(.no),.big.alt,#dact button.go,#rcv #rgo,#rcv .gzb,#rcv #rsv,#rcv #rag')+'{border-width:11px 16px 15px!important;line-height:1.1}',
  P('#utabs')+'{gap:4px!important}',P('#utabs button')+'{font-size:16px!important;letter-spacing:-.3px;border-width:8px 11px!important}',P('#utabs img.ei,#dtabs img.ei')+'{max-width:1.5em!important;margin:0!important}',
