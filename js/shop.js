@@ -690,22 +690,30 @@ const DG=[{k:'fur',n:'가구'},{k:'wf',n:'벽·바닥',sl:['wall','floor','sky']
    save.myD[0~2] = {t,a,b,c(층마다 'k,x,y,d,s;…'),e,e2,e3} · save.myU = 바꾸기 바로 전 모습(되돌리기). 가진 가구만 놓여요(판 건 빠짐) · ★은 가구 종류별로 높은 것부터 다시 붙어요(없어지지 않음) */
 const myEnc=a=>(a||[]).filter(f=>f&&!f.pend&&IS.CK(f.k)).map(f=>[f.k,f.x,f.y,f.d|0,f.s|0].join(',')).join(';'),
  myDec=s=>s?String(s).split(';').map(q=>{const a=q.split(','),o={k:a[0],x:+a[1],y:+a[2],d:a[3]|0};if(+a[4])o.s=+a[4];return o}).filter(o=>IS.CK(o.k)&&isFinite(o.x)&&isFinite(o.y)):[],
- myNow=()=>({t:Date.now(),a:myEnc(save.fur),b:myEnc(save.fur2),c:myEnc(save.fur3),e:Object.assign({},save.eq),e2:save.eq2?Object.assign({},save.eq2):null,e3:save.eq3?Object.assign({},save.eq3):null}),
+ myNow=()=>({t:Date.now(),f:FLNOW(),a:myEnc(save.fur),b:myEnc(save.fur2),c:myEnc(save.fur3),e:Object.assign({},save.eq),e2:save.eq2?Object.assign({},save.eq2):null,e3:save.eq3?Object.assign({},save.eq3):null}),
  myCnt=D=>['a','b','c'].reduce((n,k)=>n+(D[k]?D[k].split(';').length:0),0),
  myGet=i=>i===3?save.myU:(save.myD||[])[i],
  myDay=D=>{const d=new Date((D.t||0)+9*3600e3);return(d.getUTCMonth()+1)+'/'+d.getUTCDate()};
-function myRes(D){const have={},st={},add=(k,v)=>(st[k]=st[k]||[]).push(v|0);Object.keys(save.inv||{}).forEach(k=>have[k]=save.inv[k]|0);
+function myRes(D,ord,cut){const have={},st={},add=(k,v)=>(st[k]=st[k]||[]).push(v|0);Object.keys(save.inv||{}).forEach(k=>have[k]=save.inv[k]|0);
  const pl={};allFur().forEach(it=>{if(it.pend)return;pl[it.k]=(pl[it.k]|0)+1;if(it.s)add(it.k,it.s)});Object.keys(pl).forEach(k=>{if((have[k]|0)<pl[k])have[k]=pl[k]});Object.keys(save.stS||{}).forEach(k=>save.stS[k].forEach(v=>add(k,v)));
- let miss=0;const all=[],go=(str,n)=>myDec(str).filter(it=>{if(!(n>0)||!(IS.WK[it.k]?IS.isWallAt(it,n):IS.inRoom(it.x,it.y,n))||!((have[it.k]|0)>0)){miss++;return false}have[it.k]--;all.push(it);return true});
- const r={fur:go(D.a,save.room),fur2:go(D.b,BIZ.f2Of(save)),fur3:go(D.c,BIZ.f3Of(save))};
- all.slice().sort((p,q)=>(q.s|0)-(p.s|0)).forEach(it=>{const L=st[it.k];delete it.s;if(L&&L.length){L.sort((a,b)=>b-a);it.s=L.shift();if(!L.length)delete st[it.k]}});r.miss=miss;r.st=st;return r}
+ const miss=[0,0,0,0];const all=[],go=(str,n,fl)=>myDec(str).filter(it=>{if(!(n>0)||cut===fl&&myBlk(it,n,fl)||!(IS.WK[it.k]?IS.isWallAt(it,n):IS.inRoom(it.x,it.y,n))||!((have[it.k]|0)>0)){miss[fl]++;return false}have[it.k]--;all.push(it);return true});
+ const r={};(ord||[1,2,3]).forEach(q=>{r[q===1?'fur':'fur'+q]=go(D[' abc'[q]],q===1?save.room:q===2?BIZ.f2Of(save):BIZ.f3Of(save),q)});
+ all.slice().sort((p,q)=>(q.s|0)-(p.s|0)).forEach(it=>{const L=st[it.k];delete it.s;if(L&&L.length){L.sort((a,b)=>b-a);it.s=L.shift();if(!L.length)delete st[it.k]}});r.ms=miss;r.miss=miss[1]+miss[2]+miss[3];r.st=st;return r}
+/* 🏢 12/22 VOC(최지우) '2층거를 1층에 적용은 못하는건가요? 다른 층에선 미리보기도 안되는 것 같아요': 저장한 테마의 한 층 모습(src)을 지금 보는 층(dst)에만 입혀요 — 가구·벽·바닥만, 다른 층은 그대로.
+   가구가 다른 층에서 쓰이는 중이면 가져올지(bor) 물어봐요. 카운터·문·계단 칸은 비워요 */
+const myBlk=(it,n,fl)=>!IS.WK[it.k]&&(fl===1?it.y<=1&&(it.x===1||it.x===2)||it.x===n-1&&it.y===0||BIZ.f2Of(save)>0&&it.x===n-2&&it.y===0:it.x===n-2&&it.y===0),
+ myOne=(D,src,dst,bor)=>{const N=myNow(),o=[1,2,3].filter(q=>q!==dst);N[' abc'[dst]]=D[' abc'[src]];const r=myRes(N,bor?[dst,...o]:[...o,dst],dst);r.bor=o.reduce((a,q)=>a+r.ms[q],0);r.miss=r.ms[dst];return r},
+ myWF=(D,src)=>{const e=myEq(D),x=src>1?D['e'+src]||{}:{},g=k=>{const v=x[k];return v!=null&&(!v||(save.own[k]||[]).includes(v))?v:e[k]};return{wall:g('wall'),floor:g('floor')}},
+ myPv=(id,src)=>{const D=myGet(id);return{k:'my',id,src:src|0,r:!D?null:src?myOne(D,src,FLNOW(),true):myRes(D)}},
+ /* 처음 고르면: 2층이 있는 가게는 저장할 때 보던 층 모습부터 · '바꾸기 전'은 늘 가게 전체 */mySrc=id=>{const D=myGet(id);return!D||id===3||!(BIZ.f2Of(save)>0)?0:D.f|0||FLNOW()};
 const myEq=(D,k)=>{const o=D.e||{};const q={};SLOTS.forEach(s=>{const v=o[s.k];q[s.k]=v!=null&&(!v||(save.own[s.k]||[]).includes(v))?v:save.eq[s.k]});return q};
 /* 미리보기: 그리는 동안만 벽·바닥·장식을 바꿔치기 */
-function myLook(pv){const D=myGet(pv.id),o=[save.eq,save.eq2,save.eq3];try{save.eq=Object.assign({},save.eq,myEq(D));save.eq2=D.e2||{};save.eq3=D.e3||{};return look(null)}finally{save.eq=o[0];save.eq2=o[1];save.eq3=o[2]}}
-function myApply(i){const D=myGet(i);if(!D)return;const r=myRes(D),f1=allFur().find(q=>q.f1),U=myNow();save.fur=r.fur;save.fur2=r.fur2;save.fur3=r.fur3;save.stS=r.st;Object.assign(save.eq,myEq(D));if(D.e2)save.eq2=Object.assign({},D.e2);else delete save.eq2;if(D.e3)save.eq3=Object.assign({},D.e3);else delete save.eq3;
+function myLook(pv){const D=myGet(pv.id),o=[save.eq,save.eq2,save.eq3];try{if(pv.src){const w=myWF(D,pv.src);save.eq=Object.assign({},save.eq);if(F2V)save[UEK()]=w;else Object.assign(save.eq,w);return look(null)}save.eq=Object.assign({},save.eq,myEq(D));save.eq2=D.e2||{};save.eq3=D.e3||{};return look(null)}finally{save.eq=o[0];save.eq2=o[1];save.eq3=o[2]}}
+function myApply(i,src,bor){const D=myGet(i);if(!D)return;const dst=FLNOW(),r=src?myOne(D,src,dst,bor):myRes(D),f1=allFur().find(q=>q.f1),U=myNow();save.fur=r.fur;save.fur2=r.fur2;save.fur3=r.fur3;save.stS=r.st;if(src){const w=myWF(D,src);/* 2·3층 벽지를 안 고른 층은 1층 것을 따라가요 → 1층만 바꿀 땐 그 층들 벽지를 먼저 붙잡아 둬요 */if(dst===1){[2,3].forEach(q=>{if((q===2?BIZ.f2Of(save):BIZ.f3Of(save))>0){const k='eq'+q;save[k]=Object.assign({wall:save.eq.wall,floor:save.eq.floor},save[k]||{})}});Object.assign(save.eq,w)}else save['eq'+dst]=w}
+ else{Object.assign(save.eq,myEq(D));if(D.e2)save.eq2=Object.assign({},D.e2);else delete save.eq2;if(D.e3)save.eq3=Object.assign({},D.e3);else delete save.eq3}
  if(f1){const q=allFur().find(z=>z.k===f1.k);if(q)q.f1=f1.f1}
  save.myU=U;/* 저장한 뒤 가게를 넓혔으면 문·계단 자리가 바뀌어 있어요 */try{stClr();IS.setFloor(0,BIZ.f2Of(save)>0,0);IS.fixDoor(save.fur,save.room).forEach(it=>keepS(it))}catch(e){}
- prev=null;dsel=null;dpick=null;dmul=null;hPre2=0;IS.reset();store();snd('fanfare');if(window.JUICE)JUICE.confetti(110);toast('🪄 싹 바뀌었어요!'+(r.miss?' (지금 없는 가구 '+r.miss+'개는 빠졌어요)':'')+' · ↩ 바꾸기 전으로도 돌아갈 수 있어요');renderDeco();bizBtn()}
+ prev=null;dsel=null;dpick=null;dmul=null;hPre2=0;IS.reset();store();snd('fanfare');if(window.JUICE)JUICE.confetti(110);toast((src?'🪄 '+dst+'층이 바뀌었어요!':'🪄 싹 바뀌었어요!')+(r.miss?src?' (없거나 자리가 안 맞는 가구 '+r.miss+'개는 빠졌어요)':' (지금 없는 가구 '+r.miss+'개는 빠졌어요)':'')+' · ↩ 바꾸기 전으로도 돌아갈 수 있어요');renderDeco();bizBtn()}
 function mySave(i){const go=()=>{const pend=pendList().n;save.myD=save.myD||[null,null,null];const D=save.myD[i]=myNow();prev=null;dsel=null;store();/* 다음 화면(미리보기 끝난 지금 모습)을 작은 사진으로 */setTimeout(()=>{try{const c=document.createElement('canvas');c.width=168;c.height=120;const k=cv.width/W;c.getContext('2d').drawImage(cv,20*k,175*k,410*k,293*k,0,0,168,120);const u=c.toDataURL('image/jpeg',.7);if(u.length<30000&&myGet(i)===D){D.p=u;store();if(scr==='deco'&&dtabK()==='my')renderDeco()}}catch(e){}},220);snd('coins');toast('💾 '+(i+1)+'번에 지금 모습을 저장했어요'+(pend?' (아직 안 산 가구는 빼고요)':''));renderDeco()};
  if(!myGet(i)){go();return}JUICE.ask('💾 '+(i+1)+'번에 덮어쓸까요?','전에 저장한 모습('+myDay(myGet(i))+' · 가구 '+myCnt(myGet(i))+'개)은 없어지고 지금 모습이 들어가요','💾 덮어쓰기',go,'그만두기',()=>{})}
 let dsub=0,fcat=2;
@@ -762,7 +770,7 @@ function buildF2(){const first=!BIZ.f2Of(save),nx=BIZ.f2Next(save);if(!nx)return
  else toast('🏢 2층이 '+save.f2+'×'+save.f2+'로 넓어졌어요! ✨ 매력 상한 +'+Math.round(BIZ.F2CH[save.f2]*100)+'%p'+(mv?' · 계단 자리 가구는 📦 보관함에':''));
  if(scr==='deco')renderDeco();else if(scr==='up')renderUp(true);bizBtn()}
 function setF2V(v){setFL(v?(v===3?3:2):1)}
-function setFL(k){const up=k>=2&&BIZ.f2Of(save)>0,f3=up&&k===3&&BIZ.f3Of(save)>0;if(F2V===up&&F3===f3)return;F2V=up;F3=f3;IS.resetPan();dsel=null;dghost=null;IS.reset();hPre=0;hPre2=0;if(scr==='deco'){prev=null;renderDeco()}snd('tap')}
+function setFL(k){const up=k>=2&&BIZ.f2Of(save)>0,f3=up&&k===3&&BIZ.f3Of(save)>0;if(F2V===up&&F3===f3)return;F2V=up;F3=f3;IS.resetPan();dsel=null;dghost=null;IS.reset();hPre=0;hPre2=0;if(scr==='deco'){prev=prev&&prev.k==='my'&&dtabK()==='my'?myPv(prev.id,prev.src):null;renderDeco()}snd('tap')}
 const FLNOW=()=>F2V?(F3?3:2):1,FLNEXT=()=>{const top=BIZ.f3Of(save)?3:BIZ.f2Of(save)?2:1,c=FLNOW();return c>=top?1:c+1};
 function buildF3(){const first=!BIZ.f3Of(save),nx=BIZ.f3Next(save);if(!nx)return;if(save.coins<nx.p){toast('코인이 부족해요! 🪙'+fmtS(nx.p-save.coins)+' 모자라요');snd('no');return}
  if(!BIZ.buyF3(save))return;const mv=stClr();store();snd('fanfare');if(window.JUICE)JUICE.confetti(160);prev=null;
@@ -835,12 +843,14 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
   else{dbtn('da1',nx?'다음: '+nx.n+'×'+nx.n:'최대 크기예요!','dis');msg=nx?'카드를 눌러 넓어진 모습을 미리 봐요':'가장 넓은 가게예요 🎉'}
   dbtn('da2','✔ 완료','',()=>$('dx').click())}
  else if(tk==='my'){const sel=prev&&prev.k==='my'?prev.id:-1;
-  for(let i=0;i<4;i++){const D=myGet(i);if(i===3&&!D)continue;card(D&&D.p&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(D.p)?'<img src="'+D.p+'" alt="" style="width:84px;height:60px;object-fit:cover;border-radius:9px;display:block;margin:0 auto 2px">':'<span style="display:flex;align-items:center;justify-content:center;width:84px;height:60px;margin:0 auto 2px;border-radius:9px;border:2px dashed #c9a06a;font-size:26px;color:#b07a40">'+(i===3?'↶':D?'▦':'＋')+'</span>',i===3?'바꾸기 전':(i+1)+'번',D?myDay(D)+' · '+myCnt(D)+'개':'비어 있어요',sel===i?'on':'',()=>{prev=sel===i?null:{k:'my',id:i,r:D?myRes(D):null};snd('tap');renderDeco()})}
-  const D=sel>=0?myGet(sel):null;
+  for(let i=0;i<4;i++){const D=myGet(i);if(i===3&&!D)continue;card(D&&D.p&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(D.p)?'<img src="'+D.p+'" alt="" style="width:84px;height:60px;object-fit:cover;border-radius:9px;display:block;margin:0 auto 2px">':'<span style="display:flex;align-items:center;justify-content:center;width:84px;height:60px;margin:0 auto 2px;border-radius:9px;border:2px dashed #c9a06a;font-size:26px;color:#b07a40">'+(i===3?'↶':D?'▦':'＋')+'</span>',i===3?'바꾸기 전':(i+1)+'번',D?(D.f&&BIZ.f2Of(save)>0?D.f+'층에서 · ':myDay(D)+' · ')+myCnt(D)+'개':'비어 있어요',sel===i?'on':'',()=>{prev=sel===i?null:myPv(i,mySrc(i));snd('tap');renderDeco()})}
+  const D=sel>=0?myGet(sel):null,src=prev&&prev.src|0,here=FLNOW();
+  if(D&&sel<3&&BIZ.f2Of(save)>0){const S=$('dsub');S.style.display='flex';[1,2,3,0].forEach(q=>{if(q>1&&!D[' abc'[q]]&&!D['e'+q])return;const b=document.createElement('button');b.textContent=q?q+'층 모습':'🏢 가게 전체';if(q===src)b.className='on';b.onclick=()=>{prev=myPv(sel,q);snd('tap');renderDeco()};S.appendChild(b)})}
   if(sel<0){dbtn('da1','🪄 바꾸기','dis');dbtn('da2','✔ 완료','',()=>$('dx').click());msg='칸을 골라 지금 모습을 저장하거나, 저장한 모습으로 한 번에 바꿔요'}
-  else{if(D)dbtn('da1','🪄 싹 바꾸기','go',()=>{if(pendList().n){toast('🛒 담아 둔 가구를 먼저 ✔ 완료로 계산해 주세요');snd('no');return}myApply(sel)});else dbtn('da1','💾 여기에 저장','go',()=>mySave(sel));
+  else{if(D)dbtn('da1',src?'🪄 '+here+'층에 적용':'🪄 싹 바꾸기','go',()=>{if(pendList().n){toast('🛒 담아 둔 가구를 먼저 ✔ 완료로 계산해 주세요');snd('no');return}const n=src?prev.r.bor:0;if(!n){myApply(sel,src,true);return}
+    JUICE.ask('🪄 '+here+'층에 적용할까요?','이 모습에 쓰는 가구 '+n+'개를 다른 층에서 쓰고 있어요. 가져오면 그 층에서는 빠져요 (되돌리기 돼요)','남는 가구로만 꾸미기',()=>myApply(sel,src,false),'📦 가져와서 똑같이',()=>myApply(sel,src,true),'그만두기',()=>{})});else dbtn('da1','💾 여기에 저장','go',()=>mySave(sel));
    if(D&&sel<3){$('da3').style.display='';dbtn('da3','💾 덮어쓰기','',()=>mySave(sel))}
-   dbtn('da2','↩ 닫기','',()=>{prev=null;renderDeco()});msg=D?'미리 보는 중'+(prev.r&&prev.r.miss?' · 지금 없는 가구 '+prev.r.miss+'개는 빠져요':' · 마음에 들면 🪄 싹 바꾸기'):'지금 꾸민 모습을 '+(sel+1)+'번에 저장해요 (가구·벽·바닥·외관까지)'}}
+   dbtn('da2','↩ 닫기','',()=>{prev=null;renderDeco()});msg=D&&src?here+'층에 미리 보는 중'+(prev.r.bor?' · 다른 층 가구 '+prev.r.bor+'개를 써요':'')+(prev.r.miss?' · 없거나 안 맞는 가구 '+prev.r.miss+'개는 빠져요':'')+(prev.r.bor||prev.r.miss?'':' · 왼쪽 버튼으로 다른 층에도 볼 수 있어요'):D?'미리 보는 중'+(prev.r&&prev.r.miss?' · 지금 없는 가구 '+prev.r.miss+'개는 빠져요':' · 마음에 들면 🪄 싹 바꾸기'):'지금 꾸민 모습을 '+(sel+1)+'번에 저장해요 (가구·벽·바닥·외관까지)'}}
  else{const sl=SLOTS.find(x=>x.k===tk);
   slOrd(sl).forEach(([it,id])=>{if(dMed?!(it.m||it.off):it.m&&!save.own[sl.k].includes(id))return;const own=save.own[sl.k].includes(id),eqd=eqG(sl.k)===id,lk=own?null:lockOf(it),free=!it.p&&it.st&&!lk;
    card(it.img?'<img src="'+(it.img.indexOf('/')>=0?it.img:'img/bg_'+it.img+'.webp')+'" alt="" style="height:'+(sl.k==='skin'||sl.k==='fx'?52:38)+'px;display:block;margin:0 auto">':slotPic(sl.k,id)||it.e,it.n,eqd?'사용 중':own?'가지고 있어요':lk?lk.replace('🔒 ',''):free?'⭐ 보상':it.m?'🏅'+it.m+(sl.k==='skin'?' · '+skTxt(it):''):'🪙'+fmt(it.p),(prev&&prev.k===sl.k&&prev.id===id?'on':eqd?'eq':'')+(lk?' lk':''),()=>{prev={k:sl.k,id};renderDeco()})});
