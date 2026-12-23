@@ -3,7 +3,7 @@
    look: {n, wall:{c,id}, floor, sky:[위,아래], night, awn, sign, name, top, lit, sL:{e,sz}, sR:{e,sz}, mas:{e}}
    items: [{k,x,y,d}] 바닥에 놓은 가구 */
 const ISO=(cx,A)=>{
-const {em,tx,rr,m2,lite,dark,animal}=A;const W=450;
+const {em,tx,rr,m2,lite,dark,animal}=A;const W=450,VH=()=>cx.canvas&&cx.canvas.id==='cv'&&window.HD?HD.H:800;
 /* 가구 목록: p=가격, g=필요한 가게 등급, rot=돌릴 수 있음, seat=손님이 앉음, flat=바닥에 깔림
    c=분류(sit 의자·탁자 / plant 식물 / lit 조명 / deco 장식 / sp 특별), set=테마 세트, as=같은 모양으로 그리기(c1·c2 색) */
 const FUR=[
@@ -299,14 +299,14 @@ function drawImgF(it,t){const fi=FIMG[it.k];if(!fi)return false;const d=it.d|0,b
  const C=cells(it),bo=bkOf(it),c=iso(C.reduce((a,q)=>a+q.x,0)/C.length+.5+bo.x,C.reduce((a,q)=>a+q.y,0)/C.length+.5+bo.y),ww0=TW*fi.w*(C.length>1?1.12:.86),fr=back&&C.length===1?fuImg(it.k,false):null,/* 12/6 VOC '왕실 마차 의자 돌리면 작아져요': 뒷모습 그림이 옆으로 더 넓으면 같은 폭에선 키가 작아져서 → 앞모습과 키가 비슷하게(폭은 0.85~1.45배) */ww=fr&&fr!==im?ww0*Math.max(.85,Math.min(1.45,(im.naturalWidth/im.naturalHeight)/(fr.naturalWidth/fr.naturalHeight)))*(fi.bs||1):ww0,hh=ww*im.naturalHeight/im.naturalWidth,flip=flipOf(it.k,d);
  shadow(c.x,c.y+2,Math.min(ww*.45,TW*.42));cx.save();cx.translate(c.x,c.y+TH*(C.length>1?.55:.3));if(flip)cx.scale(-1,1);/* 11/14 VOC: 뒷모습 그림은 따로 기울기(rb) */const rr_=back&&fi.rb!=null?fi.rb:fi.r;if(rr_){/* 윗면 방향을 칸 격자(26.6°)에 맞추려고 윗면 가운데 기준으로 살짝 돌림 */cx.translate(0,-hh*.66);cx.rotate(rr_*Math.PI/180);cx.drawImage(im,-ww/2,-hh*.34,ww,hh)}else cx.drawImage(im,-ww/2,-hh,ww,hh);cx.restore();return true}
 function stk(e,z){z=Math.max(8,Math.round(z));const k=e+'|'+z;let c=STK[k];if(c)return c;
- const pad=Math.ceil(z*.14)+2,S=Math.ceil(z*1.4)+pad*2,a=document.createElement('canvas');a.width=a.height=S;const ax=a.getContext('2d');ax.font=z+'px '+A.E;ax.textAlign='center';ax.textBaseline='middle';ax.fillText(e,S/2,S/2);
+ const pad=Math.ceil(z*.14)+2,S=Math.ceil(z*1.4)+pad*2,a=document.createElement('canvas');a.width=a.height=S*2;const ax=a.getContext('2d');ax.scale(2,2);ax.font=z+'px '+A.E;ax.textAlign='center';ax.textBaseline='middle';ax.fillText(e,S/2,S/2);
  /* 흰 스티커 테두리 대신: 얇은 진한 테두리 + 아래쪽 그늘 → 바닥에 놓인 물건처럼 */
- c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),r=Math.max(1,z*.035);
- for(let i=0;i<10;i++){const an=i/10*Math.PI*2;x.drawImage(a,Math.cos(an)*r,Math.sin(an)*r)}
- x.globalCompositeOperation='source-in';x.fillStyle='rgba(70,44,28,.75)';x.fillRect(0,0,S,S);x.globalCompositeOperation='source-over';x.drawImage(a,0,0);
+ c=document.createElement('canvas');c.width=c.height=S*2;c.S=S;const x=c.getContext('2d');x.scale(2,2);const r=Math.max(1,z*.035);
+ for(let i=0;i<10;i++){const an=i/10*Math.PI*2;x.drawImage(a,Math.cos(an)*r,Math.sin(an)*r,S,S)}
+ x.globalCompositeOperation='source-in';x.fillStyle='rgba(70,44,28,.75)';x.fillRect(0,0,S,S);x.globalCompositeOperation='source-over';x.drawImage(a,0,0,S,S);
  x.globalCompositeOperation='source-atop';const g=x.createLinearGradient(0,S*.35,0,S*.85);g.addColorStop(0,'rgba(40,20,10,0)');g.addColorStop(1,'rgba(40,20,10,.28)');x.fillStyle=g;x.fillRect(0,0,S,S);
  const h=x.createLinearGradient(0,S*.1,0,S*.45);h.addColorStop(0,'rgba(255,255,255,.18)');h.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=h;x.fillRect(0,0,S,S);x.globalCompositeOperation='source-over';STK[k]=c;return c}
-function emS(e,x,y,z,al=1){const c=stk(e,z);cx.globalAlpha=al;cx.drawImage(c,x-c.width/2,y-c.height/2);cx.globalAlpha=1}
+function emS(e,x,y,z,al=1){const c=stk(e,z);cx.globalAlpha=al;cx.drawImage(c,x-c.S/2,y-c.S/2,c.S,c.S);cx.globalAlpha=1}
 const OL='#5a3a22';
 /* 가구 놓을 때 통통 (보이기만, 저장 안 해요) */
 const BNC=new WeakMap();function bounce(it){if(it)BNC.set(it,performance.now())}
@@ -584,7 +584,7 @@ function drawSky(look,t){const dk=DUSK(look),g=cx.createLinearGradient(0,0,0,OY)
  if(look.lit===5){for(let b=0;b<3;b++){const g2=cx.createLinearGradient(0,60,0,OY);const c=['120,255,200','180,120,255','120,200,255'][b];g2.addColorStop(0,'rgba('+c+',0)');g2.addColorStop(.5,'rgba('+c+','+(.18+.08*Math.sin(t+b))+')');g2.addColorStop(1,'rgba('+c+',0)');cx.fillStyle=g2;const x=60+b*130+Math.sin(t*.7+b)*30;cx.beginPath();cx.moveTo(x,60);cx.lineTo(x+70,60);cx.lineTo(x+120,OY);cx.lineTo(x+20,OY);cx.closePath();cx.fill()}}
  if(look.top===6){const cl=['255,90,120','255,200,60','120,220,255','160,255,140'];for(let b=0;b<4;b++){const ph=m2(t*.6+b*.27,1),bx=60+b*110,by=110+(b%2)*30,cc=cl[b];if(ph<.8){const u=ph/.8,rad=12+u*40;cx.fillStyle='rgba('+cc+','+(1-u)+')';for(let i=0;i<14;i++){const a=i/14*Math.PI*2;cx.beginPath();cx.arc(bx+Math.cos(a)*rad,by+Math.sin(a)*rad+u*u*12,2.4,0,7);cx.fill()}}}}}
 function drawGround(look,t){const ground=look.bg&&look.bg.gr?look.bg.gr:look.xmas?(look.night?'#c8d4e2':'#eef3f8'):look.night?'#6f9a62':'#a8d890',Rc=iso(N,0),Bc=iso(N,N),Lc=iso(0,N);
- cx.fillStyle=ground;cx.beginPath();cx.moveTo(0,OY+(Lc.y-OY)*.2);cx.lineTo(W,OY+(Rc.y-OY)*.2);cx.lineTo(W,800);cx.lineTo(0,800);cx.closePath();cx.fill();
+ cx.fillStyle=ground;cx.beginPath();cx.moveTo(0,OY+(Lc.y-OY)*.2);cx.lineTo(W,OY+(Rc.y-OY)*.2);cx.lineTo(W,VH());cx.lineTo(0,VH());cx.closePath();cx.fill();
 if(!FL){ /* 인도 (문 = 3시 쪽) */
  poly([iso(N,0),iso(N+3,0),iso(N+3,1),iso(N,1)],'#d8cbb6','#bba98e');for(let k=0;k<3;k++)poly([iso(N+k,0),iso(N+k+1,0),iso(N+k+1,1),iso(N+k,1)],null,'rgba(120,100,80,.25)',1)}
 }
@@ -680,9 +680,9 @@ function floorBase(f){
 }
 function drawFloor(look,t,edit,items){const f=FLR[look.floor|0]||FLR[0];
  if((look.floor|0)===0&&cafeFloor()){cafeTile()}else if(f[2]===12||f[2]===3||typeof document==='undefined')floorBase(f);else{
-  const key=[look.floor|0,N,TW,FL,f[2]===20&&cim(f[3])?1:0].join(','),m=8,w=Math.ceil(N*TW+2*m),h=Math.ceil(N*TH+2*m);
-  if(!FC||FC.key!==key){try{const c=FC&&FC.c||document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),o=cx,ox=OX,oy=OY;cx=g;OX=m+N*TW/2;OY=m;try{floorBase(f)}finally{cx=o;OX=ox;OY=oy}FC={key,c}}catch(e){FC=null}}
-  if(FC)cx.drawImage(FC.c,OX-N*TW/2-m,OY-m);else floorBase(f)}
+  const q=cx.canvas&&cx.canvas.id==='cv'&&window.HD?HD.R:2,key=[look.floor|0,N,TW,FL,q,f[2]===20&&cim(f[3])?1:0].join(','),m=8,w=Math.ceil(N*TW+2*m),h=Math.ceil(N*TH+2*m);
+  if(!FC||FC.key!==key){try{const c=FC&&FC.c||document.createElement('canvas');c.width=Math.ceil(w*q);c.height=Math.ceil(h*q);const g=c.getContext('2d'),o=cx,ox=OX,oy=OY;g.scale(q,q);cx=g;OX=m+N*TW/2;OY=m;try{floorBase(f)}finally{cx=o;OX=ox;OY=oy}FC={key,c}}catch(e){FC=null}}
+  if(FC)cx.drawImage(FC.c,OX-N*TW/2-m,OY-m,FC.c.width/q,FC.c.height/q);else floorBase(f)}
  if(f[2]===6)for(let i=0;i<8;i++){const p=iso((i*.37%1)*N,(i*.71%1)*N);cx.globalAlpha=.3+.7*Math.abs(Math.sin(t*1.6+i));em('✨',p.x,p.y,TW*.14);cx.globalAlpha=1}
  /* 꾸미는 중: 손님이 걷는 길(문→카운터)을 옅게, 꼭 비울 칸은 진하게 */
  const rt=edit?(mainRoute(items||[])||[]):[];const on=new Set(rt.map(p=>p.gx+','+p.gy));
@@ -821,7 +821,7 @@ function draw(t,look,items,o={}){FL=look.f2v?1:0;FLN=look.fl>=2?look.fl:2;ST=loo
   if(pd)for(const [gx,gy] of [[N*.55,.5],[.5,N*.62]]){const p=iso(gx,gy),w=Math.min(TW,64)*.42,h=w*pd.naturalHeight/pd.naturalWidth,y=p.y-WH*.98;
    const gl=cx.createRadialGradient(p.x,y+h,2,p.x,y+h,w*1.6);gl.addColorStop(0,'rgba(255,220,140,.35)');gl.addColorStop(1,'rgba(255,220,140,0)');cx.fillStyle=gl;cx.beginPath();cx.arc(p.x,y+h,w*1.6,0,7);cx.fill();
    cx.strokeStyle='rgba(70,45,25,.8)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(p.x,y-WH*.6);cx.lineTo(p.x,y+2);cx.stroke();cx.drawImage(pd,p.x-w/2,y,w,h)}}
- if(look.xmas&&window.SNOW)SNOW(cx,t,40,Math.min(800,OY+N*TH+40),Math.round(30+N*3));
+ if(look.xmas&&window.SNOW)SNOW(cx,t,40,Math.min(VH(),OY+N*TH+40),Math.round(30+N*3));
  if(!FL)for(const f of fx){cx.globalAlpha=Math.max(0,f.l);em(f.e,f.x,f.y-(1-f.l)*30,22);cx.globalAlpha=1}
  /* 📦 12/18 여러 개 고르기: 고른 가구마다 파란 칸 + ✔ 표시 */
  if(o.msel&&o.msel.size){const pu=.75+.25*Math.sin(t*5);for(const it of o.msel){let c;if(WK[it.k]){if(!isWallAt(it))continue;c=wPos(it,WK[it.k].h||.56).c;c={x:c.x,y:c.y-TW*.2}}else if(FK[it.k]&&inRoom(it.x,it.y)){const C=cells(it),lz=liftAt(it.x,it.y);cx.save();cx.translate(0,-lz);cx.globalAlpha=pu;for(const q of C)poly([iso(q.x,q.y),iso(q.x+1,q.y),iso(q.x+1,q.y+1),iso(q.x,q.y+1)],'rgba(70,150,255,.12)','#2a7ff0',2.5);cx.restore();cx.globalAlpha=1;const m=iso(C.reduce((a,q)=>a+q.x,0)/C.length+.5,C.reduce((a,q)=>a+q.y,0)/C.length+.5);c={x:m.x,y:m.y-lz-TW*.62}}else continue;

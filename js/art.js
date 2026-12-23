@@ -15,11 +15,11 @@ const E='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 /* 🎨 12/3 사용자 '이모지 떡칠 → 퀄리티': 그림이 있는 이모지는 그림으로 (붕어빵 맛 6가지부터, img/fl/) · 그림을 아직 못 받았으면 이모지 */
 /* 그림 목록은 js/icons.js(ICON) 한 곳에 — 붕어빵 맛·레시피 재료·화면 아이콘 */
 const EMI={img:e=>window.ICON?ICON.img(e):null};
-const EC={};function spr(e,z){const k=e+z;let c=EC[k];if(!c){const im=EMI.img(e),ok=im&&im.complete&&im.naturalWidth;c=document.createElement('canvas');c.width=c.height=Math.ceil(z*1.4);const x=c.getContext('2d');
- if(ok){const S=z*1.25,r=im.naturalWidth/im.naturalHeight,w=r>=1?S:S*r,h=r>=1?S/r:S;x.imageSmoothingQuality='high';x.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h)}
- else{x.font=z+'px '+E;x.textAlign='center';x.textBaseline='middle';x.fillText(e,c.width/2,c.height/2)}
+const EC={};function spr(e,z){const k=e+z;let c=EC[k];if(!c){const im=EMI.img(e),ok=im&&im.complete&&im.naturalWidth;c=document.createElement('canvas');c.width=c.height=Math.ceil(z*1.4)*2;c.S=c.width/2;const x=c.getContext('2d');x.scale(2,2);
+ if(ok){const S=z*1.25,r=im.naturalWidth/im.naturalHeight,w=r>=1?S:S*r,h=r>=1?S/r:S;x.imageSmoothingQuality='high';x.drawImage(im,(c.S-w)/2,(c.S-h)/2,w,h)}
+ else{x.font=z+'px '+E;x.textAlign='center';x.textBaseline='middle';x.fillText(e,c.S/2,c.S/2)}
  if(!im||ok)EC[k]=c}return c}
-function em(e,x,y,z,a=1){z=Math.round(z);const c=spr(e,z);cx.globalAlpha=a;cx.drawImage(c,x-c.width/2,y-c.height/2);cx.globalAlpha=1}
+function em(e,x,y,z,a=1){z=Math.round(z);const c=spr(e,z);cx.globalAlpha=a;cx.drawImage(c,x-c.S/2,y-c.S/2,c.S,c.S);cx.globalAlpha=1}
 function tx(t,x,y,z,c='#fff',al='center',o='#7a4a22'){cx.font='bold '+z+'px "Jua","Noto Sans KR","Malgun Gothic",sans-serif';cx.textBaseline='middle';cx.lineWidth=z/5;cx.strokeStyle=o;cx.lineJoin='round';
  /* 글 속 이모지 중 그림이 있는 건 그림으로 (icons.js) */
  const P=window.ICON&&ICON.split(t);

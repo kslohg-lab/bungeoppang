@@ -4,7 +4,7 @@
    가게는 비스듬히 보이는 두 방향으로만 향해요: 'F' = 아래쪽 길(앞면이 왼쪽 아래), 'R' = 오른쪽 길(앞면이 오른쪽 아래) → 모든 간판·문이 보여요.
    건물: 바닥 크기 = 가게 크기(4×4 노점은 수레), 7×7부터 2층, 9×9부터 3층. 외관 스킨 SK 7종 */
 const STREET=(cx,A)=>{
-const {em,tx,rr,lite,dark,animal,m2}=A;const W=450,OL='#5a3a22';
+const {em,tx,rr,lite,dark,animal,m2}=A;const W=450,VH=()=>window.HD?HD.H:800,OL='#5a3a22';
 const SK=[
  {w:'#fff1d6',l:'rgba(150,110,70,.16)',r:'#b98a5e',roof:'flat'},
  {w:'#c8583a',l:'rgba(90,30,15,.32)',r:'#5a3a32',roof:'flat',pat:'brick'},
@@ -42,7 +42,7 @@ const LID=new Map(LOTS.map(l=>[l.id,l])),ORD={};for(const zk of Object.keys(ZAN)
 /* ---------- 카메라 ---------- */
 let T=40,OX=0,OY=0,CGX=LID.get(ALLEY[0]).cx,CGY=LID.get(ALLEY[0]).cy-2;
 const P=(gx,gy,z=0)=>({x:OX+(gx-gy)*T/2,y:OY+(gx+gy)*T/4-z});
-function cam(){OX=225-(CGX-CGY)*T/2;OY=400-(CGX+CGY)*T/4}
+function cam(){OX=225-(CGX-CGY)*T/2;OY=VH()/2-(CGX+CGY)*T/4}
 function drag(dx,dy){CGX-=(dx+2*dy)/T;CGY-=(-dx+2*dy)/T;CGX=Math.max(3,Math.min(TX-3,CGX));CGY=Math.max(3,Math.min(TY-3,CGY))}
 /* 12/22 VOC '이름이 안 보여서 확대하다가 내 가게로 이동돼요' → 더 크게(110) · 확대로는 내 가게에 안 가요 */const TMAX=110;function zoom(f){T=Math.max(15,Math.min(TMAX,T*f))}
 function center(lid){const l=LID.get(lid)||LID.get(ALLEY[0]);CGX=l.cx-2.5;CGY=l.cy-4}
@@ -145,7 +145,7 @@ function bldg(Q,ori,d,t){const st=SK[d.skin|0]||SK[0];{const cp=CPIC[d.skin|0];i
  return{Wd,D,h:roofTop}}
 /* ---------- 땅·길·공원 ---------- */
 const ZC={school:'#cfe8a8',station:'#ddd6ca',park:'#a4dc8a',night:'#e2d6f2',alley:'#bfe3a4',mall:'#f4dce6',prime:'#f6e4b0'};
-const vis=(x,y,m=80)=>{const q=P(x,y);return q.x>-m&&q.x<W+m&&q.y>-m&&q.y<800+m};
+const vis=(x,y,m=80)=>{const q=P(x,y);return q.x>-m&&q.x<W+m&&q.y>-m&&q.y<VH()+m};
 function ground(night){const G=(x0,y0,x1,y1,c)=>poly([P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1)],c);
  const xm=window.XMAS&&XMAS();G(-30,-30,TX+30,TY+30,xm?(night?'#b8c6d6':'#e8eff6'):night?'#5f8a56':'#a8d890');
  blocks.forEach(b=>{if(!vis(b.x+BX/2,b.y+BY/2,T*9))return;const c=xm?(night?'#c8d4e2':'#f4f8fc'):night?dark(ZC[b.z],.32):ZC[b.z];G(b.x-.2,b.y-.2,b.x+BX,b.y+BY,c);
@@ -171,7 +171,7 @@ const walkers=[];for(let i=0;i<40;i++){const hz=i%2===0,k=(i>>1)%NB;walkers.push
 const cars=[];for(let i=0;i<16;i++){const hz=i%2===0,k=(i>>1)%NB,dir=Math.random()<.5?-1:1;cars.push({hz,dir,line:(hz?k*(BY+RB_)+BY:k*(BX+RB_)+BX)+RB_/2+(dir>0?.6:-.6),p:Math.random()*(hz?TX:TY),v:dir*(1.6+Math.random()*1.2),e:['🚗','🚕','🚙','🚌','🚚','🛵','🚗'][i%7]})}
 const LMI={school:'school',station:'station',park:'park'};
 /* ---------- 장면 ---------- */
-function scene(t,list,o={}){cam();const g=cx.createLinearGradient(0,0,0,800);g.addColorStop(0,o.night?'#1a2450':'#9fd8ff');g.addColorStop(1,o.night?'#4a4a7a':'#fff1d6');cx.fillStyle=g;cx.fillRect(0,0,W,800);
+function scene(t,list,o={}){cam();const g=cx.createLinearGradient(0,0,0,VH());g.addColorStop(0,o.night?'#1a2450':'#9fd8ff');g.addColorStop(1,o.night?'#4a4a7a':'#fff1d6');cx.fillStyle=g;cx.fillRect(0,0,W,VH());
  ground(o.night);
  const D=[],hits=[],lab=[],LMR=[];
  /* 가게: 자리·크기로 미리 칸을 재서, 내 가게를 가리는 앞 건물은 반투명(엑스레이) */
@@ -212,7 +212,7 @@ function scene(t,list,o={}){cam();const g=cx.createLinearGradient(0,0,0,800);g.a
   const gx=wk.hz?wk.p:wk.line,gy=wk.hz?wk.line:wk.p;D.push({z:gx+gy+.3,f:()=>{const q=P(gx,gy),sz=T*.6;if(q.x<-40||q.x>W+40||q.y<-40||q.y>860)return;cx.fillStyle='rgba(0,0,0,.14)';cx.beginPath();cx.ellipse(q.x,q.y,sz*.3,sz*.12,0,0,7);cx.fill();
    const left=wk.hz?wk.v<0:wk.v>0;cx.save();if(left){cx.translate(q.x*2,0);cx.scale(-1,1)}animal(wk.an,q.x,q.y-sz*.9,sz,{walk:t*10+wk.ph,t,ph:wk.ph});cx.restore()}})}
  D.sort((a,b)=>a.z-b.z).forEach(q=>q.f());lab.forEach(f=>f());
- if(xm2&&window.SNOW)SNOW(cx,t,0,800,70);
+ if(xm2&&window.SNOW)SNOW(cx,t,0,VH(),70);
  return{hits}}
 /* 꾸미기 미리보기: 내 건물 하나를 크게 */
 function preview(t,d,top,bottom){const g=cx.createLinearGradient(0,top,0,bottom);g.addColorStop(0,'#9fd8ff');g.addColorStop(1,'#fff1d6');cx.fillStyle=g;cx.fillRect(0,top,W,bottom-top);
