@@ -150,11 +150,14 @@ const rtAdd=(save,x)=>{const r=rt(save);r.v=Math.max(1,Math.min(5,Math.round((r.
 /* 도와주기 솜씨: 최근 이틀 판의 ✨완벽 비율 */
 function rtHelp(save,ms,perf,served){const dk=dayKey(ms);let h=save.rtH;if(!h||typeof h!=='object'||h.dk!==dk)h=save.rtH={dk,p:0,s:0,pp:h&&h.dk===dk-1?h.p:0,ps:h&&h.dk===dk-1?h.s:0};h.p+=perf|0;h.s+=served|0}
 const RV={wait:['너무 오래 기다렸어요 😡','줄이 너무 길어요 😥'],fast:['금방 나와요 👍','줄 서도 금방이에요 😊'],cheap:['가격이 착해요 💸','싸고 맛있어요 😋'],pricey:['조금 비싸요 😅','값이 좀 세네요 🤔'],deco:['가게가 예뻐요 🥰','사진 찍기 좋아요 📸'],menu:['맛 고르는 재미가 있어요 🍡','메뉴가 다양해요 😍'],crisp:['바삭바삭 최고예요 😋','굽기 장인이에요 ✨']};
-function rtDaily(save,ms,ctx){const R0=rt(save,ms),dk=dayKey(ms);if(R0.d>=dk)return null;const days=Math.min(3,dk-R0.d);
- const r=rates(save,Object.assign({},ctx,{ms,noEv:1})),pi=(save.pr&&save.pr.b!=null)?save.pr.b:1,nu=Math.max(1,Math.min(save.nfUse||1,save.nf||1));
+/* 이대로 며칠 지나면 평점이 어디로 가는지 (rtDaily와 같은 계산 · 12/24 💡 조합 안내가 평점까지 보게 따로 떼어 냈어요). r = 그때의 rates() */
+function rtGoal(save,dk,r,ctx){const pi=(save.pr&&save.pr.b!=null)?save.pr.b:1,nu=Math.max(1,Math.min(save.nfUse||1,save.nf||1));
  const h=save.rtH||{},hp=(h.dk===dk-1?h.p:0)+(h.dk===dk-1?h.pp:h.dk===dk-2?h.p:0),hs=(h.dk===dk-1?h.s:0)+(h.dk===dk-1?h.ps:h.dk===dk-2?h.s:0);
  const C=[['wait',r.neck==='arrive'?.2:-.6],['price',[.4,0,-.4,-.8][pi]||0],['deco',Math.min(.6,(ctx&&ctx.charm||0)*2.4)],['menu',Math.min(.4,.1*(nu-1))],['help',hs>=5?Math.min(.5,.6*hp/hs):0]];
- const T=Math.max(1,Math.min(5,3.5+C.reduce((a,c)=>a+c[1],0))),old=R0.v;R0.v=Math.max(1,Math.min(5,Math.round((old+(T-old)*(1-Math.pow(.65,days)))*100)/100));
+ return{C,T:Math.max(1,Math.min(5,3.5+C.reduce((a,c)=>a+c[1],0)))}}
+function rtDaily(save,ms,ctx){const R0=rt(save,ms),dk=dayKey(ms);if(R0.d>=dk)return null;const days=Math.min(3,dk-R0.d);
+ const r=rates(save,Object.assign({},ctx,{ms,noEv:1})),{C,T}=rtGoal(save,dk,r,ctx);
+ const old=R0.v;R0.v=Math.max(1,Math.min(5,Math.round((old+(T-old)*(1-Math.pow(.65,days)))*100)/100));
  R0.why=C.filter(c=>Math.abs(c[1])>=.05).map(c=>[c[0],Math.round(c[1]*100)/100]);R0.d=dk;R0.dv=Math.round((R0.v-old)*100)/100;
  const pick=(k,i)=>RV[k][(dk+i)%RV[k].length],L=[];C.forEach(([k,v])=>{if(k==='wait')L.push(pick(v>0?'fast':'wait',0));else if(k==='price'&&v)L.push(pick(v>0?'cheap':'pricey',1));else if(v>=.15)L.push(pick(k==='help'?'crisp':k,2))});
  R0.rv=L.slice(0,3);return R0}
@@ -205,5 +208,5 @@ function settle(save,ms,ctx){if(!(save.lt>0)){save.lt=ms;return null}
  const L=ledger(save,ms);L.cust+=g.cust;L.drk=(L.drk||0)+g.drk;L.rev+=g.rev;L.mat+=g.mat;L.tax+=g.tax;L.rent+=g.rent;L.wage+=g.wage;L.zr=(L.zr||0)+g.zr;L.h+=dt;g.whole=whole;g.custWhole=wc;return g}
 function hire(save,k){const c=hireCost(save,k);if(c==null||!canHire(save,k)||lvOf(save,k)>=capOf(save,k)||save.coins<c)return false;save.coins-=c;st(save)[k]=lvOf(save,k)+1;if(save.su)delete save.su[k];return true}
 function buyPlace(save){const p=place(save);if(!p.buy||owned(save)||save.coins<p.buy)return false;save.coins-=p.buy;if(!Array.isArray(save.bought))save.bought=[];save.bought.push(save.room|0);return true}
-return{b2Bonus,fameOf,FAME0,costAt,XCAP,PMAX,maxOf,EF,BRS,ZONES,ZK,zoneOf,zHelp,zKey,dayInc,zPeak,zMul,zMoveCost,zMove,rt,rtMul,rtAdd,rtHelp,rtDaily,EVS,evNew,evMul,evCost,evChoose,evHelp,evCheck,GRP_NEED,PRICE,prB,prD,setPrice,ING,ING_MUL,ingLv,ingCost,buyIng,dPrice,SET_COST,buySet,DRINKS,DK,MACHINE,BEAN,cafe,cafeOn,myDrinks,beanMul,beanCost,buyMachine,buyDrink,buyBean,canHire,CAP_H,TAX,STAFF,SMAX,SCOST,WAGE,STCAP,CHCAP,capOf,charmCap,ec2,F2ROOM,F2CH,F2MUL,f2Of,f2Next,buyF2,F3ROOM,F3CH,F3MUL,f3Of,f3Next,buyF3,PLACE,st,lvOf,useOf,setUse,useSt,hireCost,wageOf,place,owned,rentOf,rates,settle,ledger,hire,buyPlace,dayKey,rcpMul,rcpTrend,RCP_P}})();
+return{b2Bonus,fameOf,FAME0,costAt,XCAP,PMAX,maxOf,EF,BRS,ZONES,ZK,zoneOf,zHelp,zKey,dayInc,zPeak,zMul,zMoveCost,zMove,rt,rtMul,rtAdd,rtHelp,rtDaily,rtGoal,EVS,evNew,evMul,evCost,evChoose,evHelp,evCheck,GRP_NEED,PRICE,prB,prD,setPrice,ING,ING_MUL,ingLv,ingCost,buyIng,dPrice,SET_COST,buySet,DRINKS,DK,MACHINE,BEAN,cafe,cafeOn,myDrinks,beanMul,beanCost,buyMachine,buyDrink,buyBean,canHire,CAP_H,TAX,STAFF,SMAX,SCOST,WAGE,STCAP,CHCAP,capOf,charmCap,ec2,F2ROOM,F2CH,F2MUL,f2Of,f2Next,buyF2,F3ROOM,F3CH,F3MUL,f3Of,f3Next,buyF3,PLACE,st,lvOf,useOf,setUse,useSt,hireCost,wageOf,place,owned,rentOf,rates,settle,ledger,hire,buyPlace,dayKey,rcpMul,rcpTrend,RCP_P}})();
 if(typeof module!=='undefined')module.exports=BIZ;
