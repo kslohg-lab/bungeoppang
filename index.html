@@ -12,12 +12,13 @@ if(window.BPTEST){try{if(!sessionStorage.getItem('bpTestS')){localStorage.clear(
 if(!(sh&&sh.name)&&!(c0&&((c0.runs|0)>0||(c0.qruns|0)>0||c0.tut))&&!/[?&](visit|medal)=/.test(q0)){window.BPFIRST=1;return}}catch(e){}})();
 (function(){if(window.BPFIRST)return;try{var q=location.search,app=(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform())||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(q);var fresh=false;try{var ch=JSON.parse(localStorage.getItem('bungeoppang2Pub1')||'null');fresh=!(ch&&(ch.runs|0)>0)}catch(e){}if(!app&&!fresh)return;if(/[?&](c|s|w|r|i|q|go|stay|tut)=/.test(q)||location.hash)return;var tf=false;try{tf=window.BPTEST&&sessionStorage.getItem('bpTestGo');sessionStorage.removeItem('bpTestGo')}catch(e){}if(!tf){if(/shop\.html/.test(document.referrer))return;if(sessionStorage.getItem('bpToShop'))return}sessionStorage.setItem('bpToShop','1');location.replace('shop.html')}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>붕어빵 가게 - 굽고 꾸미는 타이쿤</title>
-<meta name="description" content="붕어빵을 굽고, 귀여운 동물 손님을 맞고, 나만의 가게를 꾸며요! 설치 없이 바로 할 수 있어요 🐾">
+<title>붕어빵 가게 - 설치 없이 바로 하는 붕어빵 게임</title>
+<meta name="description" content="붕어빵을 직접 굽고 동물 손님에게 팔아 내 가게를 꾸미는 무료 타이쿤 게임이에요. 설치도 회원가입도 없이 아이폰, 안드로이드, PC에서 바로 시작해요.">
+<link rel="canonical" href="https://bungeoppang-shop.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="붕어빵 가게">
-<meta property="og:title" content="🐟 붕어빵 가게 - 굽고 꾸미는 타이쿤">
-<meta property="og:description" content="붕어빵을 굽고, 귀여운 동물 손님을 맞고, 나만의 가게를 꾸며요! 설치 없이 바로 할 수 있어요 🐾">
+<meta property="og:title" content="🐟 붕어빵 가게 - 설치 없이 바로 굽기">
+<meta property="og:description" content="붕어빵을 굽고, 귀여운 동물 손님을 맞고, 내 가게를 꾸며요. 무료예요 🐾">
 <meta property="og:image" content="https://bungeoppang-shop.pages.dev/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -32,7 +33,13 @@ if(!(sh&&sh.name)&&!(c0&&((c0.runs|0)>0||(c0.qruns|0)>0||c0.tut))&&!/[?&](visit|
 <meta name="apple-mobile-web-app-title" content="붕어빵 가게">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐟%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="font/jua-a.woff2?v=1" as="font" type="font/woff2" crossorigin fetchpriority="low">
+<style>@font-face{font-family:"Jua";font-weight:100 900;font-display:swap;src:url(font/jua-a.woff2?v=1) format("woff2")}</style>
+<link rel="stylesheet" href="font/jua.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/pc.css?v=1" media="(min-width:1040px)">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","@id":"https://bungeoppang-shop.pages.dev/#game","name":"붕어빵 가게","url":"https://bungeoppang-shop.pages.dev/","image":"https://bungeoppang-shop.pages.dev/og.jpg?v=3","description":"붕어빵을 직접 굽고 동물 손님에게 팔아 내 가게를 꾸미는 무료 타이쿤 게임","inLanguage":"ko","genre":["타이쿤","캐주얼"],"applicationCategory":"GameApplication","operatingSystem":"웹 브라우저, iOS, Android, Windows, macOS","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"sameAs":["https://play.google.com/store/apps/details?id=com.jagame.bungeoppang"]}</script>
 <style>
+#pcp{display:none}
 :root{--bg:#fff1dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#3a2a22}}
 :root[data-theme="dark"]{--bg:#3a2a22}
@@ -99,7 +106,8 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 .throw button.on{outline:3px solid #ffc94a}
 #over.nov #o1,#over.nov #o3,#over.nov #o4,#over.nov #o5,#over.nov #o6,#over.nov #ork{display:none!important}#over.nov .card{top:70px}.nvs{text-align:center;font-size:18px}.nvs i{display:inline-block;width:18px}.nvp{position:relative;margin:10px 0 12px;border-radius:18px;overflow:hidden;line-height:0}.nvp img{width:100%;height:auto}.nvp span{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 10px;line-height:1.2;font-size:18px;font-weight:700;color:#fff;text-align:center;background:linear-gradient(rgba(40,20,10,0),rgba(40,20,10,.75))}
 </style>
-<script src="js/theme.js?v=20"></script><script src="js/icons.js?v=12"></script><script src="js/ios.js?v=2"></script><script src="js/audio.js?v=9"></script><script src="js/juice.js?v=6"></script><script src="js/medal.js?v=8"></script></head><body>
+<script src="js/theme.js?v=20"></script><script src="js/icons.js?v=12"></script><script src="js/ios.js?v=2"></script><script src="js/audio.js?v=10"></script><script src="js/juice.js?v=6"></script><script src="js/medal.js?v=8"></script></head><body>
+<aside id="pcp"><h1>붕어빵 가게</h1><p>설치 없이 바로 하는 붕어빵 게임이에요. 굽고, 동물 손님에게 팔고, 번 돈으로 내 가게를 꾸며요.</p><ol><li>빈 틀을 눌러 반죽을 부어요</li><li>막대가 초록 칸에 오면 뒤집어요</li><li>다 구워지면 꺼내서 손님을 눌러요</li></ol><div class="q"><svg viewBox="0 0 29 29" role="img" aria-label="폰으로 여는 QR 코드"><path stroke="#3b2413" d="M0 0.5h7m1 0h3m1 0h1m1 0h3m1 0h1m3 0h7m-29 1h1m5 0h1m1 0h1m2 0h1m5 0h1m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h5m2 0h2m2 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h3m5 0h2m1 0h1m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h2m1 0h1m1 0h2m1 0h1m1 0h1m-21 1h1m2 0h6m3 0h2m2 0h6m2 0h1m1 0h3m-29 1h1m1 0h4m1 0h1m2 0h4m1 0h5m3 0h2m1 0h2m-26 1h3m1 0h1m5 0h2m1 0h1m10 0h1m-27 1h1m4 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h2m1 0h3m1 0h2m2 0h1m-29 1h2m1 0h1m2 0h1m1 0h3m1 0h2m1 0h1m4 0h1m1 0h2m4 0h1m-29 1h1m2 0h1m1 0h1m2 0h3m2 0h4m3 0h1m1 0h7m-29 1h3m1 0h5m3 0h2m1 0h1m2 0h3m5 0h1m1 0h1m-28 1h1m16 0h2m1 0h1m1 0h1m2 0h1m1 0h1m-26 1h1m1 0h2m3 0h1m1 0h1m1 0h2m4 0h1m2 0h1m1 0h1m-26 1h3m1 0h2m2 0h4m1 0h3m1 0h5m2 0h1m1 0h2m-28 1h3m1 0h5m1 0h3m2 0h8m1 0h2m2 0h1m-29 1h3m2 0h1m2 0h3m3 0h1m1 0h1m6 0h4m-27 1h4m1 0h4m1 0h1m2 0h5m2 0h8m-20 1h5m1 0h2m2 0h1m1 0h1m3 0h2m-26 1h7m1 0h1m2 0h1m2 0h2m3 0h2m1 0h1m1 0h2m-26 1h1m5 0h1m1 0h2m4 0h2m1 0h1m1 0h2m3 0h1m2 0h1m-28 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m2 0h7m1 0h2m-29 1h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m4 0h1m-29 1h1m1 0h3m1 0h1m4 0h3m1 0h1m3 0h1m3 0h2m1 0h3m-29 1h1m5 0h1m2 0h4m2 0h2m5 0h1m2 0h2m1 0h1m-29 1h7m1 0h4m1 0h1m1 0h2m2 0h3m1 0h2"/></svg><p>폰으로 하면 더 편해요. 카메라로 찍으면 바로 열려요.</p></div><nav><a href="/game">게임 소개</a><a href="https://play.google.com/store/apps/details?id=com.jagame.bungeoppang" target="_blank" rel="noopener">구글 플레이</a></nav></aside>
 <div id="box">
  <canvas id="cv" width="450" height="800"></canvas>
  <button id="home" aria-label="잠깐 멈추기"><i class="pzb"></i></button>
@@ -142,12 +150,12 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 <script src="js/hd.js?v=1"></script><script src="js/art.js?v=50"></script>
 <script src="js/filter.js?v=1"></script>
 <script src="js/share.js?v=5"></script>
-<script src="js/news.js?v=286"></script>
+<script src="js/news.js?v=287"></script>
 <script src="js/install.js?v=8"></script>
-<script src="js/challenge.js?v=312"></script>
+<script src="js/challenge.js?v=313"></script>
 <script src="js/hide.js?v=1"></script>
 <script type="module" src="js/lb.js?v=15"></script>
 <script type="module" src="js/xfer.js?v=4"></script>
 <script type="module" src="js/cloud.js?v=8"></script>
-<script src="js/upd.js?v=9"></script>
+<script src="js/upd.js?v=10"></script>
 </body></html>

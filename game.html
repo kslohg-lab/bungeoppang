@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<!-- 12/24: 검색으로 찾아온 사람이 처음 보는 소개 페이지. 여기 적힌 말은 모두 게임에 실제로 있는 것만 (광고·가격·기록 말은 바뀌면 같이 고치기) -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>붕어빵 게임, 설치 없이 바로 하기 - 붕어빵 가게</title>
+<meta name="description" content="붕어빵을 직접 굽고 동물 손님에게 팔아 내 가게를 꾸미는 무료 타이쿤 게임이에요. 설치도 회원가입도 없이 아이폰, 안드로이드, PC에서 바로 시작해요.">
+<link rel="canonical" href="https://bungeoppang-shop.pages.dev/game">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="붕어빵 가게">
+<meta property="og:title" content="붕어빵 게임, 설치 없이 바로 하기">
+<meta property="og:description" content="직접 굽고, 동물 손님에게 팔고, 내 가게를 꾸며요. 무료예요.">
+<meta property="og:image" content="https://bungeoppang-shop.pages.dev/og.jpg?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://bungeoppang-shop.pages.dev/game">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fff1d6">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="font/jua-a.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Jua";font-weight:100 900;font-display:swap;src:url(font/jua-a.woff2?v=1) format("woff2")}</style>
+<link rel="stylesheet" href="font/jua.css?v=1" media="print" onload="this.media='all'">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"VideoGame","@id":"https://bungeoppang-shop.pages.dev/#game","name":"붕어빵 가게","alternateName":["붕어빵 가게 타이쿤","Bungeoppang Shop"],"url":"https://bungeoppang-shop.pages.dev/","image":"https://bungeoppang-shop.pages.dev/og.jpg?v=3","description":"붕어빵을 직접 굽고 동물 손님에게 팔아 내 가게를 꾸미는 무료 타이쿤 게임","inLanguage":"ko","genre":["타이쿤","캐주얼"],"playMode":"SinglePlayer","applicationCategory":"GameApplication","operatingSystem":"웹 브라우저, iOS, Android, Windows, macOS","gamePlatform":["웹 브라우저","Android"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"sameAs":["https://play.google.com/store/apps/details?id=com.jagame.bungeoppang"]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"붕어빵 게임을 설치해야 하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 이 주소를 열면 바로 시작돼요. 안드로이드는 구글 플레이에서 앱으로도 받을 수 있어요."}},
+{"@type":"Question","name":"아이폰에서도 할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 사파리나 크롬에서 바로 할 수 있어요."}},
+{"@type":"Question","name":"돈을 내야 하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 돈을 내고 사는 것이 없어요."}},
+{"@type":"Question","name":"광고가 중간에 나오나요?","acceptedAnswer":{"@type":"Answer","text":"중간에 튀어나오는 광고는 없어요. 웹에는 광고가 아예 없고, 앱에는 보상을 받고 싶을 때 직접 눌러서 보는 광고만 있어요."}}
+]}]}
+</script>
+<style>
+:root{--cream:#fff1d6;--paper:#fffaf0;--ink:#47290f;--soft:#7a5534;--red:#e2473b;--orange:#ee7a22;--orange-d:#b4520f;--night:#26345f;--gold:#ffd66b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.7 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+h1,h2,h3,.btn,summary{font-family:"Jua","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:400}
+h1,h2{line-height:1.22;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,9.2vw,60px)}
+h2{font-size:clamp(28px,6.6vw,40px)}
+p{margin:0;max-width:34em}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.awn{height:58px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='58'%3E%3Cpath d='M0 0h48v32a24 24 0 0 1-48 0z' fill='%23e2473b'/%3E%3Cpath d='M48 0h48v32a24 24 0 0 1-48 0z' fill='%23fffaf0'/%3E%3C/svg%3E") center top/96px 58px repeat-x;filter:drop-shadow(0 4px 0 rgba(71,41,15,.16))}
+.in{width:min(1040px,100% - 40px);margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:68px;padding:4px 38px;border-radius:22px;background:var(--orange);color:#fff;font-size:27px;text-decoration:none;box-shadow:0 7px 0 var(--orange-d);text-shadow:0 2px 0 rgba(120,50,0,.45)}
+.btn:active{transform:translateY(5px);box-shadow:0 2px 0 var(--orange-d)}
+a:focus-visible,summary:focus-visible{outline:4px solid var(--night);outline-offset:4px;border-radius:14px}
+.ph{width:min(272px,70vw);border:9px solid #3b2413;border-radius:38px;overflow:hidden;background:var(--night);box-shadow:0 14px 0 rgba(71,41,15,.12)}
+/* 맨 위 */
+.hero{padding:34px 0 0;overflow:hidden}
+.hero .in{display:grid;gap:26px;justify-items:center;text-align:center}
+.hero p{font-size:19px;color:var(--soft)}
+.go{display:grid;gap:14px;justify-items:center}
+.go small{font-size:15px;color:var(--soft)}
+.line{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-top:4px;height:104px}
+.line img{height:96px;width:auto}
+.line img:nth-child(even){height:88px}
+.shelf{height:20px;background:#b9743a;border-top:5px solid #d99a5b;border-bottom:5px solid #8a5226}
+/* 굽는 법 */
+.how{background:#4a2d1a;color:#fff3dc;padding:54px 0 60px}
+.how .in,.shop .in{display:grid;gap:34px;justify-items:center}
+ol{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:20px;max-width:30em}
+ol li{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start}
+ol b{font:400 26px/52px "Jua",sans-serif;width:52px;height:52px;border-radius:50%;background:var(--gold);color:#4a2d1a;text-align:center}
+h3{margin:0;font-size:23px;line-height:1.35}
+.how .ph{border-color:#2b1a0e;box-shadow:none}
+/* 가게 */
+.shop{padding:58px 0}
+.shop p,.guest p{color:var(--soft);margin-top:12px}
+.two{display:flex;gap:16px;justify-content:center;align-items:flex-start}
+.two .ph{width:min(232px,42vw);border-width:7px;border-radius:30px}
+.two .ph+.ph{margin-top:34px}
+/* 손님 */
+.guest{background:#ffe2ab;padding:54px 0 50px;overflow:hidden}
+.crowd{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:14px 8px;margin-top:26px;align-items:end;justify-items:center}
+.crowd img{height:88px;width:auto}
+/* 질문 */
+.faq{padding:58px 0}
+details{background:var(--paper);border-radius:18px;margin-top:12px;box-shadow:0 4px 0 #ecd2a4}
+summary{cursor:pointer;padding:16px 20px;font-size:20px;line-height:1.4;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--orange-d);font-size:26px;line-height:1}
+details[open] summary::after{content:"-"}
+details p{padding:0 20px 18px;color:var(--soft)}
+/* 끝 */
+footer{background:var(--night);color:#fff;padding:52px 0 44px;text-align:center}
+footer .in{display:grid;gap:22px;justify-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-size:15px}
+footer nav a{color:#cfd8f3;padding:8px 0}
+@media(min-width:860px){
+ .hero{padding-top:52px}
+ .hero .in{grid-template-columns:1.25fr .75fr;justify-items:start;text-align:left;align-items:center;gap:40px}
+ .hero .ph{justify-self:center;grid-row:1/3;grid-column:2;margin-bottom:34px}
+ .go{justify-items:start}
+ .line{justify-content:flex-start;height:120px;align-self:end}.line img{height:112px}.line img:nth-child(even){height:102px}
+ .how .in,.shop .in{grid-template-columns:1fr 1fr;align-items:center;justify-items:start}
+ .how .ph{justify-self:center;width:290px}
+ .shop .two{order:-1}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<div class="awn" aria-hidden="true"></div>
+<header class="hero"><div class="in">
+ <div>
+  <h1>설치 없이 바로 하는<br>붕어빵 게임</h1>
+  <p style="margin-top:16px">틀에 반죽을 붓고, 뒤집고, 노릇할 때 꺼내요. 동물 손님에게 팔아 번 돈으로 내 가게를 꾸미고 넓혀요.</p>
+  <div class="go" style="margin-top:26px"><a class="btn" href="/">지금 바로 굽기</a><small>무료 · 회원가입 없음 · 아이폰, 안드로이드, PC</small></div>
+ </div>
+ <div class="ph"><img src="img/web/shop.webp" width="600" height="1067" alt="벚꽃 벽지로 꾸민 붕어빵 가게에 동물 손님들이 앉아 있는 게임 화면"></div>
+ <div class="line" aria-hidden="true"><img src="img/an_rabbit.webp" width="136" height="260" alt=""><img src="img/an_bear.webp" width="185" height="260" alt=""><img src="img/an_penguin.webp" width="185" height="260" alt=""><img src="img/an_fox.webp" width="185" height="260" alt=""></div>
+</div></header>
+<div class="shelf" aria-hidden="true"></div>
+<section class="how"><div class="in">
+ <div>
+  <h2>이렇게 구워요</h2>
+  <ol>
+   <li><b>1</b><div><h3>빈 틀을 톡</h3><p>반죽과 팥이 들어가고 앞면이 구워져요.</p></div></li>
+   <li><b>2</b><div><h3>초록 칸에서 뒤집기</h3><p>막대가 초록 칸에 왔을 때 누르면 PERFECT. 늦으면 타요.</p></div></li>
+   <li><b>3</b><div><h3>꺼내서 손님에게</h3><p>잘 구운 붕어빵을 기다리는 손님에게 팔아요. 끊기지 않고 팔면 콤보가 쌓이고 팁도 받아요.</p></div></li>
+  </ol>
+ </div>
+ <div class="ph"><img src="img/web/bake.webp" width="600" height="1067" loading="lazy" alt="붕어빵 틀 여덟 칸에서 붕어빵을 굽는 게임 화면, 7콤보"></div>
+</div></section>
+<section class="shop"><div class="in">
+ <div>
+  <h2>번 돈으로 내 가게를 꾸며요</h2>
+  <p>벚꽃, 딸기, 별밤, 장난감 방까지 가구가 150가지가 넘어요. 가게는 3층까지 넓힐 수 있고 층마다 다르게 꾸밀 수 있어요.</p>
+  <p>직원을 뽑아 두면 자리를 비운 동안에도 붕어빵이 팔려요. 친구 가게에 놀러 가서 방명록도 남겨 보세요.</p>
+ </div>
+ <div class="two"><div class="ph"><img src="img/web/night.webp" width="600" height="1067" loading="lazy" alt="별밤 벽지와 달, 토성 가구로 꾸민 게임 화면"></div><div class="ph"><img src="img/web/floor.webp" width="600" height="1067" loading="lazy" alt="구름 벽지와 곰인형, 장난감으로 꾸민 게임 화면"></div></div>
+</div></section>
+<section class="guest"><div class="in">
+ <h2>오늘은 누가 올까요?</h2>
+ <p>동물 손님 24종이 찾아와요. 내가 없을 때만 몰래 다녀가는 특별한 손님 12명도 있어요. 사진과 쪽지를 남기고 가요.</p>
+ <div class="crowd" id="crowd"></div>
+</div></section>
+<section class="faq"><div class="in" style="max-width:760px">
+ <h2>자주 묻는 질문</h2>
+ <details open><summary>설치해야 하나요?</summary><p>아니요. 버튼을 누르면 바로 시작돼요. 안드로이드는 <a href="https://play.google.com/store/apps/details?id=com.jagame.bungeoppang">구글 플레이</a>에서 앱으로도 받을 수 있어요.</p></details>
+ <details><summary>아이폰에서도 되나요?</summary><p>네. 사파리나 크롬에서 바로 할 수 있어요. 홈 화면에 추가하면 앱처럼 열려요. 이때 기록은 사파리와 따로 저장되니, 앱처럼 쓰실 거면 홈 화면에 추가한 뒤에 시작하세요.</p></details>
+ <details><summary>돈을 내야 하나요?</summary><p>아니요. 돈을 내고 사는 것이 없어요.</p></details>
+ <details><summary>광고가 중간에 나오나요?</summary><p>중간에 튀어나오는 광고는 없어요. 웹에는 광고가 아예 없고, 앱에는 보상을 받고 싶을 때 직접 눌러서 보는 광고만 있어요.</p></details>
+ <details><summary>PC에서도 할 수 있나요?</summary><p>네. 크롬이나 엣지에서 마우스로 누르면서 하면 돼요.</p></details>
+ <details><summary>기록은 어디에 저장되나요?</summary><p>쓰던 기기와 브라우저에 저장돼요. 다른 기기로 옮길 때는 게임 설정의 '기록 옮기기'를 쓰면 돼요.</p></details>
+</div></section>
+<footer><div class="in">
+ <h2>틀은 이미 달궈 놨어요</h2>
+ <a class="btn" href="/">지금 바로 굽기</a>
+ <nav><a href="https://play.google.com/store/apps/details?id=com.jagame.bungeoppang">구글 플레이 앱</a><a href="/privacy">개인정보처리방침 · 문의</a></nav>
+</div></footer>
+<script>
+/* 손님 24종은 그림만 늘어놓아서, 화면 가까이 왔을 때 받아요 */
+(function(){var L=['rabbit','bear','cat','fox','panda','penguin','hamster','dog','frog','tiger','lion','koala','raccoon','squirrel','duck','sheep','cow','pig','monkey','otter','owl','deer','hedgehog','redpanda'],c=document.getElementById('crowd');
+L.forEach(function(k){var i=new Image();i.loading='lazy';i.alt='';i.height=88;i.src='img/an_'+k+'.webp';c.appendChild(i)})})();
+</script>
+</body></html>

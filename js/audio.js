@@ -56,7 +56,7 @@ function pf(name,rate,vol){const a=ctx();if(!a)return;const b=VB[name];if(!b){ld
 function voice(w){if(!cfg.fx)return;const k=String(w).toLowerCase().replace(/[^a-z]/g,'');if(!VOX.has(k))return;pf('v_'+k,1,.95)}
 function cheer(n){if(!cfg.fx||!CHON)return;const a=ctx();if(!a||a.currentTime<vEnd-.15)return;const L=CH[n>=20?2:n>=10?1:0];let k;do{k=L[Math.floor(Math.random()*L.length)]}while(k===chLast&&L.length>1);chLast=k;pf(k,1+Math.min(.12,(n-3)*.004),.85)}
 /* 미리 받아 두기 (첫 판 시작 때) */
-function voicePre(){if(!cfg.fx||!ctx())return;[...VOX].forEach(k=>ld('v_'+k));CH.flat().forEach(ld)}
+function voicePre(){if(!cfg.fx||!CHON||!ctx())return;[...VOX].forEach(k=>ld('v_'+k));CH.flat().forEach(ld)}
 /* 🌟 피버: 배경음악을 살짝 빠르게 */
 function fever(on){try{if(el){el.preservesPitch=true;el.playbackRate=on?1.1:1}}catch(e){}}
 /* ---------- 진동 (안드로이드만, 아이폰은 조용히 무시) ---------- */
@@ -80,8 +80,9 @@ function play(n,next){mk();cur=n;clearTimeout(fadeT);const f=pick(n);
 function stop(){cur=null;clearTimeout(fadeT);if(el&&!el.paused){setVol(0,.5);fadeT=setTimeout(()=>{try{el.pause()}catch(e){}},520)}}
 function music(n){want=n||null;if(!unlocked)return;if(!cfg.mu||!want){stop();return}if(cur===want&&el&&!el.paused)return;play(want)}
 /* 첫 터치 때 소리 열기 (휴대폰은 손가락이 닿아야 소리가 나요) */
-function unlock(){if(unlocked){ctx();return}unlocked=true;ctx();if(want&&cfg.mu)play(want)}
-['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,unlock,{capture:true,passive:true}));
+/* 12/24: 처음 온 사람은 따라 하기가 저절로 시작돼서, 손을 대기 전부터 음악 1.2MB를 받느라 그림이 늦었어요 → 진짜 터치가 있을 때만 열기 */
+function unlock(real){if(unlocked){ctx();return}if(real!==true&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;unlocked=true;ctx();if(want&&cfg.mu)play(want)}
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>unlock(true),{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(el&&!el.paused){try{el.pause()}catch(e){}}if(AC)try{AC.suspend()}catch(e){}}
  else{if(AC)try{AC.resume()}catch(e){}if(el&&cur&&cfg.mu&&unlocked){const p=el.play();if(p&&p.catch)p.catch(()=>{})}}});
 function set(k,v){cfg[k]=v?1:0;save();if(k==='mu'){if(MG)MG.gain.value=v?1:0;if(v){if(want)music(want)}else stop()}}

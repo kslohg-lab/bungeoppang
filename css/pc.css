@@ -1,0 +1,16 @@
+/* 💻 넓은 PC 화면에서만: 게임 옆 빈자리에 안내판 (폰·앱에서는 안 보여요 — 숨기는 줄은 각 html의 <style> 첫 줄) · 12/24 */
+@media (min-width:1040px) and (min-height:480px) and (min-aspect-ratio:3/2) and (hover:hover) and (pointer:fine){
+aside#pcp{display:block;position:fixed;left:calc(50% + 28.125vh + 40px);top:50%;transform:translateY(-50%);width:min(304px,calc(50vw - 28.125vh - 64px));box-sizing:border-box;padding:24px 22px 18px;border-radius:26px;background:#fffaf0;color:#47290f;box-shadow:0 7px 0 rgba(30,16,6,.28);font-family:"Jua","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+#pcp h1,#pcp h2{margin:0;font-size:28px;line-height:1.2;font-weight:400}
+#pcp p{margin:10px 0 0;font-size:16px;line-height:1.5;color:#7a5534}
+#pcp ol{margin:16px 0 0;padding:14px 0 0;border-top:2px dashed #ecd2a4;list-style:none;counter-reset:n;font-size:16px;line-height:1.4}
+#pcp li{counter-increment:n;display:grid;grid-template-columns:28px 1fr;gap:9px;margin:0 0 9px;align-items:start}
+#pcp li::before{content:counter(n);width:26px;height:26px;line-height:26px;border-radius:50%;background:#ffd66b;text-align:center;font-size:15px}
+#pcp .q{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;margin-top:14px;padding-top:16px;border-top:2px dashed #ecd2a4}
+#pcp .q svg{display:block;width:92px;height:92px}
+#pcp .q p{margin:0;font-size:15px}
+#pcp nav{display:flex;gap:16px;margin-top:14px;font-size:15px}
+#pcp nav a{color:#b4520f}
+#pcp a:focus-visible{outline:3px solid #26345f;outline-offset:3px;border-radius:4px}
+}
+@media (max-height:640px){#pcp ol{display:none}}

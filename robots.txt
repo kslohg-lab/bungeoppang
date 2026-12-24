@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bungeoppang-shop.pages.dev/sitemap.xml

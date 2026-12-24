@@ -8,6 +8,7 @@ if(window.BPTEST){try{if(!sessionStorage.getItem('bpTestS')){localStorage.clear(
 <meta charset="utf-8"><script src="js/move.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>붕어빵 가게</title>
+<link rel="canonical" href="https://bungeoppang-shop.pages.dev/">
 <meta name="description" content="붕어빵을 굽고, 귀여운 동물 손님을 맞고, 나만의 가게를 꾸며요! 설치 없이 바로 할 수 있어요 🐾">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="붕어빵 가게">
@@ -27,7 +28,12 @@ if(window.BPTEST){try{if(!sessionStorage.getItem('bpTestS')){localStorage.clear(
 <meta name="apple-mobile-web-app-title" content="붕어빵 가게">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐟%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="font/jua-a.woff2?v=1" as="font" type="font/woff2" crossorigin fetchpriority="low">
+<style>@font-face{font-family:"Jua";font-weight:100 900;font-display:swap;src:url(font/jua-a.woff2?v=1) format("woff2")}</style>
+<link rel="stylesheet" href="font/jua.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/pc.css?v=1" media="(min-width:1040px)">
 <style>
+#pcp{display:none}
 :root{--bg:#fff1dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#3a2a22}}
 :root[data-theme="dark"]{--bg:#3a2a22}
@@ -170,9 +176,10 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 #hnx{min-height:34px;min-width:46px}
 #hm .hmb{gap:6px}#hm .hmb button{display:flex;flex-direction:column;align-items:center;justify-content:center;height:58px;font-size:13px;letter-spacing:-.4px;line-height:1.15;gap:1px;min-width:0}#hm .hmb button img.ei{height:26px!important;max-width:34px!important;margin:0!important}#hm .hmb #h6 i img.ei{height:11px!important;width:auto!important;display:inline-block;vertical-align:-1px}#hm .hmb #h6 i{white-space:nowrap}.evl{color:#4a3020!important}.evl b{color:#b0481a!important}#hnx,#nmg{color:#4a3020!important}.chip.red{background:#ffd9d0!important;color:#8a1f14!important}#hm .hmb #h6 i{background:#cf5a1c!important}#hcs{opacity:1!important}
 </style>
-<script src="js/theme.js?v=20"></script><script src="js/icons.js?v=12"></script><script src="js/ios.js?v=2"></script><script src="js/audio.js?v=9"></script><script src="js/juice.js?v=6"></script><script src="js/medal.js?v=8"></script></head><body>
+<script src="js/theme.js?v=20"></script><script src="js/icons.js?v=12"></script><script src="js/ios.js?v=2"></script><script src="js/audio.js?v=10"></script><script src="js/juice.js?v=6"></script><script src="js/medal.js?v=8"></script></head><body>
 <!-- 12/8 첫날 점검: 불러오는 동안 빈 남색 화면 대신 (게임이 뜨면 shop.js가 걷어요, 늦어도 10초 뒤엔 걷혀요) -->
 <div id="boot" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 38%,#33467a,#1d2747 70%);color:#ffe9b0;font:700 18px/1.3 sans-serif;transition:opacity .35s"><img src="img/icon-192.png" alt="" width="104" height="104" style="border-radius:26px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:bootB 1.1s ease-in-out infinite"><div>🐟 가게 문 여는 중…</div><style>@keyframes bootB{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}</style><script>setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},10000)</script></div>
+<aside id="pcp"><h2>폰에서도 해 보세요</h2><p>같은 가게를 폰에서 이어서 하려면 설정의 '기록 옮기기'를 쓰면 돼요.</p><div class="q"><svg viewBox="0 0 29 29" role="img" aria-label="폰으로 여는 QR 코드"><path stroke="#3b2413" d="M0 0.5h7m1 0h3m1 0h1m1 0h3m1 0h1m3 0h7m-29 1h1m5 0h1m1 0h1m2 0h1m5 0h1m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h5m2 0h2m2 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h3m5 0h2m1 0h1m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h2m1 0h1m1 0h2m1 0h1m1 0h1m-21 1h1m2 0h6m3 0h2m2 0h6m2 0h1m1 0h3m-29 1h1m1 0h4m1 0h1m2 0h4m1 0h5m3 0h2m1 0h2m-26 1h3m1 0h1m5 0h2m1 0h1m10 0h1m-27 1h1m4 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h2m1 0h3m1 0h2m2 0h1m-29 1h2m1 0h1m2 0h1m1 0h3m1 0h2m1 0h1m4 0h1m1 0h2m4 0h1m-29 1h1m2 0h1m1 0h1m2 0h3m2 0h4m3 0h1m1 0h7m-29 1h3m1 0h5m3 0h2m1 0h1m2 0h3m5 0h1m1 0h1m-28 1h1m16 0h2m1 0h1m1 0h1m2 0h1m1 0h1m-26 1h1m1 0h2m3 0h1m1 0h1m1 0h2m4 0h1m2 0h1m1 0h1m-26 1h3m1 0h2m2 0h4m1 0h3m1 0h5m2 0h1m1 0h2m-28 1h3m1 0h5m1 0h3m2 0h8m1 0h2m2 0h1m-29 1h3m2 0h1m2 0h3m3 0h1m1 0h1m6 0h4m-27 1h4m1 0h4m1 0h1m2 0h5m2 0h8m-20 1h5m1 0h2m2 0h1m1 0h1m3 0h2m-26 1h7m1 0h1m2 0h1m2 0h2m3 0h2m1 0h1m1 0h2m-26 1h1m5 0h1m1 0h2m4 0h2m1 0h1m1 0h2m3 0h1m2 0h1m-28 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m2 0h7m1 0h2m-29 1h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m4 0h1m-29 1h1m1 0h3m1 0h1m4 0h3m1 0h1m3 0h1m3 0h2m1 0h3m-29 1h1m5 0h1m2 0h4m2 0h2m5 0h1m2 0h2m1 0h1m-29 1h7m1 0h4m1 0h1m1 0h2m2 0h3m1 0h2"/></svg><p>카메라로 찍으면 바로 열려요.</p></div><nav><a href="/game">게임 소개</a><a href="https://play.google.com/store/apps/details?id=com.jagame.bungeoppang" target="_blank" rel="noopener">구글 플레이</a></nav></aside>
 <div id="box">
  <canvas id="cv" width="450" height="800"></canvas><button id="zf">🔍 전체 보기</button><button id="flb">⬆️ 2층</button>
  <button id="home2" aria-label="잠깐 멈추기"><i class="pzb"></i></button>
@@ -207,7 +214,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 <script src="js/share.js?v=5"></script>
 <script src="js/biz.js?v=24"></script>
 <script src="js/cafe.js?v=9"></script>
-<script src="js/news.js?v=286"></script>
+<script src="js/news.js?v=287"></script>
 <script src="js/install.js?v=8"></script>
 <script src="js/ads.js?v=3"></script>
 <script src="js/recipe.js?v=34"></script><script src="js/vg.js?v=2"></script><script src="js/shop.js?v=193"></script>
@@ -215,5 +222,5 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 <script type="module" src="js/net.js?v=34"></script>
 <script type="module" src="js/xfer.js?v=4"></script>
 <script type="module" src="js/cloud.js?v=8"></script>
-<script src="js/upd.js?v=9"></script>
+<script src="js/upd.js?v=10"></script>
 </body></html>
