@@ -600,6 +600,14 @@ const dots=(l,m)=>'<span class="dots">'+Array.from({length:m},(_,i)=>'<i'+(i<l?'
 const stars=(l,m)=>'<span class="stars">'+'★'.repeat(l)+'<s>'+'★'.repeat(Math.max(0,m-l))+'</s></span>';
 const sgn=v=>(v>=0?'+':'−')+fmt(Math.abs(Math.round(v)));
 const infoShow=(e,t,h)=>bzShow(e,t,'<div style="text-align:left;font-size:16px;line-height:1.55">'+h+'</div>','알겠어요');
+/* 💡 12/24 VOC '알바 레벨 밸런스가 안 맞아요': 손님이 넘쳐 홍보가 놀 때는 값을 같이 올려야 이득인데, 값 버튼은 값만 바꾼 결과라 ▼로 보였어요.
+   → 붕어빵 값 × 홍보 레벨을 같이 계산해서 가장 많이 버는 조합을 알려 줘요 (오늘의 사건은 빼고, 붐비는 시간이 있는 자리는 하루 평균). 수입 계산은 그대로 */
+let prmC=null;function prmBest(){const lv=BIZ.lvOf(save,'promo'),cap=Math.max(lv,BIZ.capOf(save,'promo')),pr=Object.assign({b:1,d:1},save.pr||{}),key=JSON.stringify([save.st,save.su,pr,save.room,save.f2,save.f3,save.nfUse,save.nf,save.fu,save.debt>0,save.zn&&save.zn.k,shopLv(),dayKey()]);if(prmC&&prmC.key===key&&Date.now()-prmC.t<60000)return prmC.v;
+ const cx_=bctx(),z=BIZ.zoneOf(save),H=z.pk&&z.k!=='mall'&&z.k!=='prime'?[1,5,9,13,17,21].map(h=>(dayKey()*24+h-9)*3600e3):[Date.now()];
+ const at=(b,p)=>{const t=Object.assign({},save,{st:Object.assign({},save.st,{promo:Math.max(lv,p)}),su:Object.assign({},save.su,{promo:p}),pr:Object.assign({},pr,{b})});let n=0,full=true;for(const ms of H){const r=BIZ.rates(t,Object.assign({},cx_,{noEv:1,ms}));n+=r.net/H.length;if(r.neck==='arrive')full=false}return{n,full}};
+ const n0=at(pr.b,BIZ.useOf(save,'promo')).n;let free=null,paid=null,now=null,c=0;const co=save.coins|0;const cost=[];for(let p=lv;p<cap;p++){c+=BIZ.costAt(p);cost[p+1]=c}
+ for(let b=0;b<4;b++)for(let p=0;p<=cap;p++){const q=at(b,p),g=q.n-n0;if(p<=lv){if(!free||g>free.g)free={b,p,g}}else{const h=g>0?cost[p]/g:1e9;if(h<=72){const o={b,p,g,c:cost[p],h};if(!paid||g>paid.g)paid=o;if(cost[p]<=co&&(!now||g>now.g))now=o}}if(q.full)break}
+ const big=Math.max(1000,Math.abs(n0)*.03);/* 지금 가진 돈으로 되는 게 있으면 그것부터 */if(now&&now.g>=big&&(!free||now.g>free.g+big))paid=now;const v={n0,free:free&&free.g>=big?free:null,paid:paid&&paid.g>=big&&(!free||paid.g>free.g+big)?paid:null};prmC={key,t:Date.now(),v};return v}
 function renderUp(top){[0,1,2,3].forEach(i=>$('ut'+i).className=i===utab?'on':'');
  const L=$('shl'),sy=L.scrollTop;$('um').style.display=utab===2?'block':'none';L.style.height=utab===2?'470px':'560px';
  const r=BIZ.rates(save,bctx()),acts={},infos={};let aid=0,h='';
@@ -618,6 +626,9 @@ function renderUp(top){[0,1,2,3].forEach(i=>$('ut'+i).className=i===utab?'on':''
   h+='<div class="flow">'+[['arrive','🐾','오는 손님'],['bake','🍞','굽기'],['serve','🧾','계산']].map(([k,e,n],i)=>(i?'<span class="ar">▶</span>':'')+'<div class="nd'+(red(k)?' red':'')+'">'+e+'<b>'+n1(r[k])+'</b><small>'+n+'/시간</small></div>').join('')+'</div>';
   h+='<div class="chips" style="margin-top:12px">'+(r.dNeck?'<span class="chip red">☕ 음료 밀림 '+n1(r.dCap)+'/'+n1(r.dWant)+'잔</span>':'')+(r.seatB?'<span class="chip">🪑 자리 +'+Math.round(r.seatB*100)+'%</span>':'')+(r.b2b?'<span class="chip ok">🏪 2호점 효과 +'+(Math.round(r.b2b*1000)/10)+'%</span>':'')+(save.debt>0?'<span class="chip red">💸 밀린 돈 '+fmt(Math.ceil(save.debt))+' · 알바 절반</span>':'')+'</div>';
   h+=price('b','🐟 붕어빵 값');
+  if(BIZ.lvOf(save,'promo')>=5)try{const m=prmBest(),pn=i=>BIZ.PRICE[i].e+' '+BIZ.PRICE[i].n;
+   if(m.free)h+='<div class="sum prm" style="margin-top:8px"><b>💡 지금 더 벌 수 있어요 · 시간당 +'+fmt(Math.round(m.free.g))+'</b><br><small>붕어빵 값 <b>'+pn(m.free.b)+'</b> + 홍보 <b>일 Lv'+m.free.p+'</b> (돈 안 들어요)</small><button class="ub" data-act="'+act(()=>{BIZ.setPrice(save,'b',m.free.b);BIZ.setUse(save,'promo',m.free.p);store();snd('buy');toast('💡 값과 홍보를 맞췄어요!');renderUp();bizBtn()})+'">이렇게 바꾸기</button></div>';
+   else if(m.paid)h+='<div class="sum prm" style="margin-top:8px"><b>💡 홍보와 값을 같이 올릴 때예요</b><br><small>홍보 <b>Lv'+m.paid.p+'</b>까지 키우고(🪙 '+fmt(m.paid.c)+') 붕어빵 값을 <b>'+pn(m.paid.b)+'</b>'+jo(BIZ.PRICE[m.paid.b].n,'으로','로')+' 하면<br>시간당 <b>+'+fmt(Math.round(m.paid.g))+'</b> · 약 '+(m.paid.h<1?'1시간':m.paid.h<36?Math.ceil(m.paid.h)+'시간':Math.round(m.paid.h/24)+'일')+'이면 본전</small></div>'}catch(e){}
   const rk=r.neck==='arrive'?['promo']:r.neck==='both'?['bake','serve']:[r.neck];if(r.dNeck)rk.push('barista');
   h+='<div class="gr2">';
   BIZ.STAFF.forEach(x=>{if(x.f2&&(save.room|0)<11)return;const lv=BIZ.lvOf(save,x.k),c=BIZ.hireCost(save,x.k),nm={bake:'굽기',serve:'계산',promo:'홍보',barista:'바리스타',bake2:'굽기 2호',serve2:'계산 2호'}[x.k];
@@ -1047,7 +1058,7 @@ function b2Fur(row){const th=B2TH[(row.th|0)%B2TH.length]||B2TH[0],L=row.lv|0,N=
  const used=new Set(),out=[],add=(k,x,y,d)=>{const key=x+','+y;if(used.has(key)||x<0||y<0||x>=N||y>=N||!IS.CK(k))return false;if((y===1&&(x===1||x===2))||(x===N-1&&y===0)||y===1)return false;used.add(key);out.push(k+','+x+','+y+','+d);return true};
  const n=Math.min(60,6+(L*1.4|0));let si=0,wi=0,ei=0,wn=0;
  while(out.length<n&&(si<sets.length||wi<wallS.length||ei<edge.length)){
-  if(si<sets.length){const [tx,ty]=sets[si];const tk=pick(tabs,si,'table'),ck=pick(seats,si,'chair');if(!used.has(tx+','+ty)){add(tk,tx,ty,0);add(ck,tx-1,ty,0);if(out.length<n)add(ck,tx,ty-1,2)}si++}
+  if(si<sets.length){const [tx,ty]=sets[si];const tk=pick(tabs,si,'table'),ck=pick(seats,si,'chair');if(!used.has(tx+','+ty)){add(tk,tx,ty,0);/* 12/24 VOC '의자가 이상한 곳을 봐요': 왼쪽 위 의자는 오른쪽 아래(1), 오른쪽 위 의자는 왼쪽 아래(0)를 봐야 탁자를 봐요 */add(ck,tx-1,ty,1);if(out.length<n)add(ck,tx,ty-1,0)}si++}
   for(let j=0;j<2&&out.length<n&&wi<wallS.length;j++){const [x,y,d]=wallS[wi++];add(pick(walls,wn+wk,'plant'),x,y,d)&&wn++}
   if(out.length<n&&ei<edge.length&&si>=2){const [x,y]=edge[ei++];add(pick(plants,ei+wk,'plant'),x,y,0)}}
  return out.slice(0,n)}

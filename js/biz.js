@@ -107,7 +107,7 @@ const useOf=(save,k)=>{const l=lvOf(save,k),u=save.su&&save.su[k];return u==null
 function setUse(save,k,v){const l=lvOf(save,k);v=Math.max(0,Math.min(l,v|0));if(!save.su||typeof save.su!=='object')save.su={};if(v>=l)delete save.su[k];else save.su[k]=v;return v}
 const useSt=save=>{const o={};STAFF.forEach(x=>o[x.k]=useOf(save,x.k));return o};
 const hireCost=(save,k)=>{const l=lvOf(save,k);return l>=maxOf(k)?null:SCOST[l]};
-const canHire=(save,k)=>k==='barista'?cafeOn(save):k==='bake2'||k==='serve2'?f2Of(save)>0:true;
+const costAt=l=>SCOST[l]||0;const canHire=(save,k)=>k==='barista'?cafeOn(save):k==='bake2'||k==='serve2'?f2Of(save)>0:true;
 const wageOf=l=>WAGE[l|0]||0;
 /* 11/10 값 내림: 예전 값으로 이미 올린 만큼의 차액을 한 번 계산해 save.rfd {l 남은 돈, t 전체}에 담아요 (코인은 shop.js가 나눠서 줘요) */
 function ec2(save){if(save.ec2)return 0;save.ec2=1;const s=st(save);let r=0;STAFF.forEach(x=>{const l=Math.min(50,s[x.k]|0);for(let i=0;i<l;i++)r+=Math.max(0,OLD_SCOST[i]-SCOST[i])});r=Math.round(r);if(r>0)save.rfd={l:r,t:r};return r}
@@ -202,5 +202,5 @@ function settle(save,ms,ctx){if(!(save.lt>0)){save.lt=ms;return null}
  const L=ledger(save,ms);L.cust+=g.cust;L.drk=(L.drk||0)+g.drk;L.rev+=g.rev;L.mat+=g.mat;L.tax+=g.tax;L.rent+=g.rent;L.wage+=g.wage;L.zr=(L.zr||0)+g.zr;L.h+=dt;g.whole=whole;g.custWhole=wc;return g}
 function hire(save,k){const c=hireCost(save,k);if(c==null||!canHire(save,k)||lvOf(save,k)>=capOf(save,k)||save.coins<c)return false;save.coins-=c;st(save)[k]=lvOf(save,k)+1;if(save.su)delete save.su[k];return true}
 function buyPlace(save){const p=place(save);if(!p.buy||owned(save)||save.coins<p.buy)return false;save.coins-=p.buy;if(!Array.isArray(save.bought))save.bought=[];save.bought.push(save.room|0);return true}
-return{b2Bonus,XCAP,PMAX,maxOf,EF,BRS,ZONES,ZK,zoneOf,zHelp,zKey,dayInc,zPeak,zMul,zMoveCost,zMove,rt,rtMul,rtAdd,rtHelp,rtDaily,EVS,evNew,evMul,evCost,evChoose,evHelp,evCheck,GRP_NEED,PRICE,prB,prD,setPrice,ING,ING_MUL,ingLv,ingCost,buyIng,dPrice,SET_COST,buySet,DRINKS,DK,MACHINE,BEAN,cafe,cafeOn,myDrinks,beanMul,beanCost,buyMachine,buyDrink,buyBean,canHire,CAP_H,TAX,STAFF,SMAX,SCOST,WAGE,STCAP,CHCAP,capOf,charmCap,ec2,F2ROOM,F2CH,F2MUL,f2Of,f2Next,buyF2,F3ROOM,F3CH,F3MUL,f3Of,f3Next,buyF3,PLACE,st,lvOf,useOf,setUse,useSt,hireCost,wageOf,place,owned,rentOf,rates,settle,ledger,hire,buyPlace,dayKey,rcpMul,rcpTrend,RCP_P}})();
+return{b2Bonus,costAt,XCAP,PMAX,maxOf,EF,BRS,ZONES,ZK,zoneOf,zHelp,zKey,dayInc,zPeak,zMul,zMoveCost,zMove,rt,rtMul,rtAdd,rtHelp,rtDaily,EVS,evNew,evMul,evCost,evChoose,evHelp,evCheck,GRP_NEED,PRICE,prB,prD,setPrice,ING,ING_MUL,ingLv,ingCost,buyIng,dPrice,SET_COST,buySet,DRINKS,DK,MACHINE,BEAN,cafe,cafeOn,myDrinks,beanMul,beanCost,buyMachine,buyDrink,buyBean,canHire,CAP_H,TAX,STAFF,SMAX,SCOST,WAGE,STCAP,CHCAP,capOf,charmCap,ec2,F2ROOM,F2CH,F2MUL,f2Of,f2Next,buyF2,F3ROOM,F3CH,F3MUL,f3Of,f3Next,buyF3,PLACE,st,lvOf,useOf,setUse,useSt,hireCost,wageOf,place,owned,rentOf,rates,settle,ledger,hire,buyPlace,dayKey,rcpMul,rcpTrend,RCP_P}})();
 if(typeof module!=='undefined')module.exports=BIZ;
