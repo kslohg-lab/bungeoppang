@@ -477,7 +477,15 @@ function coachCard(){const C=CO();if(C.off||!save.name||!(save.f1done||!save.d0)
 function coachLed(){const T=coachTips().slice(0,3);if(!T.length)return'<div class="tip" style="margin-top:4px">💡 지금은 막힌 곳이 없어요 · 잘하고 있어요!</div>';
  return'<div class="sum" style="text-align:left;margin-top:6px"><b>💡 지금 할 일</b>'+T.map((x,i)=>'<div class="coL" data-co="'+i+'" style="display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer"><span style="font-size:22px">'+x.e+'</span><span style="flex:1;font-size:15px">'+x.t+'<br><small style="opacity:.75">'+(x.can?'🪙 '+fmt(x.c)+' · 지금 살 수 있어요':'🪙 '+fmt(x.c)+' 모으면 돼요 (지금 '+fmt(save.coins|0)+')')+'</small></span><b style="color:#e8642a">›</b></div>').join('')+'</div>'}
 /* 12/6 새 가게는 7일 선물을 맨 먼저 (가장 중요한 '다시 올 이유') · 💡 코치는 맨 마지막 */
-const popAny=()=>vgCard()||n7Card()||cbCard()||grCard()||c50Card()||(!f1Day()&&((advCan()&&advCard())||attCard()||coachCard()));
+/* 12/24 처음 온 사람으로 4일을 해 보니 4일째에 창이 7번 연달아 떴어요 (7일 선물 '4일째' 바로 뒤에 출석 '1일째'까지) → 7일 선물을 받는 첫 주에는
+   출석은 창 없이 같이 받고(금액·연속 규칙은 그대로, 3일·7일 보너스 날만 창), 오늘의 사건은 알림 줄에만 보여요 */
+const n7On=()=>{const N=save.n7;return!!N&&(N.g<7||N.last===dayKey())};
+function attQuiet(){if(!attCan())return false;if(attNext().ms)return attCard();const r=attClaim();if(r){toast('📅 오늘 출석 '+attTxt(r)+'도 같이 받았어요');renderHome();bizBtn()}return false}
+/* 📲 12/24 웹으로 온 사람은 창을 닫으면 돌아올 길(아이콘)이 없었어요 (설치 안내는 3일째부터만) → 첫날을 마칠 때 한 번만 물어봐요. 지금 기록이 그대로 이어지는 방법만 (INSTALL.back) */
+function backCard(){let k='';try{k=localStorage.getItem('bpBack')||''}catch(e){}if(k||!save.f1done||!f1Day()||!INSTALL.back())return false;try{localStorage.setItem('bpBack','1')}catch(e){}
+ bzShow('📲','홈 화면에 둘까요?','<div style="text-align:center"><img src="img/icon-192.png" alt="" style="width:78px;height:78px;border-radius:20px;display:block;margin:2px auto 6px;box-shadow:0 4px 12px rgba(0,0,0,.25)"><small style="display:block;font-size:14px;margin-bottom:10px">붕어빵 가게</small><p style="margin:0;font-size:17px;line-height:1.55">손님이 다녀갔을 때<br><b>한 번에</b> 열 수 있어요</p><p class="ht" style="margin:8px 0 0;text-align:center">지금 가게가 그대로 이어져요</p></div>','📲 홈 화면에 두기',()=>{fun('v0');try{localStorage.setItem('bpAppAsk','1')}catch(e){}INSTALL.openBack();attAuto(0)},'괜찮아요',()=>attAuto(0));return true}
+/* 💡 코치 창은 이번에 켠 뒤 선물·손님·출석 창이 하나도 안 떴을 때만 (장부 📒에서는 늘 보여요) */let popN=0;const pop1=v=>{if(v)popN++;return v};
+const popAny=()=>pop1(vgCard()||n7Card()||cbCard()||grCard()||c50Card()||(!f1Day()&&((advCan()&&advCard())||(n7On()?attQuiet():attCard())||(popN<1&&coachCard())))||backCard());
 const popNext=()=>setTimeout(()=>{if(scr==='home'&&$('bz').style.display!=='block'&&!f1Busy()&&![...document.querySelectorAll('.ov')].some(o=>o.id!=='hm'&&o.style.display==='block'))popAny()},700);
 /* ---------- 📅 오늘의 사건 ---------- */
 const grpTxt=g=>!g?'':g.ok?'<div class="sum" style="background:#d8f5dc"><b>🚌 단체 주문 완료!</b> +'+fmt(g.rw)+'🪙 · ⭐ 평점 +0.2</div>':'<div class="sum">🚌 단체 주문 '+g.got+' / '+g.need+'명 · '+hm(Math.max(0,(save.ev.until-Date.now())/3600e3))+' 남았어요</div>';
@@ -522,7 +530,7 @@ const nhdBadge=()=>{const b=$('nhd');if(!b)return;b.style.display=save.name&&scr
 function qCoinTake(){if(!save.name||f1Busy())return;let c=0;try{c=parseInt(localStorage.getItem('bpQCoin'),10)||0;if(c>0)localStorage.removeItem('bpQCoin')}catch(e){}c=Math.max(0,Math.min(200000,c));if(!c)return;save.coins+=c;store();setTimeout(()=>toast('🔥 굽기 레벨 보상 🪙 '+fmt(c)+'이 가게에 들어왔어요!'),700)}
 function toHome(){try{qCoinTake()}catch(e){}/* 선물 창 뒤에 꾸미기·상점·동네에 다녀오면 남은 선물 창(출석 등)을 이어서 */if(attShown)setTimeout(popNext,400);scr='home';$('nhm').classList.remove('on');s=null;paused=false;prev=null;tipMake();if(f1Busy()){renderHome();show('hm');if(!f1Res&&!f1Fx){f1Res=true;setTimeout(()=>{f1Res=false;if(scr!=='home'||!f1Busy()||f1Fx)return;if(!save.f1b&&!(save.days|0))f1Boss();else if(!save.f1s&&!(save.days|0))f1Skin();else if(!save.f1k&&!(save.days|0))f1Intro();else if(save.f1nm&&!save.f1k)f1Name();else if(!save.f1)f1Gift();else if(!save.f1g)f1Place();else if(save.f1nm)f1Name();else if(save.f1k&&!save.f1ph)f1Photo();else f1Next()},700)}return}if(tipLeft()&&!save.tipH){save.tipH=1;store();setTimeout(()=>{if(scr==='home')toast('🧹 손님들이 팁·접시를 남겼어요! 가게 바닥에서 톡톡 눌러 모아요')},900)}renderHome();show('hm');attAuto(0);evAuto(0);setTimeout(()=>{if(scr!=='home'||$('bz').style.display==='block')return;if(save.name&&(save.days|0)>=1&&!mgr().k&&!save.mgAsk&&!f1Busy()&&!f1Day()){save.mgAsk=1;store();mgPick();return}if(![...document.querySelectorAll('.ov')].some(o=>o.id!=='hm'&&getComputedStyle(o).display!=='none')&&nmNudge())return;decoWkReward()},2500)}
 /* 오늘의 사건 카드: 다른 창(자리 비운 동안·새 소식·선물 등)이 다 닫힌 뒤 한 번 자동으로 */
-function evAuto(n){if(evShown||!save.name||n>40||f1Busy()||f1Day())return;setTimeout(()=>{if(evShown)return;if(attCan()){evAuto(n+1);return}const busy=[...document.querySelectorAll('.ov')].some(o=>o.id!=='hm'&&getComputedStyle(o).display!=='none');
+function evAuto(n){if(evShown||!save.name||n>40||f1Busy()||f1Day()||n7On())return;setTimeout(()=>{if(evShown)return;if(attCan()){evAuto(n+1);return}const busy=[...document.querySelectorAll('.ov')].some(o=>o.id!=='hm'&&getComputedStyle(o).display!=='none');
  if(scr!=='home'||busy){evAuto(n+1);return}evShown=true;evCard()},n?1500:1200)}
 /* ---------- 하루 ---------- */
 /* 🧪 레시피 연구소 (js/recipe.js) */
@@ -1355,7 +1363,7 @@ function f1Next(){if(!save.n7){save.n7={g:1,last:dayKey(),t:Date.now(),o:2};stor
   (bx&&!vp?'<div class="f1tm">'+bx.map(k=>{const f=IS.CK(k);return f?'<span><img src="'+thumbOf(k)+'" data-tk="'+k+'" alt=""><small>'+esc(f.n)+'</small></span>':''}).join('')+'</div>':'')+'</div>'+
   (T.add>0?'<div class="f1tw">'+(vp?'💼 ':'💼 <b>영업 중</b>이라 자리를 비워도 돈이 쌓여요<br>')+'내일 이맘때면 <b style="color:#e8642a">🪙 약 '+fmt(T.tot)+'</b>'+(T.f&&!vp?'<div class="f1tf"><img src="'+thumbOf(T.f.k)+'" data-tk="'+T.f.k+'" alt=""><span>그 돈이면<br><b>'+esc(T.f.n)+'</b>도 살 수 있어요</span></div>':'')+'</div>':'')+
   (vp?'':'<p class="ht" style="margin:6px 0 0;text-align:center">🪑 가구를 더 놓을수록 손님이 많이 와요</p>'),
-  '🎨 더 꾸미러 가기',()=>{save.f1done=1;store();attShown=false;hnI=0;openDeco('home')},'좋아요! 다음에 올게요',()=>{save.f1done=1;store();attShown=false;hnI=0;renderHome();attAuto(0)});
+  '🎨 더 꾸미러 가기',()=>{save.f1done=1;store();attShown=false;hnI=0;openDeco('home')},'좋아요! 다음에 올게요',()=>{save.f1done=1;store();attShown=false;hnI=0;renderHome();if(!backCard())attAuto(0)});
  /* 가구 그림이 아직 안 받아졌으면 받아지는 대로 다시 */let n=0;const iv=setInterval(()=>{let left=0;document.querySelectorAll('#bz img[data-tk]').forEach(im=>{const k=im.dataset.tk;if(TI.imgReady(k)){im.src=thumbOf(k);im.removeAttribute('data-tk')}else left++});if(!left||++n>40)clearInterval(iv)},250)}
 /* 🐾 12/24 자리 비운 사이 다녀간 손님 (규칙·손님 표는 js/vg.js) — 다시 켜 볼 궁금함 만들기.
    첫 화면 줄(다음 손님 실루엣) → 4시간쯤 뒤 '똑똑' 창 → 우리 가게에서 찍은 사진 + 쪽지 + 작은 선물 → 손님 수첩(도감). 하루 2명까지 */

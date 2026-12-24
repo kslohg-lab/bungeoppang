@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.65.0';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.66.0';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -467,6 +467,7 @@ if(save.q&&save.q.w<wid()&&!(save.qPrev&&save.qPrev.w>=save.q.w)){save.qPrev=sav
 fit();renderMenu();toQm();{const go=new URLSearchParams(location.search).get('go');if(go==='50'){try{history.replaceState(null,'',location.pathname)}catch(e){}to50()}}
 /* ⚡ 12/13 처음 온 사람(가게도 챌린지도 처음): 단판 따라 하기부터 */
 if(inApp()&&!save.tut&&!(save.qruns>0)&&!INSTALL.standalone())fun('v2');
+/* 12/24: 처음 온 사람이 앱(c0)인지 아이폰 웹(s0)인지 — 나머지는 안드로이드·PC 웹 */if(window.BPFIRST)try{if(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform())fun('c0');else if(INSTALL.ios)fun('s0')}catch(e){}
 if(showQinv()){}else if(window.BPFIRST&&!save.tut&&!(save.qruns>0)&&!inv){NEWS.check(true);setTimeout(()=>{if(scr==='menu')startTut(false,true)},150)}
 else if(!save.nick&&!save.tut){NEWS.check(true);if(!showInvite())openWel();INSTALL.nudge(false)}else if(showInvite()){}else if(oldRun){store();toast('규칙이 새로 바뀌어서 이번 판은 처음부터 해요')}else if(!NEWS.check(false))newWeek();INSTALL.nudge(!!save.nick||!!save.tut);setTimeout(()=>rankReward(0),2500);setTimeout(()=>qRankReward(0),4000);requestAnimationFrame(loop);
 })();
