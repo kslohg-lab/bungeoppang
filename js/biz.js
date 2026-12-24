@@ -54,6 +54,9 @@ const SMAX=100,SCOST=[2000,6000,15000,36000,51000,73000,100000,140000,170000,210
 /* ⚖️ 12/12 VOC '홍보만 너무 좋다·만렙이어도 음료 밀림' (사용자 승인): 굽기·계산·2호·바리스타는 Lv100까지(홍보는 80 그대로).
    Lv81~100은 레벨당 효과 2배(EF) · 값은 계속 ×1.05(Lv81 약 864만 → Lv100 약 2,184만) · 월급 +1,600씩. 바리스타 레벨당 3 → 3.6잔.
    다 만렙: 굽기·계산 404 → 604, 바리스타 242 → 434잔 (홍보 80 '아주 비싸게' 손님 약 675명과 거의 맞음) */
+/* 📣 12/24 VOC '홍보는 30몇만 쓰면 돼서 80까지 올릴 필요가 없다': 굽기·계산이 꽉 차면 홍보가 아무 효과가 없었음
+   → 홍보 Lv31부터 한 레벨마다 '입소문'으로 손님 한 명이 붕어빵 값을 0.4%씩 더 써요 (Lv80 = +20%). 일하는 레벨 기준 · 줄어드는 사람 없음 */
+const FAME0=30,FAME=.004,fameOf=l=>FAME*Math.max(0,Math.min(80,l|0)-FAME0);
 const PMAX=80,maxOf=k=>k==='promo'?PMAX:SMAX,EF=l=>(l|0)+Math.max(0,(l|0)-80),BRS=3.6;
 while(SCOST.length<SMAX)SCOST.push(Math.round(2e6*Math.pow(1.05,SCOST.length-50)/1e4)*1e4);
 while(WAGE.length<=SMAX)WAGE.push(WAGE[WAGE.length-1]+1600);
@@ -122,7 +125,7 @@ function rates(save,ctx){ctx=ctx||{};const s=useSt(save),lv=ctx.lv||1,debt=save.
  const cust=Math.min(arrive,bake,serve);
  const nu=Math.max(1,Math.min(save.nfUse||1,save.nf||1));let p=0,c=0;for(let f=0;f<nu;f++){p+=B.price(save,f);c+=R.menu[f].c}p/=nu;c/=nu;
  const seatB=Math.min(.3,(ctx.seats|0)*.03);
- const perCust=BPC*p*loc.pm*(1+seatB)*pb.p*em.p*zm.p*rcpMul(save,ctx.ms);
+ const perCust=BPC*p*loc.pm*(1+seatB)*pb.p*em.p*zm.p*rcpMul(save,ctx.ms)*(ctx.noFame?1:1+fameOf(s.promo));
  /* 카페: 손님 중 일부가 음료도 사요 (음료 종류가 많을수록 많이). 바리스타가 만들 수 있는 만큼만 */
  const md=myDrinks(save);let drk=0,dPer=0,dMat=0,dWant=0,dCap=0;
  if(md.length){const dr=Math.min(.6,Math.min(.5,.25+.04*md.length)+(cafe(save).set?.1:0))*Math.min(1.2,pd.a);dWant=cust*dr;dCap=(2+BRS*EF(s.barista)*debt);drk=Math.min(dWant,dCap);dPer=md.reduce((a,d)=>a+dPrice(save,d),0)/md.length*beanMul(save)*loc.pm*pd.p*zm.p;dMat=md.reduce((a,d)=>a+d.c,0)/md.length}
@@ -202,5 +205,5 @@ function settle(save,ms,ctx){if(!(save.lt>0)){save.lt=ms;return null}
  const L=ledger(save,ms);L.cust+=g.cust;L.drk=(L.drk||0)+g.drk;L.rev+=g.rev;L.mat+=g.mat;L.tax+=g.tax;L.rent+=g.rent;L.wage+=g.wage;L.zr=(L.zr||0)+g.zr;L.h+=dt;g.whole=whole;g.custWhole=wc;return g}
 function hire(save,k){const c=hireCost(save,k);if(c==null||!canHire(save,k)||lvOf(save,k)>=capOf(save,k)||save.coins<c)return false;save.coins-=c;st(save)[k]=lvOf(save,k)+1;if(save.su)delete save.su[k];return true}
 function buyPlace(save){const p=place(save);if(!p.buy||owned(save)||save.coins<p.buy)return false;save.coins-=p.buy;if(!Array.isArray(save.bought))save.bought=[];save.bought.push(save.room|0);return true}
-return{b2Bonus,costAt,XCAP,PMAX,maxOf,EF,BRS,ZONES,ZK,zoneOf,zHelp,zKey,dayInc,zPeak,zMul,zMoveCost,zMove,rt,rtMul,rtAdd,rtHelp,rtDaily,EVS,evNew,evMul,evCost,evChoose,evHelp,evCheck,GRP_NEED,PRICE,prB,prD,setPrice,ING,ING_MUL,ingLv,ingCost,buyIng,dPrice,SET_COST,buySet,DRINKS,DK,MACHINE,BEAN,cafe,cafeOn,myDrinks,beanMul,beanCost,buyMachine,buyDrink,buyBean,canHire,CAP_H,TAX,STAFF,SMAX,SCOST,WAGE,STCAP,CHCAP,capOf,charmCap,ec2,F2ROOM,F2CH,F2MUL,f2Of,f2Next,buyF2,F3ROOM,F3CH,F3MUL,f3Of,f3Next,buyF3,PLACE,st,lvOf,useOf,setUse,useSt,hireCost,wageOf,place,owned,rentOf,rates,settle,ledger,hire,buyPlace,dayKey,rcpMul,rcpTrend,RCP_P}})();
+return{b2Bonus,fameOf,FAME0,costAt,XCAP,PMAX,maxOf,EF,BRS,ZONES,ZK,zoneOf,zHelp,zKey,dayInc,zPeak,zMul,zMoveCost,zMove,rt,rtMul,rtAdd,rtHelp,rtDaily,EVS,evNew,evMul,evCost,evChoose,evHelp,evCheck,GRP_NEED,PRICE,prB,prD,setPrice,ING,ING_MUL,ingLv,ingCost,buyIng,dPrice,SET_COST,buySet,DRINKS,DK,MACHINE,BEAN,cafe,cafeOn,myDrinks,beanMul,beanCost,buyMachine,buyDrink,buyBean,canHire,CAP_H,TAX,STAFF,SMAX,SCOST,WAGE,STCAP,CHCAP,capOf,charmCap,ec2,F2ROOM,F2CH,F2MUL,f2Of,f2Next,buyF2,F3ROOM,F3CH,F3MUL,f3Of,f3Next,buyF3,PLACE,st,lvOf,useOf,setUse,useSt,hireCost,wageOf,place,owned,rentOf,rates,settle,ledger,hire,buyPlace,dayKey,rcpMul,rcpTrend,RCP_P}})();
 if(typeof module!=='undefined')module.exports=BIZ;
