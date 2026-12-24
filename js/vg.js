@@ -29,9 +29,12 @@ const G=[
  t:['지구 착륙 성공! 치즈 맛 붕어빵 발견. 임무 계속함.','달에는 붕어빵 가게가 없음. 달 지점을 정식으로 건의함.','우주에서도 이 가게 불빛이 보임. 집에 갈 때 길잡이로 쓰는 중.']}
 ];
 const K={};G.forEach(g=>K[g.k]=g);
+/* 단골이 가게에서 하는 말 */const SAY={turtle:['한 장만 더 읽고…','허허, 좋구나'],ghost:['왁! …안 놀랐어?','불빛이 따뜻해'],bee:['붕붕!','꽃 향기 최고!'],dragon:['딸기 냄새!','불 안 뿜을게요'],alpaca:['폭신폭신~','달콤해요'],octo:['반죽 합격!','여덟 개 더!'],dino:['콩! 콩!','같이 놀아요!'],sloth:['안… 녕…','천천히…'],seal:['미끄덩~','시원해요!'],chame:['나 찾았어요?','색이 예뻐요'],swan:['한 바퀴~','브라보!'],astro:['임무 완료!','착륙 성공!']};
 const EX=['오늘도 좋은 자리였어요. 또 올게요!','지나가다 냄새에 이끌려 들렀어요.','단골 자리, 비워 둬서 고마워요.','붕어빵 꼬리부터 먹었어요. 머리는 아껴 뒀고요.','오늘은 친구 몫까지 포장했어요!'];
 const H=3600e3,DAYMAX=2,WAIT=4*H,day=ms=>Math.floor((ms+9*H)/864e5);
 const st=s=>{let v=s.vg;if(!v||typeof v!=='object'||Array.isArray(v))v=s.vg={};if(!v.m||typeof v.m!=='object')v.m={};return v};
+/* 이 가구를 좋아하는 손님 (못 만난 손님 먼저) */const fan=(s,k)=>{const L=G.filter(g=>g.like.includes(k));return L.find(g=>!(st(s).m[g.k]|0))||L[0]||null};
+const regs=s=>G.filter(g=>(st(s).m[g.k]|0)>=3);
 const met=s=>G.filter(g=>(st(s).m[g.k]|0)>0).length;
 /* 지금 가게에 놓인 가구로 올 수 있는 손님 [{g,f}] */
 const can=on=>G.map(g=>({g,f:g.like.filter(k=>on.has(k))})).filter(x=>x.f.length);
@@ -48,5 +51,5 @@ function fix(s,on,now){const v=st(s),p=v.p;if(p&&K[p.g]&&on.has(p.f)&&isFinite(p
 function meet(s,on,now){const v=st(s),p=v.p;if(!p||now<p.at)return null;const g=K[p.g],n=(v.m[g.k]|0)+1,d=day(now);v.m[g.k]=n;v.l=g.k;if(v.d!==d){v.d=d;v.c=0}v.c=(v.c|0)+1;
  const r={g,f:p.f,n,first:n===1,reg:n===3,txt:n<=3?g.t[n-1]:EX[(n+g.k.length)%EX.length],set:0};
  if(r.first){const m=met(s);if(m===4||m===8||m===12)r.set=m}pick(s,on,now);return r}
-return{G,K,st,met,can,pick,fix,meet,WAIT,img:k=>'img/vg/'+k+'.webp?v=1'}})();
+return{G,K,st,met,fan,regs,can,pick,fix,meet,WAIT,SAY,img:k=>'img/vg/'+k+'.webp?v=1'}})();
 if(typeof module!=='undefined')module.exports=window.VG;

@@ -37,7 +37,7 @@ function shop(o){const W=1080,H=1350,cv=document.createElement('canvas');cv.widt
  foot(c,W,H,o.url);return cv}
 /* ---------- 공유 ---------- */
 let ov=null;
-function overlay(cv,text,url){if(!ov){ov=document.createElement('div');ov.style.cssText='position:absolute;inset:0;background:rgba(40,24,14,.72);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;box-sizing:border-box';(document.getElementById('box')||document.body).appendChild(ov)}
+function overlay(cv,text,url){if(!ov){ov=document.createElement('div');ov.style.cssText='position:absolute;inset:0;background:rgba(40,24,14,.82);z-index:130;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;box-sizing:border-box';(document.getElementById('box')||document.body).appendChild(ov)}
  ov.innerHTML='';const im=document.createElement('img');im.src=cv.toDataURL('image/jpeg',.9);im.style.cssText='width:300px;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.4);user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default';
  const p=document.createElement('div');p.style.cssText='color:#fff;font-size:16px;text-align:center;line-height:1.45';p.innerHTML='그림을 <b>길게 눌러 저장</b>한 뒤 카톡에 보내 주세요<br>링크도 같이 보내면 바로 들어와요!';
  const b1=document.createElement('button');b1.textContent='🔗 자랑 글 + 링크 복사';b1.style.cssText='width:300px;height:52px;font-size:19px;background:#ffc94a;box-shadow:0 4px 0 #d9a020';
