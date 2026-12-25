@@ -921,7 +921,12 @@ function rcGo(){const R=rec,c=rcCur();if(!c)return false;let P=null;if(c.P0&&!R.
  R.done=null;R.P=P;R.t=performance.now();if(P.ids[0])R.skip.add(P.ids[0]);R.A=FUR().concat(P.add);R.N=new Set(P.add);c.c=P.cost;c.ex=1;const F=FUR(),n0=F.length,b=charmBonus();F.push(...P.add);R.ch=[b,charmBonus()];F.length=n0;P.add.forEach(q=>IS.bounce(q));return true}
 /* 다른 카드의 값도 진짜로 놓아 본 값으로 (한꺼번에 하면 느린 폰이 멈칫해서 조금씩) */
 let rcW=0;function rcFill(){clearTimeout(rcW);const R=rec;if(!R||R.done)return;rcW=setTimeout(()=>{if(rec!==R||R.done||scr!=='deco')return;const t0=performance.now(),d=$('dl').children;let left=false;
- R.L.forEach((x,i)=>{if(x.r>3||x.ex)return;if(performance.now()-t0>9){left=true;return}const P=rcPlan(x,R.seed,null,null);x.ex=1;if(P){x.P0=P;x.c=P.cost}else x.no=1;const e=d[i]&&d[i].querySelector('.fp');if(e){e.textContent=rcLab(x);d[i].classList.toggle('lk',!!x.no)}});if(left)rcFill()},40)}
+ R.L.forEach((x,i)=>{if(x.r>3||x.ex)return;if(performance.now()-t0>9){left=true;return}const P=rcPlan(x,R.seed,null,null);x.ex=1;if(P){x.P0=P;x.c=P.cost}else x.no=1;const e=d[i]&&d[i].querySelector('.fp');if(e){rcTxt(e,rcLab(x));d[i].classList.toggle('lk',!!x.no)}});if(left)rcFill()},40)}
+/* 카드는 한 번 만든 걸 다시 쓰고, 가구 그림은 보이는 카드부터 조금씩 채워요 (17장을 매번 새로 만들면 느린 폰이 멈칫해요) */
+const RCE={};let rcPW=0;
+function rcTxt(e,t){if(e.rcT!==t){e.rcT=t;e.textContent=t}}
+function rcCard(x){const key=x.k+'|'+x.pc.join();let b=RCE[key];if(!b){b=RCE[key]=document.createElement('button');b.innerHTML='<span class="rct">'+x.pc.map((k,j)=>'<img class="r'+j+'" alt="" data-rk="'+k+'">').join('')+'</span><span class="fn"></span><small class="fp"></small><i class="fnw">추천</i>'}return b}
+function rcPics(){clearTimeout(rcPW);if(!rec||scr!=='deco')return;const t0=performance.now();let left=0;for(const im of $('dl').querySelectorAll('img[data-rk]')){const k=im.dataset.rk;if(!TI.imgReady(k)){left=left||1;continue}if(performance.now()-t0>12){left=2;break}im.src=thumbOf(k);im.removeAttribute('data-rk')}if(left)rcPW=setTimeout(rcPics,left===2?16:180)}
 const rcLab=x=>x.r===5?x.lk:x.no?'자리가 없어요':x.c?'🪙 '+fmt(x.c)+(x.ex?'':'쯤'):'📦 공짜';
 function rcOpen(){dsel=null;dpick=null;dmul=null;dghost=null;prev=null;const L=rcList(0),OK=L.filter(x=>x.r<4);
  if(!OK.length){const c=L.filter(x=>x.r===4)[0];toast(c?'코인이 부족해요! 🪙'+fmt(c.c-rcAll())+' 더 모으면 추천해 드릴게요':'아직 놓을 수 있는 가구가 없어요');snd('no');return}
@@ -950,9 +955,8 @@ function rcAsk(){const P=rec.P;JUICE.ask('🪄 추천 가구를 놓을까요?','
 function rcRender(){const R=rec,P=R.P,S=$('dsub'),L=$('dl'),sl=L.scrollLeft;S.innerHTML='';S.style.display='flex';S.scrollLeft=0;L.innerHTML='';
  [['한 자리만',0],['넉넉히',1]].forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;if((R.many|0)===v)b.className='on';b.onclick=()=>{if((R.many|0)===v)return;R.many=v;R.near=null;R.skip=new Set();R.done=null;R.L=rcList(v);const c=rcCur();if(!c||c.r>3||!rcGo())R.P=R.A=R.N=null;snd('tap');renderDeco()};S.appendChild(b)});
  {const e=document.createElement('span');e.className='rcs';e.textContent='분위기를 골라요 ›';S.appendChild(e)}
- R.L.forEach((x,i)=>{const b=document.createElement('button'),on=x.k===R.st,no=x.r>3;b.className='cd fu rc'+(on?' on':'')+(no||x.no?' lk':'');
-  b.innerHTML='<span class="rct">'+x.pc.map((k,j)=>'<img class="r'+j+'" src="'+thumbOf(k)+'" alt=""'+(TI.imgReady(k)?'':' data-k="'+k+'"')+'>').join('')+'</span><span class="fn"></span><small class="fp"></small>'+(i===0&&!no?'<i class="fnw">추천</i>':'');
-  b.querySelector('.fn').textContent=x.n;b.querySelector('.fp').textContent=rcLab(x);b.onclick=()=>rcSty(x);L.appendChild(b)});
+ R.L.forEach((x,i)=>{const b=rcCard(x),no=x.r>3;b.className='cd fu rc'+(x.k===R.st?' on':'')+(no||x.no?' lk':'');b.querySelector('.fnw').style.display=i===0&&!no?'':'none';
+  rcTxt(b.querySelector('.fn'),x.n);rcTxt(b.querySelector('.fp'),rcLab(x));b.onclick=()=>rcSty(x);L.appendChild(b)});rcPics();
  L.scrollLeft=sl;{const e=L.querySelector('.on');if(e&&(e.offsetLeft<L.scrollLeft||e.offsetLeft+e.offsetWidth>L.scrollLeft+L.clientWidth))L.scrollLeft=Math.max(0,e.offsetLeft-60)}
  $('da3').style.display='';
  if(R.done){dbtn('da1','🪄 하나 더','go',rcMore);dbtn('da3','↩ 방금 것 빼기','',rcUndo);dbtn('da2','✔ 완료','',()=>$('dx').click());const n=R.done.filter(q=>q.pend).length;$('dmsg').textContent=n?'🛒 새 가구 '+n+'개 🪙'+fmt(P.cost)+' · ✔ 완료를 누르면 계산해요':'📦 보관함 가구라 돈이 안 들었어요'}
