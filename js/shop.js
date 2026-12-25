@@ -911,7 +911,7 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
    rec = {st 분위기, many 넉넉히, seed, skip 이미 보여 준 자리, near 톡 한 칸, L 분위기 목록, P 지금 추천, A 미리보기에 그릴 가구 전체, N 새 가구 Set, ch 매력[전,후], why, done 놓은 가구, t} */
 let rec=null;
 const adTop=()=>scr==='deco'&&!dMed&&dtabK()==='fur',adOn=()=>adTop()&&!rec&&!!save.name&&!f1Busy();
-function adShow(){const b=$('adb'),c=$('adt'),on=adOn();b.style.display=on?'':'none';if(on)b.classList.toggle('pu',!(save.rcN|0));c.style.display=rec?'inline-block':'none';if(rec){c.innerHTML='<b></b><br><span></span>';c.firstChild.textContent=rec.done?'🎉 가구 '+rec.done.length+'개를 놓았어요':rec.P?'🪄 '+rec.why:'🧱 이 분위기로 놓을 자리가 없어요';c.lastChild.textContent=rec.done?'가구를 톡 하면 옮기거나 돌릴 수 있어요':rec.P?'빈 바닥을 톡 하면 그 자리로 옮겨 봐요':'아래에서 다른 분위기를 골라 보세요'}}
+function adShow(){const b=$('adb'),c=$('adt'),on=adOn();b.style.display=on?'':'none';if(on)b.classList.toggle('pu',!(save.rcN|0));c.style.display=rec?'inline-block':'none';if(rec){const fl2=rec.many===2;c.innerHTML='<b></b><br><span></span>';c.firstChild.textContent=rec.done?'🎉 가구 '+rec.done.length+'개를 놓았어요':rec.P?'🪄 '+rec.why:'🧱 이 분위기로 놓을 자리가 없어요';c.lastChild.textContent=rec.done?'가구를 톡 하면 옮기거나 돌릴 수 있어요':rec.P?fl2?'손님 다니는 통로만 남기고 채웠어요':'빈 바닥을 톡 하면 그 자리로 옮겨 봐요':'아래에서 다른 분위기를 골라 보세요'}}
 /* 가구마다 보관함 개수 f · 살 수 있으면 값 p (잠긴 것·선물·별 상점 것은 못 사요). 한 번 계산한 건 기억해요 */
 function rcCan(){const pl={},M={};allFur().forEach(f=>pl[f.k]=(pl[f.k]|0)+1);return k=>{if(k in M)return M[k];const f=IS.CK(k);if(!f||save.f1&&!save.f1g&&save.f1.k===k)return M[k]=null;const n=Math.max(0,(save.inv[k]|0)-(pl[k]|0)),p=f.stp||f.gift||!(f.p>0)||lockOf(f)?null:f.p;return M[k]=n||p!=null?{f:n,p}:null}}
 const rcAll=()=>Math.max(0,Math.floor(save.coins)-pendList().sum),rcBud=many=>{const m=rcAll();return Math.min(m,many?Math.max(8000,m*.5):Math.max(4000,m*.3))};
@@ -919,7 +919,7 @@ const rcAll=()=>Math.max(0,Math.floor(save.coins)-pendList().sum),rcBud=many=>{c
 function rcList(many){const can=rcCan(),bud=rcBud(many),all=rcAll(),L=[],here=FUR().filter(f=>!f.pend),md=AD.mood(here)||AD.mood(allFur().filter(f=>!f.pend)),se=['spring','sea','','xmas2'][seasonNow()],own=AD.ownN(IS,can);
  AD.ST.forEach(s=>{const c=AD.least({IS,can,st:s.k});let q=AD.quote({IS,can,st:s.k,money:bud}),r=2,m=bud,lk='',g=0;if(!q&&c<=all){m=Math.min(all,Math.max(bud,c*1.35));q=AD.quote({IS,can,st:s.k,money:m});r=3}
   if(!q){if(c<1e14)r=4;else{r=5;const mn=G=>G.map(IS.CK).filter(Boolean).sort((a,b)=>(lockOf(a)?1:0)-(lockOf(b)?1:0)||(a.g|0)-(b.g|0))[0],Z=[mn(s.c.concat(s.s)),mn(s.t)].filter(f=>f&&lockOf(f)).sort((a,b)=>(b.g|0)-(a.g|0));lk=(Z[0]&&lockOf(Z[0])||'🔒').replace(' 등급','부터');g=Z[0]?Z[0].g|0:9}}
-  if(r===2)r=s.k===md?1:s.k===se?1.5:2;L.push({k:s.k,n:s.n,r,m,lk,g,c:r===4?c:q?q.cost:0,pc:q?q.k:AD.pics(s.k,()=>1)})});
+  if(r===2)r=s.k===md?1:s.k===se?1.5:2;/* 꽉 채우기: 방을 그 분위기로 다 채울 코인이 되는 것부터 */if(many===2&&r<3&&AD.fillCost({IS,can,st:s.k},Math.sqrt(Math.max(4,RMN()*RMN()-here.length)))>bud)r=2.5;L.push({k:s.k,n:s.n,r,m,lk,g,c:r===4?c:q?q.cost:0,pc:q?q.k:AD.pics(s.k,()=>1)})});
  L.sort((a,b)=>a.r-b.r||(a.r===2?b.c-a.c:a.r===5?a.g-b.g:a.c-b.c));
  if(own>=3){const q=AD.quote({IS,can,st:'own',money:0});if(q)L.unshift({k:'own',n:'보관함 가구',r:0,m:0,lk:'',c:0,pc:q.k})}
  L.forEach(x=>x.why=x.r===0?'보관함에 있던 가구로 골랐어요':x.r===1?'지금 가게와 어울리는 걸로 골랐어요':x.r===1.5?(seasonNow()===3?'겨울에':seasonNow()===1?'여름에':'봄에')+' 어울리는 걸로 골랐어요':'가진 코인에 맞춰 골랐어요');return L}
@@ -939,9 +939,16 @@ function rcPics(){clearTimeout(rcPW);if(!rec||scr!=='deco')return;const t0=perfo
 const rcLab=x=>x.r===5?x.lk:x.no?'자리가 없어요':x.c?'🪙 '+fmt(x.c)+(x.ex?'':'쯤'):'📦 공짜';
 function rcOpen(){dsel=null;dpick=null;dmul=null;dghost=null;prev=null;const L=rcList(0),OK=L.filter(x=>x.r<4);
  if(!OK.length){const c=L.filter(x=>x.r===4)[0];toast(c?'코인이 부족해요! 🪙'+fmt(c.c-rcAll())+' 더 모으면 추천해 드릴게요':'아직 놓을 수 있는 가구가 없어요');snd('no');return}
- rec={many:0,seed:(Math.random()*997)|0,skip:new Set(),near:null,L,P:null,A:null,N:null,done:null,why:''};let ok=false;for(const x of OK.slice(0,6)){rec.st=x.k;rec.why=x.why;if(rcGo()){ok=true;break}}
+ rec={many:0,seed:(Math.random()*997)|0,skip:new Set(),near:null,L,P:null,A:null,N:null,done:null,why:'',mis:null};let ok=false;
+ /* 12/25 사용자 '빈 공간을 빽빽히': 채울 만한 코인이나 보관함 가구가 있으면 처음부터 꽉 채운 모습을 보여 줘요 */
+ for(const m of rcAll()>=30000||AD.ownN(IS,rcCan())>=12?[2,0]:[0]){rec.many=m;rec.L=m?rcList(m):L;for(const x of rec.L.filter(x=>x.r<4).slice(0,6)){rec.st=x.k;rec.why=x.why;if(rcGo()){ok=true;break}}if(ok)break}
+ if(!ok&&rcMis().length){ok=true;rec.P=rec.A=rec.N=null}
  if(!ok){rec=null;toast(canGrow()?'🧱 빈자리가 거의 없어요 · 가게를 넓히거나 가구를 📦 보관해 보세요':'🧱 이 층은 빈자리가 거의 없어요');snd('no');renderDeco();return}
  save.rcN=(save.rcN|0)+1;store();snd('place');$('dl').scrollLeft=0;renderDeco()}
+/* 🪑 이미 놓인 의자 중 옆에 탁자가 있는데 딴 데를 보는 것 → 버튼을 누르면 자리는 그대로 두고 방향만 돌려요 (다시 누르면 되돌리기) */
+const rcMis=()=>AD.misface(IS,FUR(),RMN());
+function rcTurn(){const R=rec;if(R.mis){R.mis.forEach(q=>{if(FUR().includes(q.it)&&(q.it.d|0)===q.d)q.it.d=q.o});R.mis=null;store();snd('tap');toast('↩ 의자를 원래 방향으로 돌려놨어요')}
+ else{const L=rcMis();if(!L.length)return;L.forEach(q=>{q.o=q.it.d|0;q.it.d=q.d;IS.bounce(q.it)});R.mis=L;store();snd('place');toast('🪑 의자 '+L.length+'개가 이제 탁자를 봐요')}renderDeco()}
 function rcOff(){rec=null;snd('tap');$('dl').scrollLeft=0;renderDeco()}
 /* 분위기 바꾸기 */
 function rcSty(x){const R=rec;if(x.r===5){toast(x.lk.replace('🔒 ','')+' 살 수 있어요');snd('no');return}if(x.r===4){toast('코인이 부족해요! 🪙'+fmt(x.c-rcAll())+' 더 모으면 놓을 수 있어요');snd('no');return}
@@ -950,8 +957,8 @@ function rcSty(x){const R=rec;if(x.r===5){toast(x.lk.replace('🔒 ','')+' 살 �
 /* 🎲 다음 분위기로 · 하나뿐이면 다른 자리로 */
 function rcDice(){const R=rec,OK=R.L.filter(x=>x.r<4);if(!OK.length)return;R.near=null;R.seed++;const i=Math.max(0,OK.findIndex(x=>x.k===R.st));for(let j=1;j<=OK.length;j++){const x=OK[(i+j)%OK.length];if(x.k!==R.st)R.skip=new Set();R.st=x.k;R.why=x.why;if(rcGo()){snd('place');renderDeco();return}}R.P=R.A=R.N=null;snd('no');renderDeco()}
 /* 빈 바닥을 톡 = 그 근처로 */
-function rcTap(x,y){const R=rec,q=IS.toTile(x,y);if(!R.st||!IS.inRoom(q.gx,q.gy,RMN()))return;const o=R.near,k=R.skip;R.near={x:q.gx,y:q.gy};R.skip=new Set();if(rcGo())snd('place');else{R.near=o;R.skip=k;snd('no')}renderDeco()}
-function rcFloor(){const R=rec;R.done=null;R.near=null;R.skip=new Set();R.L=rcList(R.many);const c=rcCur();if(!c||c.r>3||!rcGo()){R.P=R.A=R.N=null}}
+function rcTap(x,y){const R=rec;if(R.many===2)return;const q=IS.toTile(x,y);if(!R.st||!IS.inRoom(q.gx,q.gy,RMN()))return;const o=R.near,k=R.skip;R.near={x:q.gx,y:q.gy};R.skip=new Set();if(rcGo())snd('place');else{R.near=o;R.skip=k;snd('no')}renderDeco()}
+function rcFloor(){const R=rec;R.mis=null;R.done=null;R.near=null;R.skip=new Set();R.L=rcList(R.many);const c=rcCur();if(!c||c.r>3||!rcGo()){R.P=R.A=R.N=null}}
 /* ✔ 놓기: 보관함에 있으면 꺼내고(★ 그대로), 없으면 담아 두기 */
 function rcPut(){const R=rec,P=R&&R.P;if(!P||R.done)return;const F=FUR(),had=IS.SETS.filter(q=>setDone(q.k)).map(q=>q.k);
  P.add.forEach(it=>{if(spare(it.k)>0){delete it.pend;const s0=grabS(it.k);if(s0)it.s=s0}else it.pend=1;F.push(it);IS.bounce(it)});
@@ -962,7 +969,8 @@ function rcMore(){const R=rec,D=R.done,P=R.P;R.near=null;R.seed++;R.skip=new Set
 /* 미리 보는 중에 ✔ 완료를 누르면: 보이는 가구를 놓을지 먼저 물어봐요 */
 function rcAsk(){const P=rec.P;JUICE.ask('🪄 추천 가구를 놓을까요?','지금 보이는 가구 '+P.add.length+'개는 아직 안 놓였어요'+(P.cost?' · 놓으면 🪙'+fmt(P.cost):' · 보관함에 있던 거라 공짜예요'),'놓지 않고 나가기',()=>{rec=null;$('dx').click()},'✔ 놓고 완료하기',()=>{rcPut();$('dx').click()})}
 function rcRender(){const R=rec,P=R.P,S=$('dsub'),L=$('dl'),sl=L.scrollLeft;S.innerHTML='';S.style.display='flex';S.scrollLeft=0;L.innerHTML='';
- [['한 자리만',0],['넉넉히',1]].forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;if((R.many|0)===v)b.className='on';b.onclick=()=>{if((R.many|0)===v)return;R.many=v;R.near=null;R.skip=new Set();R.done=null;R.L=rcList(v);const c=rcCur();if(!c||c.r>3||!rcGo())R.P=R.A=R.N=null;snd('tap');renderDeco()};S.appendChild(b)});
+ [['꽉 채우기',2],['넉넉히',1],['한 자리만',0]].forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;if((R.many|0)===v)b.className='on';b.onclick=()=>{if((R.many|0)===v)return;R.many=v;R.near=null;R.skip=new Set();R.done=null;R.L=rcList(v);const c=rcCur();if(!c||c.r>3||!rcGo())R.P=R.A=R.N=null;snd('tap');renderDeco()};S.appendChild(b)});
+ {const m=R.mis?R.mis.length:rcMis().length;if(m){const b=document.createElement('button');b.id='rct';b.textContent=R.mis?'↩ 의자 되돌리기':'🪑 의자 '+m+'개 탁자 보게';b.onclick=rcTurn;S.appendChild(b)}}
  {const e=document.createElement('span');e.className='rcs';e.textContent='분위기를 골라요 ›';S.appendChild(e)}
  R.L.forEach((x,i)=>{const b=rcCard(x),no=x.r>3;b.className='cd fu rc'+(x.k===R.st?' on':'')+(no||x.no?' lk':'');b.querySelector('.fnw').style.display=i===0&&!no?'':'none';
   rcTxt(b.querySelector('.fn'),x.n);rcTxt(b.querySelector('.fp'),rcLab(x));b.onclick=()=>rcSty(x);L.appendChild(b)});rcPics();
@@ -1147,7 +1155,7 @@ function b2Fur(row){const th=B2TH[(row.th|0)%B2TH.length]||B2TH[0],L=row.lv|0,N=
  const used=new Set(),out=[],add=(k,x,y,d)=>{const key=x+','+y;if(used.has(key)||x<0||y<0||x>=N||y>=N||!IS.CK(k))return false;if((y===1&&(x===1||x===2))||(x===N-1&&y===0)||y===1)return false;used.add(key);out.push(k+','+x+','+y+','+d);return true};
  const n=Math.min(60,6+(L*1.4|0));let si=0,wi=0,ei=0,wn=0;
  while(out.length<n&&(si<sets.length||wi<wallS.length||ei<edge.length)){
-  if(si<sets.length){const [tx,ty]=sets[si];const tk=pick(tabs,si,'table'),ck=pick(seats,si,'chair');if(!used.has(tx+','+ty)){add(tk,tx,ty,0);/* 12/24 VOC '의자가 이상한 곳을 봐요': 왼쪽 위 의자는 오른쪽 아래(1), 오른쪽 위 의자는 왼쪽 아래(0)를 봐야 탁자를 봐요 */add(ck,tx-1,ty,1);if(out.length<n)add(ck,tx,ty-1,0)}si++}
+  if(si<sets.length){const [tx,ty]=sets[si];const tk=pick(tabs,si,'table'),ck=pick(seats,si,'chair');if(!used.has(tx+','+ty)){add(tk,tx,ty,0);/* 12/24 VOC '의자가 이상한 곳을 봐요': 왼쪽 위 의자는 오른쪽 아래(1), 오른쪽 위 의자는 왼쪽 아래(0)를 봐야 탁자를 봐요 */add(ck,tx-1,ty,IS.faceD(ck,1));if(out.length<n)add(ck,tx,ty-1,IS.faceD(ck,0))}si++}
   for(let j=0;j<2&&out.length<n&&wi<wallS.length;j++){const [x,y,d]=wallS[wi++];add(pick(walls,wn+wk,'plant'),x,y,d)&&wn++}
   if(out.length<n&&ei<edge.length&&si>=2){const [x,y]=edge[ei++];add(pick(plants,ei+wk,'plant'),x,y,0)}}
  return out.slice(0,n)}
