@@ -143,6 +143,11 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 .cd.fu .fs{position:absolute;right:4px;top:4px;font-style:normal;font-size:11px;background:#fff1b8;border-radius:8px;padding:1px 4px;color:#a06010}.cd.fu .fnw{position:absolute;left:4px;top:4px;font-style:normal;font-size:11px;font-weight:700;background:#ff5a7a;border-radius:8px;padding:1px 5px;color:#fff}.cd.fu .fpl{position:absolute;left:4px;top:4px;font-style:normal;font-size:11px;background:#d6f5d6;border-radius:8px;padding:1px 4px;color:#2a7a3a}
 .cdh{flex:0 0 86px;height:128px;box-sizing:border-box;border-radius:14px;background:#5a3a22;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px}.cdh b{font-size:15px;font-weight:400;line-height:1.25}.cdh small{font-size:11px;opacity:.85;margin-top:4px}.cdh.done{background:#3a8a5a}
 .cd.on{background:#ffe9a0;box-shadow:0 3px 0 #d9a020;outline:3px solid #ffc94a}.cd.eq{background:#d6f5d6;box-shadow:0 3px 0 #a8d8a8}.cd.lk{opacity:.55}
+/* 🪄 자동 추천: 하늘 쪽 가운데 버튼 · 미리 보는 동안엔 같은 자리에 안내 */
+#dc .pill{white-space:nowrap}#dc>#adw{position:absolute;left:14px;right:14px;top:62px;text-align:center;pointer-events:none}#adb{pointer-events:auto;height:44px;padding:0 20px;font-size:18px;border-radius:22px;background:linear-gradient(#ffdf7a,#ffc23c);box-shadow:0 3px 0 #cf8d14,0 6px 16px rgba(0,0,0,.28);color:#5a3a22;white-space:nowrap}#adb.pu{animation:adbp 1.5s ease-in-out infinite}@keyframes adbp{50%{transform:scale(1.07)}}
+#adt{display:inline-block;max-width:100%;box-sizing:border-box;padding:7px 16px 8px;border-radius:18px;background:rgba(255,249,236,.96);color:#5a3a22;font-size:13px;line-height:1.35;box-shadow:0 3px 10px rgba(0,0,0,.22)}#adt b{font-size:16px;font-weight:400}
+.cd.rc .rct{position:relative;display:block;width:92px;height:74px;margin:7px 0 1px}.cd.fu.rc img{position:absolute;margin:0;width:50px;height:50px}.cd.fu.rc img.r0{right:0;top:0}.cd.fu.rc img.r1{left:0;top:9px}.cd.fu.rc img.r2{left:26px;top:25px}
+#dsub .rcs{align-self:center;font-size:13px;opacity:.8;white-space:nowrap;padding-left:4px}
 #dact{display:flex;gap:8px}#dact button{flex:1;height:46px;font-size:17px;padding:0}#dact button.dis{opacity:.7}#dact button.go{background:#ffc94a;box-shadow:0 3px 0 #d9a020}
 #dmsg{font-size:13px;text-align:center;min-height:18px;margin-top:5px;opacity:.8}
 #shl{height:520px;overflow-y:auto;touch-action:pan-y;text-align:left}
@@ -176,7 +181,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 #hnx{min-height:34px;min-width:46px}
 #hm .hmb{gap:6px}#hm .hmb button{display:flex;flex-direction:column;align-items:center;justify-content:center;height:58px;font-size:13px;letter-spacing:-.4px;line-height:1.15;gap:1px;min-width:0}#hm .hmb button img.ei{height:26px!important;max-width:34px!important;margin:0!important}#hm .hmb #h6 i img.ei{height:11px!important;width:auto!important;display:inline-block;vertical-align:-1px}#hm .hmb #h6 i{white-space:nowrap}.evl{color:#4a3020!important}.evl b{color:#b0481a!important}#hnx,#nmg{color:#4a3020!important}.chip.red{background:#ffd9d0!important;color:#8a1f14!important}#hm .hmb #h6 i{background:#cf5a1c!important}#hcs{opacity:1!important}
 </style>
-<script src="js/theme.js?v=20"></script><script src="js/icons.js?v=12"></script><script src="js/ios.js?v=2"></script><script src="js/audio.js?v=10"></script><script src="js/juice.js?v=6"></script><script src="js/medal.js?v=8"></script></head><body>
+<script src="js/theme.js?v=20"></script><script src="js/icons.js?v=13"></script><script src="js/ios.js?v=2"></script><script src="js/audio.js?v=10"></script><script src="js/juice.js?v=6"></script><script src="js/medal.js?v=8"></script></head><body>
 <!-- 12/8 첫날 점검: 불러오는 동안 빈 남색 화면 대신 (게임이 뜨면 shop.js가 걷어요, 늦어도 10초 뒤엔 걷혀요) -->
 <div id="boot" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 38%,#33467a,#1d2747 70%);color:#ffe9b0;font:700 18px/1.3 sans-serif;transition:opacity .35s"><img src="img/icon-192.png" alt="" width="104" height="104" style="border-radius:26px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:bootB 1.1s ease-in-out infinite"><div>🐟 가게 문 여는 중…</div><style>@keyframes bootB{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}</style><script>setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},10000)</script></div>
 <aside id="pcp"><h2>폰에서도 해 보세요</h2><p>같은 가게를 폰에서 이어서 하려면 설정의 '기록 옮기기'를 쓰면 돼요.</p><div class="q"><svg viewBox="0 0 29 29" role="img" aria-label="폰으로 여는 QR 코드"><path stroke="#3b2413" d="M0 0.5h7m1 0h3m1 0h1m1 0h3m1 0h1m3 0h7m-29 1h1m5 0h1m1 0h1m2 0h1m5 0h1m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h5m2 0h2m2 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h3m5 0h2m1 0h1m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h2m1 0h1m1 0h2m1 0h1m1 0h1m-21 1h1m2 0h6m3 0h2m2 0h6m2 0h1m1 0h3m-29 1h1m1 0h4m1 0h1m2 0h4m1 0h5m3 0h2m1 0h2m-26 1h3m1 0h1m5 0h2m1 0h1m10 0h1m-27 1h1m4 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h2m1 0h3m1 0h2m2 0h1m-29 1h2m1 0h1m2 0h1m1 0h3m1 0h2m1 0h1m4 0h1m1 0h2m4 0h1m-29 1h1m2 0h1m1 0h1m2 0h3m2 0h4m3 0h1m1 0h7m-29 1h3m1 0h5m3 0h2m1 0h1m2 0h3m5 0h1m1 0h1m-28 1h1m16 0h2m1 0h1m1 0h1m2 0h1m1 0h1m-26 1h1m1 0h2m3 0h1m1 0h1m1 0h2m4 0h1m2 0h1m1 0h1m-26 1h3m1 0h2m2 0h4m1 0h3m1 0h5m2 0h1m1 0h2m-28 1h3m1 0h5m1 0h3m2 0h8m1 0h2m2 0h1m-29 1h3m2 0h1m2 0h3m3 0h1m1 0h1m6 0h4m-27 1h4m1 0h4m1 0h1m2 0h5m2 0h8m-20 1h5m1 0h2m2 0h1m1 0h1m3 0h2m-26 1h7m1 0h1m2 0h1m2 0h2m3 0h2m1 0h1m1 0h2m-26 1h1m5 0h1m1 0h2m4 0h2m1 0h1m1 0h2m3 0h1m2 0h1m-28 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m2 0h7m1 0h2m-29 1h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m4 0h1m-29 1h1m1 0h3m1 0h1m4 0h3m1 0h1m3 0h1m3 0h2m1 0h3m-29 1h1m5 0h1m2 0h4m2 0h2m5 0h1m2 0h2m1 0h1m-29 1h7m1 0h4m1 0h1m1 0h2m2 0h3m1 0h2"/></svg><p>카메라로 찍으면 바로 열려요.</p></div><nav><a href="/game">게임 소개</a><a href="https://play.google.com/store/apps/details?id=com.jagame.bungeoppang" target="_blank" rel="noopener">구글 플레이</a></nav></aside>
@@ -187,6 +192,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
   <div id="hrow" style="display:flex;gap:8px;margin-top:6px"><button id="h1" class="big" style="margin-top:0;flex:1"></button><a id="hc" class="big" href="./"><span class="bl">🔥 챌린지</span><small id="hcs" style="display:none;font-size:11px;opacity:.9;margin-top:3px;white-space:nowrap">🏅 메달→특별 외관</small></a></div>
   <div class="hmb"><button id="h2">🎨 꾸미기</button><button id="h3">💼 경영</button><button id="h6">🧪 레시피</button><button id="h4">📖 도감</button><button id="h7">🛍️ 상점</button><button id="h5" style="flex:0 0 52px">⚙️</button></div></div></div>
  <div id="dc" class="ov"><div style="position:absolute;left:10px;top:6px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span id="dcw" class="pill" style="min-width:0"></span><span id="dci" class="pill" style="background:#ffe9a0;color:#5a3a22;min-width:0"></span><button id="dx" style="height:42px;padding:0 14px;font-size:18px;white-space:nowrap;flex-shrink:0">✔ 완료</button></div>
+  <div id="adw"><button id="adb" style="display:none">🪄 자동 추천</button><div id="adt" style="display:none"></div></div>
   <div class="pn"><div id="dtabs"></div><div id="dsub"></div><div id="dl"></div><div id="dact"><button id="da1"></button><button id="da3" style="display:none"></button><button id="da2"></button></div><div id="dmsg"></div></div></div>
  <div id="up" class="ov sh"><div class="card" style="top:14px;height:772px;padding:12px"><h2 id="ut" style="margin:0 0 4px;font-size:26px">💼 경영</h2><div id="utabs" class="rtabs" style="margin-bottom:6px"><button id="ut0">👥 직원</button><button id="ut1">🏠 가게</button><button id="ut3">☕ 카페</button><button id="ut2">🔥 굽기</button></div><div id="uw" style="margin-bottom:6px"></div><div id="um" class="sum" style="text-align:center"></div><div id="shl"></div><button id="ux" class="big" style="height:54px;margin-top:6px">✔ 돌아가기</button></div></div>
  <div id="res" class="ov sh"><div class="card" style="top:30px;padding:16px"><h2 id="rt"></h2><div id="rb" style="font-size:17px;line-height:1.5;text-align:left"></div><div style="display:flex;gap:8px"><button id="r1" class="big" style="flex:1.5">▶ 또 도와주기</button><button id="r4" class="big sm" style="flex:1;margin-top:10px;height:58px">🏠 가게로</button></div><div class="hmb"><button id="r2" style="height:48px;font-size:18px">🎨 꾸미기</button><button id="r3" style="height:48px;font-size:18px">💼 경영</button></div></div></div>
@@ -207,20 +213,20 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 </div>
 <script src="js/sim.js?v=26"></script>
 <script src="js/hd.js?v=1"></script><script src="js/art.js?v=50"></script>
-<script src="js/iso.js?v=93"></script>
+<script src="js/iso.js?v=94"></script>
 <script src="js/fx.js?v=1"></script>
 <script src="js/street.js?v=31"></script>
 <script src="js/filter.js?v=1"></script>
 <script src="js/share.js?v=5"></script>
 <script src="js/biz.js?v=24"></script>
 <script src="js/cafe.js?v=9"></script>
-<script src="js/news.js?v=288"></script>
+<script src="js/news.js?v=289"></script>
 <script src="js/install.js?v=9"></script>
 <script src="js/ads.js?v=3"></script>
-<script src="js/recipe.js?v=34"></script><script src="js/vg.js?v=2"></script><script src="js/shop.js?v=194"></script>
+<script src="js/ad.js?v=1"></script><script src="js/recipe.js?v=34"></script><script src="js/vg.js?v=2"></script><script src="js/shop.js?v=195"></script>
 <script src="js/hide.js?v=1"></script>
 <script type="module" src="js/net.js?v=34"></script>
 <script type="module" src="js/xfer.js?v=4"></script>
 <script type="module" src="js/cloud.js?v=8"></script>
-<script src="js/upd.js?v=11"></script>
+<script src="js/upd.js?v=12"></script>
 </body></html>

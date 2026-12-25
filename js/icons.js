@@ -11,7 +11,7 @@ const M={'🫘':'fl/bean','🍮':'fl/custard','🧀':'fl/cheese','🍠':'fl/pota
  '🎨':'ui/palette','💼':'ui/case','🧪':'ui/flask','📖':'ui/book','⚙️':'ui/gear','⚙':'ui/gear','🔥':'ui/fire',
  '🎁':'ui/gift','🏪':'ui/shop','🏠':'ui/house','🏘️':'ui/town','🏘':'ui/town','✨':'ui/sparkle','📅':'ui/cal',
  '🐟':'ui/fish','☕':'ui/coffee','💰':'ui/bag','🔒':'ui/lock','👑':'ui/crown','💌':'ui/letter',
- '🎉':'ui/party','✅':'ui/check','🐾':'ui/paw','📍':'ui/pin','📦':'ui/box','🧾':'ui/receipt',
+ '🎉':'ui/party','🪄':'ui/wand','🎲':'ui/dice','✅':'ui/check','🐾':'ui/paw','📍':'ui/pin','📦':'ui/box','🧾':'ui/receipt',
  /* 12/4 2차 */
  '🙋':'ui/hand','👥':'ui/people','🏢':'ui/bldg','🏮':'ui/lantern','🌳':'ui/tree','🎄':'ui/xtree','🧑‍🍳':'ui/staff','👩‍🍳':'ui/staff','🧑‍💼':'ui/apron',
  '❤️':'ui/heart','❤':'ui/heart','💖':'ui/pheart','💗':'ui/pheart','💕':'ui/pheart','🌸':'ui/sakura','🚩':'ui/flag','🚌':'ui/bus','👍':'ui/good',
