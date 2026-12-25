@@ -1,5 +1,5 @@
-/* ===== 하루 장사 시험판 — 규칙 (12/25) =====
-   화면 없이 계산만 해요 (node로도 돌려요). 게임 저장·서버와는 아무 상관 없어요. 화면은 js/dayui.js
+/* ===== 하루 장사 — 규칙 (12/25) =====
+   화면 없이 계산만 해요 (node로도 돌려요). 게임 코인·순위와는 상관없어요. 화면은 js/dayui.js
    하루 = 아침(메뉴판·개수·힘줄 곳) → 장사(10시~18시) → 저녁 결정 → 마감(21시)
    시간은 분: 0 = 오전 10시, 480 = 저녁 6시, 660 = 밤 9시 */
 const DAY=(()=>{
@@ -38,11 +38,11 @@ const SC=[
  {wx:'snow',ev:null,card:'tv'},
  {wx:'sun',ev:'party'}];
 const LAST=14;
-/* 가게 키우기 (번 돈으로) */
-const TOOL=[{k:'pot',n:'굽기 햄스터',im:'st_bake2',p:[5000,17000],d:['한 번에 75개까지 구워요','한 번에 120개까지 구워요']},
- {k:'sign',n:'홍보 여우',im:'st_promo',p:[7000,21000],d:['손님이 12% 더 와요','손님이 25% 더 와요']},
- {k:'soup',n:'포장 펭귄',im:'st_serve2',p:[8000,23000],d:['단골이 25% 더 잘 생겨요','단골이 50% 더 잘 생겨요']},
- {k:'tv',n:'작은 텔레비전',i:'tv',p:[9000,24000],d:['예상 개수가 더 정확해져요','예상 개수가 아주 정확해져요']}];
+/* 장사 도구 (장사로 번 돈으로만 사요. 게임 코인과는 따로) */
+const TOOL=[{k:'pot',n:'밀가루 포대',im:'ig/dg2',p:[5000,17000],d:['한 번에 75개까지 구워요','한 번에 120개까지 구워요']},
+ {k:'sign',n:'입간판',im:'ui/chalk',p:[7000,21000],d:['손님이 12% 더 와요','손님이 25% 더 와요']},
+ {k:'soup',n:'어묵 국물',im:'ui/oden',p:[8000,23000],d:['단골이 25% 더 잘 생겨요','단골이 50% 더 잘 생겨요']},
+ {k:'tv',n:'작은 텔레비전',im:'ui/tv',p:[9000,24000],d:['예상 개수가 더 정확해져요','예상 개수가 아주 정확해져요']}];
 const POT=[45,75,120],SIGN=[1,1.12,1.25],SOUP=[1,1.25,1.5],RNG=[.2,.14,.09],RV=.2;/* RV = 단골이 하루에 들를 확률 */
 /* 이번 주 계획 (2주차 월요일에 하나) */
 const PLAN={coupon:{n:'학생 쿠폰',i:'ticket',a:'학생 단골이 2배로 생겨요',b:'붕어빵 값을 10% 깎아 줘요'},bulk:{n:'반죽 대량 계약',i:'box',a:'반죽값이 40% 싸요',b:'매일 50개 이상 구워야 해요'},slow:{n:'느긋한 한 주',i:'coffee',a:'단골이 1.4배로 생겨요',b:"'빠르게'를 고를 수 없어요"}};
@@ -50,7 +50,7 @@ const FOCUS=[{k:'fast',n:'빠르게',i:'stopw',s:'줄이 안 밀려요'},{k:'kin
 /* 낮에 생기는 일 */
 const CARD={
  lend:{an:'🐻',at:250,t:'옆집 호떡 사장님이 왔어요',s:'반죽이 똑 떨어졌대요.\n6개만큼 빌려 달래요.',a:{n:'빌려주기',s:'남은 붕어빵 −6\n내일 손님을 보내 준대요',st:-6,next:4},b:{n:'미안해요',s:'오늘 장사를 지켜요'}},
- soup:{an:'🦉',at:230,t:'눈이 펑펑 내려요',s:'할머니들이 처마 밑에\n서 계세요.',a:{n:'국물 드리기',s:'코인 −800\n어르신 단골 +2',c:-800,reg:['eld',2]},b:{n:'들어오시라 하기',s:'저녁에 손님 3명이\n더 와요',eve:3}},
+ soup:{an:'🦉',at:230,t:'눈이 펑펑 내려요',s:'할머니들이 처마 밑에\n서 계세요.',a:{n:'국물 드리기',s:'장사 돈 −800\n어르신 단골 +2',c:-800,reg:['eld',2]},b:{n:'들어오시라 하기',s:'저녁에 손님 3명이\n더 와요',eve:3}},
  bulk:{an:'🐯',at:240,t:'공사장 아저씨가 왔어요',s:'간식으로 12개를\n한 번에 사고 싶대요.',a:{n:'12개 팔기',s:'남은 붕어빵 −12\n조금 싸게 팔아요',st:-12,sell:.85},b:{n:'아껴 두기',s:'저녁 손님을 기다려요'}},
  tv:{an:'🐼',at:240,t:'방송국에서 왔어요',s:'우리 가게를\n찍고 싶대요.',a:{n:'촬영하기',s:'저녁에 손님 6명이\n더 와요',eve:6},b:{n:'손님이 먼저예요',s:'단골 +2',reg:['fam',2]}}};
 const STAR=[{t:'reg',n:10,s:'단골 10명'},{t:'st',n:6,s:'완판 도장 6개'},{t:'reg',n:50,s:'단골 50명'}];
@@ -138,7 +138,7 @@ function close(S,D,c,M,R,st,x){const o={n:c.n,left:st,sold:0,rev:0,reg:{},up:0,d
 /* 저장에 반영 */
 function apply(S,D,c,o){for(const g in o.reg)S.reg[g]=Math.max(0,S.reg[g]+o.reg[g]);S.coin=Math.max(0,S.coin+o.net);S.st.push(o.stamp);S.next=o.next||0;const W=WX[D.wx];o.learn=null;if(W.like&&!S.know['wx_'+D.wx]){S.know['wx_'+D.wx]=1;o.learn='wx_'+D.wx}else if(!S.know['wd_'+D.wd]&&D.d>=1){S.know['wd_'+D.wd]=1;o.learn='wd_'+D.wd}S.know['wd_'+D.wd]=1;
  S.last={menu:c.menu.slice(),n:c.n,fo:c.fo};S.hist.push({d:D.d,wx:D.wx,ev:D.ev,n:c.n,sold:o.sold,net:o.net,st:o.stamp,up:o.up,dn:o.down,pop:o.pop,g:Object.entries(o.byG).sort((a,b)=>b[1].n-a[1].n)[0]?.[0]||'off',reg:regN(S),gone:o.gone,left:o.left});
- const up=[];while(S.star<3){const q=STAR[S.star];if((q.t==='reg'?regN(S):stN(S))>=q.n){S.star++;up.push(S.star)}else break}o.stars=up;S.d++;if(S.d%7===0)S.plan=null;return o}
+ if(S.hist.length>14)S.hist=S.hist.slice(-14);const up=[];while(S.star<3){const q=STAR[S.star];if((q.t==='reg'?regN(S):stN(S))>=q.n){S.star++;up.push(S.star)}else break}o.stars=up;S.d++;if(S.d%7===0)S.plan=null;return o}
 /* 왜 그랬는지 (많아야 2줄) */
 function why(S,D,c,o){const L=[],T=t=>L.push(t),B=o.byG,by=k=>Object.entries(B).sort((a,b)=>b[1][k]-a[1][k])[0];
  const lv=by('love'),no=by('no'),nm=f=>F[f].n;

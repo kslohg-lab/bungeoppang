@@ -4,7 +4,7 @@
    🚚 이사 방식: 받는 쪽이 번호를 쓰면 xfer_done/{번호_보낸사람}을 남기고, 보낸 쪽은 다음에 확인할 때 자기 기록을 잠가요(새로 시작).
    번호는 한 번에 하나만: 새 번호를 받으면 이전 번호는 지워요. 이전 번호가 이미 쓰였다면 새 번호를 만들 수 없어요. */
 import {CFG} from './firebase-config.js';
-const KEYS=['bungeoppang2Pub1','bpShopPubV1','bpNewsSeen','bpMedal'],TTL=15*60*1000,OUT='bpXferOut';
+const KEYS=['bungeoppang2Pub1','bpShopPubV1','bpNewsSeen','bpMedal','bpBizDay'/* 🔔 하루 장사 */],TTL=15*60*1000,OUT='bpXferOut';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 window.XFER={off:true};
 if(CFG&&CFG.apiKey&&CFG.projectId){window.XFER={off:true,pending:true};
@@ -40,7 +40,7 @@ if(CFG&&CFG.apiKey&&CFG.projectId){window.XFER={off:true,pending:true};
      await deleteDoc(r).catch(()=>{});return true},
     /* 보낸 번호가 쓰였는지 확인 → 쓰였으면 이 기기 기록을 잠그고(지우고) 새로고침 */
     async check(){const pv=pend();if(!pv)return false;let done=false;try{done=(await getDoc(doc(db,'xfer_done',pv.c+'_'+pv.u))).exists()}catch(e){return false}
-     if(done){window.__noStore=true;ls(OUT,null);ls(KEYS[0],null);ls(KEYS[1],null);ls('bpMovedNote','1');setTimeout(()=>location.reload(),50);return true}
+     if(done){window.__noStore=true;ls(OUT,null);ls(KEYS[0],null);ls(KEYS[1],null);ls('bpBizDay',null);ls('bpMovedNote','1');setTimeout(()=>location.reload(),50);return true}
      if(Date.now()-pv.t>TTL+60000)ls(OUT,null);return false}};
    const pend=()=>{try{return JSON.parse(ls(OUT)||'null')}catch(e){return null}};
    let wt=null;function watch(){if(wt)return;wt=setInterval(()=>{if(!pend()){clearInterval(wt);wt=null;return}if(!document.hidden)X.check()},60000)}

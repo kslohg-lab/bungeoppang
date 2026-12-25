@@ -36,7 +36,7 @@ function css(k,v){const h='html[data-th="'+k+'"] ';return[
  /* 새 UI 칸들 */
  h+'.flow,'+h+'.prc,'+h+'.uc,'+h+'.srow,'+h+'.cur,'+h+'.lgb,'+h+'.gl3 div,'+h+'.chip{background:'+v.so+'}',h+'.flow .nd,'+h+'.inf{background:'+v.cd+';color:'+v.tx+'}',h+'.seg{background:'+v.so2+'}',h+'.uc.hot,'+h+'.flow .nd.red{background:'+v.hi+'}',h+'.gl3 div.ok,'+h+'.chip.ok{background:'+v.eq+';color:'+v.tx+'}',h+'.nx{border-color:'+v.so2+'}',h+'.dots i{background:'+v.so2+'}',h+'.lbar{background:'+v.so2+'}',h+'.hero{background:'+v.so+'}',h+'.more{background:transparent;box-shadow:none}',h+'.seg button{background:transparent;box-shadow:none}',h+'.seg button.on{background:#ffc94a;color:#4a3010}',h+'.ub{background:#ffc94a;box-shadow:0 3px 0 #d9a020;color:#4a3010}',h+'.ub.no{background:'+v.so2+';box-shadow:0 3px 0 '+v.sh+';color:'+(v.tx<'#8'?'#6a6a6a':'#a8a8a8')+'}',h+'.ub.done{background:'+v.eq+';box-shadow:0 3px 0 '+v.sh+';color:'+v.tx+'}',h+'.nk div.on{background:'+v.hi+'}',
  /* 연한 색 버튼(초록·분홍·노랑)은 바탕을 그대로 두고 글자만 진하게 */
- h+'.bkg,'+h+'#biz,'+h+'#happ,'+h+'#nbs,'+h+'#nst,'+h+'#nms,'+h+'#str,'+h+'#vlk,'+h+'.big.alt,'+h+'#bk,'+h+'#qbk,'+h+'.debt{color:#4a3010}',
+ h+'.bkg,'+h+'#biz,'+h+'#happ,'+h+'#hdj,'+h+'#nbs,'+h+'#nst,'+h+'#nms,'+h+'#str,'+h+'#vlk,'+h+'.big.alt,'+h+'#bk,'+h+'#qbk,'+h+'.debt{color:#4a3010}',
  h+'[data-thb]{box-shadow:0 3px 0 '+v.sh+'}'].join('\n')+(k==='black'?'\n'+blackFix(h):'')}
 /* 12/8 점검(사용자 '배경과 글자·버튼 색이 같은 게 있는지'): 블랙은 글자가 밝은색이라, 화면 코드가 밝은 바탕을 직접 준 칸(달력·수습생 카드·코치 말풍선·로그인 버튼 등)에서 글자가 안 보였음 → 그런 칸은 진한 글자.
    경영 카드 글자(Lv·알바 줄·+수입 초록)도 밝은 바탕용 색이라 어두운 카드에선 안 보였음 → 밝게 */
@@ -75,7 +75,7 @@ function nightCss(){const h='html[data-th="night"] ';const P=(sel)=>sel.split(',
  P('.tab.on,.rtabs button.on,#dtabs button.on,.seg button.on,.ub')+'{background:#f1dcb0;color:'+DK+';box-shadow:0 3px 0 #c4a072}',P('.uc.hot')+'{box-shadow:0 0 0 3px #d98e70}',
  P('.seg button')+'{background:transparent;box-shadow:none;color:'+DK+'}',P('.more')+'{background:transparent;box-shadow:none}',
  P('.big.no,.it button.no,.ub.no')+'{background:#4a4f6e;color:#d2d7ee;box-shadow:0 4px 0 #2c3050}',P('.ub.done')+'{background:#dcebc0;color:'+DK+'}',
- P('.big.alt')+'{color:#1f3a4a}',P('.bkg,#biz,#happ,#nbs,#nst,#nms,#str,#vlk,#bk,#qbk,.debt')+'{color:#4a3010}',
+ P('.big.alt')+'{color:#1f3a4a}',P('.bkg,#biz,#happ,#hdj,#nbs,#nst,#nms,#str,#vlk,#bk,#qbk,.debt')+'{color:#4a3010}',
  /* 집 화면 아래 판 · 꾸미기 판 · 길거리 판 = 남색 */
  P('#hm .pn,#dc .pn,#stbot,#stnm,#vbot,#vnm,#zf')+'{background:'+NB+';color:'+LT+';box-shadow:0 0 0 2px #2c3560,0 -6px 24px rgba(0,0,0,.25)}',
  P('#dsub button')+'{background:'+CR+';box-shadow:0 2px 0 #c99a52}',P('#dsub button.on')+'{background:'+DK+';color:'+GD+'}',
