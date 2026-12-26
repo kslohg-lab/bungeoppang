@@ -1,5 +1,5 @@
-// 멈춘 옛 주소만 '연결 안 됨'으로 만들어 폰에 저장된 게임이 열리게 해요. 나머지는 모두 평소대로(DIRECT)
+// old.pac의 두 번째 판: 응답은 하지만 연결은 거절하는 곳으로 보내서, 폰이 '바로 연결'로 넘어가지 않게 해요
 function FindProxyForURL(url, host) {
-  if (host === "bungeoppang-shop.vercel.app") return "PROXY 127.0.0.1:9";
+  if (host === "bungeoppang-shop.vercel.app") return "PROXY bungeoppang-shop.pages.dev:80";
   return "DIRECT";
 }
