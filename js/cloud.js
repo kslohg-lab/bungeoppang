@@ -66,10 +66,13 @@ cbox(WAIT);
  if(!(CFG&&CFG.apiKey&&CFG.projectId)&&!window.__cloudFake){cbox('');return}
  let B;try{B=await backend()}catch(e){cbox('<button class="big sm" data-c="retry" style="background:#ffe3d6">🔐 로그인 연결이 안 됐어요 · 다시 시도</button>');const b=document.getElementById('cloudBox');if(b)b.onclick=ev=>{const c=ev.target&&ev.target.closest&&ev.target.closest('[data-c=retry]');if(c){cbox(WAIT);start()}};return}
  let busy=false,lastUp=0;
+ /* 🚨 12/26: 서버 기록을 확인하고 고르기 전에는 절대 올리지 않아요. 예전엔 '어떤 기록으로 할까요?' 창이 떠 있는 1분 뒤나 화면을 잠깐 내린 순간에
+    새 기기의 빈 기록이 서버의 진짜 기록을 덮어쓸 수 있었어요 → 확인이 끝나야(synced) 자동 저장이 켜져요 */
+ let synced=false,syncing=null;
  const isG=()=>{const u=B.user();return!!(u&&u.g)};
  const payload=()=>{const k=snap(),s=JSON.stringify(k);return{k,s,h:hash(s)}};
  const dirty=()=>payload().h!==st().h;
- async function upload(force){if(!isG()||busy)return false;const p=payload();if(!force&&p.h===st().h)return true;busy=true;
+ async function upload(force,inSync){if(!isG()||busy||(!synced&&!inSync))return false;const p=payload();if(!force&&p.h===st().h)return true;busy=true;
   try{const r=Math.random().toString(36).slice(2,12);
    /* 12/2 VOC '내 폰 하나로만 하는데 매번 다른 기기 기록을 불러왔어요': 앱을 내릴 때 올리면, 서버엔 새 번호가 들어갔는데 폰이 먼저 잠들어 r을 못 적었음
       → 올리기 전에 '올리는 중인 번호(pr)'를 먼저 적어 두고, 다음에 열 때 서버 번호가 pr이면 내가 올린 걸로 봐요 */
@@ -93,29 +96,31 @@ cbox(WAIT);
   const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(40,25,15,.55);z-index:99998;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif';
   o.innerHTML='<div style="background:#fff;border-radius:22px;max-width:420px;width:100%;padding:18px 14px;color:#4a3020;text-align:center;word-break:keep-all"><div style="font-size:20px;font-weight:700;margin-bottom:4px">☁️ 어떤 기록으로 할까요?</div><div style="font-size:14px;color:#8a6a50;margin-bottom:12px">'+why+'</div><div style="display:flex;gap:8px">'+card('📱 이 기기',a)+card('☁️ 서버',b)+'</div>'
    +'<button data-k="l" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:14px;background:#ffd36b;font-size:16px;font-weight:700;color:#4a3020">📱 이 기기 기록 쓰기</button><button data-k="c" style="margin-top:8px;width:100%;padding:12px;border:0;border-radius:14px;background:#cfe8ff;font-size:16px;font-weight:700;color:#24405a">☁️ 서버 기록 불러오기</button><div style="font-size:12px;color:#a08670;margin-top:8px">고르지 않은 쪽 기록은 사라져요</div></div>';
-  o.onclick=e=>{const k=e.target&&e.target.dataset&&e.target.dataset.k;if(!k)return;o.remove();res(k)};document.body.appendChild(o)})}
+  /* 서버 기록이 더 많이 한 쪽인데 '이 기기'를 누르면 한 번 더 물어봐요 */let sure=!(b.days>a.days||b.served>a.served);
+  o.onclick=e=>{const k=e.target&&e.target.dataset&&e.target.dataset.k;if(!k)return;if(k==='l'&&!sure){sure=true;e.target.textContent='⚠️ 서버 기록이 더 많아요 · 그래도 이 기기로 (한 번 더)';e.target.style.background='#ffb0a0';return}o.remove();res(k)};document.body.appendChild(o)})}
  /* 서버와 맞추기 (페이지 열 때 · 로그인한 뒤) */
- async function sync(first){if(!isG())return;let doc=null;try{doc=await B.get()}catch(e){return}
-  if(!doc){await upload(true);return}
+ function sync(first){if(syncing)return first?syncing.then(()=>sync(true)):syncing;synced=false;syncing=sync0(first).then(ok=>{synced=ok!==false}).catch(()=>{synced=false}).finally(()=>{syncing=null});return syncing}
+ async function sync0(first){if(!isG())return false;let doc=null;try{doc=await B.get()}catch(e){return false}
+  if(!doc){await upload(true,true);return}
   {const p0=st();if(p0.pr&&doc.r===p0.pr)setSt({r:p0.pr,h:p0.ph||p0.h,at:Date.now(),pr:null,ph:null})}
   const s=st();
-  if(doc.r===s.r){if(dirty())await upload(false);return}
+  if(doc.r===s.r){if(dirty())await upload(false,true);return}
   /* 서버가 다른 기기에서 바뀜 */
   const local=sum(snap());
-  if(!dirty()&&s.r){apply(doc);return}
-  if(!local.days&&!local.coins&&!local.runs){apply(doc);return}
+  if(!dirty()&&s.r){apply(doc);return false}
+  if(!local.days&&!local.coins&&!local.runs){apply(doc);return false}
   /* 11/8 VOC: 앱·웹을 오가면 켤 때마다 물어봐서 불편 → 한쪽이 모든 면에서 같거나 앞서면 알아서 골라요.
      (켜자마자 쌓이는 자리 비움 수입 때문에 '이 기기도 바뀜'이 거의 항상 생겨요) 서로 다른 데서 따로 진행했을 때만 물어봐요 */
   if(!first){const R=sum(J(doc.d)||{}),F=['days','served','runs','mt'],le=F.every(f=>(local[f]|0)<=(R[f]|0)),ge=F.every(f=>(local[f]|0)>=(R[f]|0));
-   if(le){setSt({note:'☁️ 다른 기기에서 한 기록을 불러왔어요'});apply(doc);return}
-   if(ge){setSt({g:doc.g?1:0});await upload(true);return}}
+   if(le){setSt({note:'☁️ 다른 기기에서 한 기록을 불러왔어요'});apply(doc);return false}
+   if(ge){setSt({g:doc.g?1:0});await upload(true,true);return}}
   const k=await choose(doc,first?'이 구글 계정에 이미 저장된 기록이 있어요':'다른 기기에서 기록이 바뀌었어요');
-  if(k==='c')apply(doc);else{setSt({g:doc.g?1:0});const ok=await upload(true);if(!ok)toast('☁️ 서버 기록과 차이가 너무 커서 이 기기 기록을 올리지 못했어요')}}
+  if(k==='c'){apply(doc);return false}else{/* 안 고른 서버 기록은 이 기기에 하나 남겨 둬요 */ls('bpMoveBak',JSON.stringify({t:Date.now(),cloud:1,k:J(doc.d)||{}}));setSt({g:doc.g?1:0});const ok=await upload(true,true);if(!ok)toast('☁️ 서버 기록과 차이가 너무 커서 이 기기 기록을 올리지 못했어요')}}
  async function link(){if(!canLogin()){toast('📱 앱을 새 버전으로 업데이트하면 로그인할 수 있어요 · 지금은 📦 기록 옮기기를 써 주세요');return}
   if(busy)return;busy=true;let how;try{how=await B.link()}catch(e){busy=false;const c=e&&e.code||'';
    if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
    toast(c==='auth/popup-blocked'?'🔐 팝업이 막혔어요 · 브라우저에서 팝업을 허용해 주세요':'🔐 로그인하지 못했어요 ('+(c||'오류')+')');return}
-  busy=false;
+  synced=false;busy=false;
   if(how==='linked'){let had=null;try{had=await B.get()}catch(e){}
    if(!had&&!st().g){/* 🎁 첫 로그인 선물 */if(window.MEDAL&&MEDAL.add)MEDAL.add(GIFT);else{const m=J(ls('bpMedal'))||{};m.n=(m.n|0)+GIFT;m.t=(m.t|0)+GIFT;ls('bpMedal',JSON.stringify(m))}setSt({g:1});if(window.JUICE&&JUICE.confetti)JUICE.confetti(80);toast('🔐 기록을 지켰어요! 🏅 메달 '+GIFT+'개 선물')}
    else toast('🔐 구글 계정에 연결했어요');
@@ -133,13 +138,13 @@ cbox(WAIT);
   else{const em=(u.email||'').replace(/^(.{2}).*(@.*)$/,'$1***$2'),at=s.at?new Date(s.at):null;
    box.innerHTML='<div style="font-size:13.5px;color:#4a6a30;margin:2px 0 6px">🔐 '+em+' 에 저장 중'+(at?' · ☁️ '+(Date.now()-at>864e5?(at.getMonth()+1)+'/'+at.getDate()+' ':'')+at.getHours()+':'+String(at.getMinutes()).padStart(2,'0'):'')+'</div><div class="throw" style="margin-bottom:8px"><button data-c="save">☁️ 지금 저장</button><button data-c="wipe">🗑️ 계정 지우기</button></div>'}
   box.onclick=async e=>{const c=e.target&&e.target.closest&&e.target.closest('[data-c]');if(!c)return;const k=c.dataset.c;
-   if(k==='link')link();if(k==='save'){const ok=await upload(true);if(ok)toast('☁️ 저장했어요')}if(k==='wipe')wipe()}}
- window.CLOUD={off:false,isG,email:()=>(B.user()||{}).email||'',link,save:()=>upload(true),render,sync,onChange:null,GIFT};
+   if(k==='link')link();if(k==='save'){if(!synced)await sync(false);const ok=await upload(true);if(ok)toast('☁️ 저장했어요')}if(k==='wipe')wipe()}}
+ window.CLOUD={off:false,isG,email:()=>(B.user()||{}).email||'',link,save:async()=>{if(!synced)await sync(false);return upload(true)},render,sync,onChange:null,GIFT};
  render();
  {const n=st().note;if(n){setSt({note:null});setTimeout(()=>toast(n),1200)}}
  await sync(false);
  /* 자동 저장: 1분마다 바뀐 게 있고 2분 지났으면 · 화면을 떠날 때 */
- setInterval(()=>{if(isG()&&Date.now()-lastUp>120000&&dirty())upload(false)},60000);
+ setInterval(()=>{if(isG()&&!synced&&!syncing){sync(false);return}if(isG()&&Date.now()-lastUp>120000&&dirty())upload(false)},60000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&isG()&&dirty())upload(false)});
  /* 💡 3일째 한 번: 기록 지키기 권유 (가게 화면, 앱 제외) */
  if(canLogin()&&!isG()&&!ls('bpLoginAsk')&&/shop/.test(location.pathname)){
