@@ -25,7 +25,7 @@ const G=[
  t:['벽 앞에 서 있었는데 아무도 저를 못 봤어요. 완벽해!','오늘은 붕어빵 색이 돼 봤어요. 하마터면 팔릴 뻔했어요.','이 가게를 그렸어요. 제목은 "제일 따뜻한 색"이에요.']},
 {k:'swan',n:'백조 발레리나 아라',s:'우아한 음악과 반짝이는 가구를 좋아해요',like:['piano','r_chair','r_stool','r_table','r_sofa','r_coach','throne','marble','pr_chair','pr_table','pr_sofa','pr_harp','pm_swan','p_swan','pm_music','pm_piano','lea_p','gtable'],
  t:['잠시 무대인 줄 알고 한 바퀴 돌았어요. 박수, 감사했어요.','발끝으로 걸었더니 아무도 안 깼어요. 알바생이 졸고 있던데요?','다음 공연 첫 줄 자리를 비워 둘게요. 꼭 보러 와 주세요.']},
-{k:'astro',n:'우주 생쥐 토토',s:'별과 달이 보이는 자리를 찾아요',like:['c_sky','c_night','sy_moon','sy_table','sy_box','sy_tree','sy_cloud','sy_mobile','sy_globe','galaxy','p_scope','pm_star','pm_aurora','pt_star'],
+{k:'astro',n:'우주 생쥐 토토',s:'별과 달이 보이는 자리를 찾아요',like:['c_sky','c_night','sy_moon','sy_table','sy_box','sy_tree','sy_cloud','sy_mobile','sy_globe','galaxy','p_scope','pm_star','pm_aurora','pt_star','bz_rocket'],
  t:['지구 착륙 성공! 치즈 맛 붕어빵 발견. 임무 계속함.','달에는 붕어빵 가게가 없음. 달 지점을 정식으로 건의함.','우주에서도 이 가게 불빛이 보임. 집에 갈 때 길잡이로 쓰는 중.']}
 ];
 const K={};G.forEach(g=>K[g.k]=g);
