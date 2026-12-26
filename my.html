@@ -36,21 +36,36 @@ async function backend(){if(window.__myFake)return window.__myFake;const V='http
  const [{initializeApp,getApps,getApp},A,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
  const app=getApps().some(a=>a.name==='[DEFAULT]')?getApp():initializeApp(CFG),auth=A.getAuth(app),db=F.getFirestore(app);await auth.authStateReady();
  return{in:async()=>{const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const c=await A.signInWithPopup(auth,p),nw=!!(A.getAdditionalUserInfo(c)||{}).isNewUser;await c.user.getIdToken(true);return nw},
-  read:async()=>{const s=await F.getDoc(F.doc(db,'saves',auth.currentUser.uid));return s.exists()?s.data():null},
+  read:async()=>{const s=await F.getDoc(F.doc(db,'saves',auth.currentUser.uid));return s.exists()?s.data():null},uid:()=>auth.currentUser.uid,
+  look:async()=>{const s=await F.getDoc(F.doc(db,'shops',auth.currentUser.uid));return s.exists()?s.data():null},
   out:async nw=>{try{if(nw&&auth.currentUser)await A.deleteUser(auth.currentUser);else await A.signOut(auth)}catch(e){try{await A.signOut(auth)}catch(x){}}}}}
+/* 🩹 12/26 서버 저장이 멈췄던 가게 되살리기: 저장(saves)보다 이웃에게 보이는 가게 모습(shops, 놓은 가구·층·벽지·등급 점수)이 더 새것이면 그 부분만 새것으로 채워요.
+   코인은 모습에 안 남아서, 폰 화면으로 확인한 분만 MAKE에 적어 그만큼 채워 줘요 (구글 로그인한 본인 uid에만) */
+const MAKE={sIT4juL2byeenF9RpjH69PKs8kx2:300000000/* 12/26 21:14 화면 298,769,875 */};
+function heal(k,S,uid){const s=J(k.bpShopPubV1);if(!s)return null;let ch=false;
+ if(S&&Array.isArray(S.fur)){const F={fur:[],fur2:[],fur3:[]},need={};S.fur.forEach(x=>{const m=/^(?:([23])\|)?(.+)$/.exec(String(x)),a=m[2].split(','),o={k:a[0],x:+a[1],y:+a[2],d:(+a[3])|0};if(a[4])o.s=+a[4];F['fur'+(m[1]||'')].push(o);need[o.k]=(need[o.k]|0)+1});
+  Object.assign(s,F);s.inv=s.inv||{};for(const n in need)s.inv[n]=Math.max(s.inv[n]|0,need[n]);
+  const e=S.eq||{};s.room=Math.max(s.room|0,S.room|0);s.eq=s.eq||{};s.own=s.own||{};['skin','shape','top','sign','awn','wall','floor','sL','sR','mas','lit','sky','fx'].forEach(q=>{if(e[q]==null)return;s.eq[q]=e[q]|0;s.own[q]=s.own[q]||[0];if(!s.own[q].includes(e[q]|0))s.own[q].push(e[q]|0)});if(e.cook!=null)s.cook=e.cook|0;
+  [['f2','f2w','eq2'],['f3','f3w','eq3']].forEach(([f,w,q])=>{if(e[f])s[f]=Math.max(s[f]|0,e[f]|0);if(e[w]!=null)s[q]=Object.assign({},s[q],{wall:Math.floor(e[w]/100),floor:e[w]%100})});
+  ['wall','floor'].forEach(q=>['eq2','eq3'].forEach(z=>{const v=s[z]&&s[z][q];if(v!=null&&!s.own[q].includes(v))s.own[q].push(v)}));
+  s.days=Math.max(s.days|0,e.hd|0);const gp=(s.served|0)+Math.floor((s.bizCust|0)/4);if((S.gp|0)>gp)s.bizCust=(s.bizCust|0)+((S.gp|0)-gp)*4;delete s.upH;ch=true}
+ if(MAKE[uid]&&(+s.coins||0)<MAKE[uid]){s.coins=MAKE[uid];ch=true}
+ if(ch)k.bpShopPubV1=JSON.stringify(s);return ch}
 async function ready(){const g=$('go');g.disabled=true;g.textContent='준비 중…';try{B=await backend();g.disabled=false;g.textContent='구글로 로그인'}catch(e){B=null;g.disabled=false;g.textContent='연결이 안 됐어요 · 다시 시도'}}
 $('go').onclick=async()=>{if(!B){ready();return}const g=$('go'),er=$('ge');er.textContent='';g.disabled=true;g.textContent='찾는 중…';let nw=false;
- try{nw=await B.in();doc=await B.read();const k=doc&&J(doc.d),s=k&&sum(k);
+ try{nw=await B.in();doc=await B.read();const k=doc&&J(doc.d);let healed=false,S=null;
+  if(k&&k.bpShopPubV1){/* 코인·메달은 먼저 서버 숫자를 넘지 않게 */const a=J(k.bpShopPubV1),m=J(k.bpMedal);if((+a.coins||0)>doc.c){a.coins=doc.c;k.bpShopPubV1=JSON.stringify(a)}if(m&&(m.n|0)>doc.m){m.n=doc.m;k.bpMedal=JSON.stringify(m)}
+   S=await B.look().catch(()=>null);const ms=t=>t&&t.toMillis?t.toMillis():0,old=S&&ms(S.ts)>ms(doc.t)+36e5;if(old)healed=heal(k,S,B.uid())}
+  const s=k&&sum(k);if(k)doc.k=k;
   if(!s||!s.n){doc=null;await B.out(nw);er.textContent='이 구글 계정에는 저장된 가게가 없어요. 다른 계정으로 다시 해 보세요.'}
-  else{const t=doc.t&&doc.t.toDate?doc.t.toDate():null,p=n=>String(n).padStart(2,'0');s.c=Math.min(s.c,doc.c);s.m=Math.min(s.m,doc.m);row($('fr'),s,t?(t.getMonth()+1)+'월 '+t.getDate()+'일 '+p(t.getHours())+':'+p(t.getMinutes()):'');
-   const l=sum(here());$('fn').textContent=l.n?'지금 이 폰에 있는 가게 ('+l.n+') 대신 위 가게가 들어와요.':'';$('f').hidden=false;$('a').hidden=$('x').hidden=true;$('f').scrollIntoView({block:'center'})}}
+  else{const t=doc.t&&doc.t.toDate?doc.t.toDate():null,p=n=>String(n).padStart(2,'0');row($('fr'),s,t?(t.getMonth()+1)+'월 '+t.getDate()+'일 '+p(t.getHours())+':'+p(t.getMinutes()):'');
+   const l=sum(here());$('fn').textContent=(healed?'전체 저장은 위 날짜 것이고, 놓은 가구와 가게 모습은 '+(d=>(d.getMonth()+1)+'월 '+d.getDate()+'일 '+p(d.getHours())+':'+p(d.getMinutes()))(S.ts.toDate())+' 것으로 채웠어요. ':'')+(l.n?'지금 이 폰에 있는 가게 ('+l.n+') 대신 위 가게가 들어와요.':'');$('f').hidden=false;$('a').hidden=$('x').hidden=true;$('f').scrollIntoView({block:'center'})}}
  catch(e){const c=e&&e.code||'';if(!/popup-closed|cancelled-popup/.test(c))er.textContent=c==='auth/popup-blocked'?'창이 막혔어요. 브라우저에서 팝업을 허용해 주세요.':'로그인하지 못했어요. 잠시 뒤 다시 해 주세요. ('+(c||'오류')+')'}
  g.disabled=false;g.textContent='구글로 로그인'};
 $('no').onclick=async()=>{doc=null;await B.out(false);$('f').hidden=true;$('a').hidden=$('x').hidden=false};
 function done(){row($('dr'),sum(here()));$('d').hidden=false;$('a').hidden=$('x').hidden=$('f').hidden=true;scrollTo(0,0)}
-$('yes').onclick=()=>{if(!doc)return;const k=J(doc.d)||{};try{const old={};for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(/^(bp|bungeoppang)/.test(n)&&n!=='bpMoveBak'&&n!=='bpVgPh')old[n]=localStorage.getItem(n)}if(old.bpShopPubV1)localStorage.setItem('bpMoveBak',JSON.stringify({t:Date.now(),k:old}))}catch(e){}
- try{const s=J(k.bpShopPubV1);if(s&&(+s.coins||0)>doc.c){s.coins=doc.c;k.bpShopPubV1=JSON.stringify(s)}const m=J(k.bpMedal);if(m&&(m.n|0)>doc.m){m.n=doc.m;k.bpMedal=JSON.stringify(m)}
-  const main=['bpShopPubV1','bungeoppang2Pub1','bpMedal'];for(const n of main.concat(Object.keys(k).filter(n=>!main.includes(n))))if(k[n]!=null)try{localStorage.setItem(n,k[n])}catch(e){if(main.includes(n))throw e}
+$('yes').onclick=()=>{if(!doc||!doc.k)return;const k=doc.k;try{const old={};for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(/^(bp|bungeoppang)/.test(n)&&n!=='bpMoveBak'&&n!=='bpVgPh')old[n]=localStorage.getItem(n)}if(old.bpShopPubV1)localStorage.setItem('bpMoveBak',JSON.stringify({t:Date.now(),k:old}))}catch(e){}
+ try{const main=['bpShopPubV1','bungeoppang2Pub1','bpMedal'];for(const n of main.concat(Object.keys(k).filter(n=>!main.includes(n))))if(k[n]!=null)try{localStorage.setItem(n,k[n])}catch(e){if(main.includes(n))throw e}
   localStorage.setItem('bpCloud',JSON.stringify({r:doc.r,h:'',g:doc.g?1:0,at:doc.t&&doc.t.toMillis?doc.t.toMillis():Date.now()}));done()}
  catch(e){$('fn').textContent='이 폰에 저장하지 못했어요. 사파리 비공개 창이면 일반 창에서 다시 해 주세요. 서버 기록은 그대로 있어요.'}};
 let arm=false;$('nb').onclick=async()=>{const v=$('n').value.replace(/\D/g,''),er=$('ne'),b=$('nb');er.textContent='';if(v.length!==6){er.textContent='6자리 숫자를 넣어 주세요';return}
