@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>내 기록 찾기 · 붕어빵 가게</title><link rel="icon" href="img/icon-192.png">
+<!-- 🔎 12/26 옛 주소가 멈춰서 만든 '기록 찾기' 화면. 따라 하기 없이 바로 구글 로그인 / 옮기기 번호만.
+     ⚠️ 서버 기록은 읽기만 해요(여기서는 setDoc 안 씀). 이 폰에 있던 기록은 bpMoveBak에 남기고 바꿔요. -->
+<style>
+@font-face{font-family:Jua;src:url(font/jua-a.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#ffe9c9;font-family:Jua,"Noto Sans KR",system-ui,sans-serif;color:#4a3020;word-break:keep-all;-webkit-text-size-adjust:100%}
+main{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 26px) 18px 40px;text-align:center}
+h1{font-size:27px;margin:8px 0 6px;font-weight:400}p{font-size:17px;line-height:1.55;margin:8px 0}
+.c{background:#fffaf0;border:3px solid #f0c890;border-radius:22px;padding:18px 16px;margin:16px 0}
+button,a.b{display:block;width:100%;min-height:58px;border:0;border-radius:18px;font:inherit;font-size:20px;color:#4a3020;background:#ffd36b;box-shadow:0 4px 0 #d9a637;margin:12px 0 4px;padding:12px;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.55}button.g{background:#fff;box-shadow:0 4px 0 #d8c4a8}button.m{background:#bfeedd;box-shadow:0 4px 0 #8fcdb5}
+input{width:100%;height:62px;border:3px solid #f0c890;border-radius:16px;font:inherit;font-size:30px;letter-spacing:6px;text-align:center;color:#5a3a22;background:#fff;outline:none}
+.r{font-size:18px;line-height:1.7;text-align:left;background:#fff;border-radius:14px;padding:12px 16px;margin:10px 0}.r b{font-size:22px;font-weight:400;color:#c0501a}
+.e{color:#c02a2a;font-size:16px;min-height:20px}small{font-size:14px;color:#80614a;line-height:1.5;display:block;margin-top:8px}[hidden]{display:none!important}
+</style></head><body><main>
+<img src="img/icon-192.png" width="84" height="84" alt="" style="border-radius:20px">
+<h1>내 가게 기록 찾기</h1>
+<div id="kk" class="c" hidden><p>지금 화면에서는 구글 로그인이 안 돼요.<br><b>사파리나 크롬</b>에서 열어 주세요.</p><button id="kb">다른 브라우저로 열기</button><small id="kt"></small></div>
+<div id="a" class="c"><p>전에 구글 로그인을 했다면<br>그때 쓴 계정으로 로그인해 주세요.</p><button id="go" disabled>준비 중…</button><div class="e" id="ge"></div><small>로그인해도 바로 바뀌지 않아요. 찾은 가게를 먼저 보여 드려요.</small></div>
+<div id="f" class="c" hidden><p>이 가게가 맞나요?</p><div class="r" id="fr"></div><button id="yes">네, 이 가게로 이어 할게요</button><button id="no" class="g">아니요, 다른 계정으로 찾기</button><small id="fn"></small></div>
+<div id="x" class="c"><p>옮기기 번호를 받았다면</p><input id="n" inputmode="numeric" maxlength="7" placeholder="6자리"><button id="nb" class="m">번호로 받아 오기</button><div class="e" id="ne"></div></div>
+<div id="d" class="c" hidden><p style="font-size:21px">기록을 가져왔어요!</p><div class="r" id="dr"></div><a class="b" href="shop.html" style="text-align:center">내 가게로 가기</a><small>옛 아이콘은 이 가게가 잘 열리는 걸 확인한 뒤에 지워 주세요.</small></div>
+</main>
+<script type="module" src="js/xfer.js?v=5"></script>
+<script type="module">
+import {CFG} from './js/firebase-config.js';
+const $=i=>document.getElementById(i),J=s=>{try{return JSON.parse(s)}catch(e){return null}},get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},fmt=n=>Math.round(+n||0).toLocaleString('ko-KR'),
+ sum=(k)=>{const s=J(k.bpShopPubV1)||{},m=J(k.bpMedal)||{};return{n:s.name||'',c:+s.coins||0,d:s.days|0,v:s.served|0,m:m.n|0,f:((s.fur||[]).length+(s.fur2||[]).length+(s.fur3||[]).length)}},
+ row=(e,x,t)=>{e.textContent='';const b=document.createElement('b');b.textContent=x.n||'(가게 없음)';e.append(b);[['코인',fmt(x.c)],['메달',fmt(x.m)],['놓은 가구',fmt(x.f)+'개'],['대접한 손님',fmt(x.v)+'명']].concat(t?[['저장된 때',t]]:[]).forEach(r=>{e.append(document.createElement('br'),r[0]+'  '+r[1])})},
+ here=()=>({bpShopPubV1:get('bpShopPubV1'),bungeoppang2Pub1:get('bungeoppang2Pub1'),bpMedal:get('bpMedal')});
+const UA=navigator.userAgent||'',APP=/KAKAOTALK/i.test(UA)?'k':/Instagram|FBAN|FBAV|NAVER\(inapp|Line\//i.test(UA)?'o':'';
+if(APP){$('kk').hidden=false;$('a').hidden=true;$('kb').onclick=()=>{if(APP==='k')location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.split('#')[0]);else if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(()=>{$('kt').textContent='주소를 복사했어요. 사파리나 크롬에 붙여 넣어 주세요.'}).catch(()=>{});$('kt').textContent='안 열리면 이 주소를 사파리나 크롬에 적어 주세요: '+location.host+'/my'}}
+let B=null,doc=null;
+async function backend(){if(window.__myFake)return window.__myFake;const V='https://www.gstatic.com/firebasejs/10.8.0/';
+ const [{initializeApp,getApps,getApp},A,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
+ const app=getApps().some(a=>a.name==='[DEFAULT]')?getApp():initializeApp(CFG),auth=A.getAuth(app),db=F.getFirestore(app);await auth.authStateReady();
+ return{in:async()=>{const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const c=await A.signInWithPopup(auth,p),nw=!!(A.getAdditionalUserInfo(c)||{}).isNewUser;await c.user.getIdToken(true);return nw},
+  read:async()=>{const s=await F.getDoc(F.doc(db,'saves',auth.currentUser.uid));return s.exists()?s.data():null},
+  out:async nw=>{try{if(nw&&auth.currentUser)await A.deleteUser(auth.currentUser);else await A.signOut(auth)}catch(e){try{await A.signOut(auth)}catch(x){}}}}}
+async function ready(){const g=$('go');g.disabled=true;g.textContent='준비 중…';try{B=await backend();g.disabled=false;g.textContent='구글로 로그인'}catch(e){B=null;g.disabled=false;g.textContent='연결이 안 됐어요 · 다시 시도'}}
+$('go').onclick=async()=>{if(!B){ready();return}const g=$('go'),er=$('ge');er.textContent='';g.disabled=true;g.textContent='찾는 중…';let nw=false;
+ try{nw=await B.in();doc=await B.read();const k=doc&&J(doc.d),s=k&&sum(k);
+  if(!s||!s.n){doc=null;await B.out(nw);er.textContent='이 구글 계정에는 저장된 가게가 없어요. 다른 계정으로 다시 해 보세요.'}
+  else{const t=doc.t&&doc.t.toDate?doc.t.toDate():null,p=n=>String(n).padStart(2,'0');s.c=Math.min(s.c,doc.c);s.m=Math.min(s.m,doc.m);row($('fr'),s,t?(t.getMonth()+1)+'월 '+t.getDate()+'일 '+p(t.getHours())+':'+p(t.getMinutes()):'');
+   const l=sum(here());$('fn').textContent=l.n?'지금 이 폰에 있는 가게 ('+l.n+') 대신 위 가게가 들어와요.':'';$('f').hidden=false;$('a').hidden=$('x').hidden=true;$('f').scrollIntoView({block:'center'})}}
+ catch(e){const c=e&&e.code||'';if(!/popup-closed|cancelled-popup/.test(c))er.textContent=c==='auth/popup-blocked'?'창이 막혔어요. 브라우저에서 팝업을 허용해 주세요.':'로그인하지 못했어요. 잠시 뒤 다시 해 주세요. ('+(c||'오류')+')'}
+ g.disabled=false;g.textContent='구글로 로그인'};
+$('no').onclick=async()=>{doc=null;await B.out(false);$('f').hidden=true;$('a').hidden=$('x').hidden=false};
+function done(){row($('dr'),sum(here()));$('d').hidden=false;$('a').hidden=$('x').hidden=$('f').hidden=true;scrollTo(0,0)}
+$('yes').onclick=()=>{if(!doc)return;const k=J(doc.d)||{};try{const old={};for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(/^(bp|bungeoppang)/.test(n)&&n!=='bpMoveBak'&&n!=='bpVgPh')old[n]=localStorage.getItem(n)}if(old.bpShopPubV1)localStorage.setItem('bpMoveBak',JSON.stringify({t:Date.now(),k:old}))}catch(e){}
+ try{const s=J(k.bpShopPubV1);if(s&&(+s.coins||0)>doc.c){s.coins=doc.c;k.bpShopPubV1=JSON.stringify(s)}const m=J(k.bpMedal);if(m&&(m.n|0)>doc.m){m.n=doc.m;k.bpMedal=JSON.stringify(m)}
+  const main=['bpShopPubV1','bungeoppang2Pub1','bpMedal'];for(const n of main.concat(Object.keys(k).filter(n=>!main.includes(n))))if(k[n]!=null)try{localStorage.setItem(n,k[n])}catch(e){if(main.includes(n))throw e}
+  localStorage.setItem('bpCloud',JSON.stringify({r:doc.r,h:'',g:doc.g?1:0,at:doc.t&&doc.t.toMillis?doc.t.toMillis():Date.now()}));done()}
+ catch(e){$('fn').textContent='이 폰에 저장하지 못했어요. 사파리 비공개 창이면 일반 창에서 다시 해 주세요. 서버 기록은 그대로 있어요.'}};
+let arm=false;$('nb').onclick=async()=>{const v=$('n').value.replace(/\D/g,''),er=$('ne'),b=$('nb');er.textContent='';if(v.length!==6){er.textContent='6자리 숫자를 넣어 주세요';return}
+ const l=sum(here());if(l.n&&!arm){arm=true;b.textContent='이 폰의 '+l.n+' 대신 받아요 · 한 번 더';return}
+ b.disabled=true;b.textContent='받는 중…';for(let i=0;i<40&&!(window.XFER&&!XFER.off);i++)await new Promise(r=>setTimeout(r,250));
+ try{if(!window.XFER||XFER.off)throw new Error('net');await XFER.recv(v);done()}catch(e){const m=e&&e.message;er.textContent=m==='none'?'번호가 맞지 않거나 이미 쓴 번호예요':m==='old'?'15분이 지난 번호예요. 새 번호를 받아 주세요':'지금은 받지 못했어요. 인터넷을 확인하고 다시 해 주세요'}
+ arm=false;b.disabled=false;b.textContent='번호로 받아 오기'};
+ready();
+</script></body></html>
