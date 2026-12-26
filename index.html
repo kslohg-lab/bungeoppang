@@ -5,7 +5,7 @@
 window.BPTEST=/\.bungeoppang-shop\.pages\.dev$/i.test(location.hostname);
 if(window.BPTEST){try{if(!sessionStorage.getItem('bpTestS')){localStorage.clear();sessionStorage.setItem('bpTestS','1')}}catch(e){}
  addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.innerHTML='🧪 테스트 서버 · 실제 서버에 안 남아요 <button style="margin-left:6px;height:20px;padding:0 8px;font:700 11px sans-serif;border:0;border-radius:10px;background:#fff;color:#7b3fe4;box-shadow:none;vertical-align:middle">🔄 처음부터</button>';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#7b3fe4;color:#fff;font:600 12px sans-serif;text-align:center;padding:2px 0;opacity:.92';d.querySelector('button').onclick=function(e){e.stopPropagation();try{localStorage.clear();sessionStorage.removeItem('bpToShop');sessionStorage.setItem('bpTestGo','1')}catch(x){}location.href='/'};document.body.appendChild(d)})}</script>
-<meta charset="utf-8"><script src="js/move.js?v=3"></script><script>/* 📱 11/11 앱·홈 화면 앱으로 열면 가게부터 (도전장·공유 링크, 가게에서 🔥 챌린지로 온 건 그대로)
+<meta charset="utf-8"><script src="js/move.js?v=4"></script><script>/* 📱 11/11 앱·홈 화면 앱으로 열면 가게부터 (도전장·공유 링크, 가게에서 🔥 챌린지로 온 건 그대로)
    🆕 12/2 웹으로 와도 챌린지를 한 판도 안 한 사람은 가게부터 (세션에 한 번): 기기 132대 기록에서 첫 화면이 가게면 62%, 챌린지면 34%가 다음 날 다시 옴 · 가게를 만든 사람 74% vs 아무것도 안 한 사람 9% */
 (function(){try{sessionStorage.setItem('bpCh','1')}catch(e){}try{var q0=location.search,sh=null,c0=null;try{sh=JSON.parse(localStorage.getItem('bpShopPubV1')||'null')}catch(e){}try{c0=JSON.parse(localStorage.getItem('bungeoppang2Pub1')||'null')}catch(e){}
 /* ⚡ 12/13 처음 온 사람(가게도 챌린지도 처음)은 가게로 보내지 않고 여기서 단판 따라 하기부터 */
@@ -152,12 +152,12 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 <script src="js/hd.js?v=1"></script><script src="js/art.js?v=50"></script>
 <script src="js/filter.js?v=1"></script>
 <script src="js/share.js?v=5"></script>
-<script src="js/news.js?v=291"></script>
+<script src="js/news.js?v=292"></script>
 <script src="js/install.js?v=9"></script>
-<script src="js/challenge.js?v=318"></script>
+<script src="js/challenge.js?v=319"></script>
 <script src="js/hide.js?v=1"></script>
 <script type="module" src="js/lb.js?v=15"></script>
 <script type="module" src="js/xfer.js?v=5"></script>
 <script type="module" src="js/cloud.js?v=8"></script>
-<script src="js/upd.js?v=15"></script>
+<script src="js/upd.js?v=16"></script>
 </body></html>

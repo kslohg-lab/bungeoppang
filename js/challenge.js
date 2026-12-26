@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.69.0';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.69.1';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -259,12 +259,23 @@ $('sm1').onclick=()=>openLb(0);$('sm2').onclick=()=>{toMenu();toast('판은 저�
 $('o4').onclick=()=>{if(lastMode==='quick')openQlb();else openLb(0)};$('o1').onclick=()=>{if(lastMode==='quick')startQuick();else startRun('week')};$('o3').onclick=toMenu;
 /* ---------- 닉네임 ---------- */
 let nickFrom=null;
+/* 🏆 12/26 VOC 최지우 '처음 온 사람은 챌린지 설정에서 닉네임을 정해야만 순위에 올라가요': 첫날엔 가게 이름만 짓고 닉네임은 안 물어봐서 점수가 안 올라갔음
+   → 닉네임이 없으면 가게 이름을 그대로 쓰고, 이번 주에 이미 낸 최고 점수도 바로 올려요. 직접 정하기 전까지는(nickA) 가게 이름을 따라가요 */
+const shopNick=()=>{try{const n=cleanNick((JSON.parse(localStorage.getItem('bpShopPubV1')||'null')||{}).name||'');return n&&!BADW.bad(n)?n:''}catch(e){return''}};
+async function sendMine(){const lb=await waitLB();if(!lb||!save.nick)return false;const w=wid(),n=save.nick,q=save.q,k=save.week,u=save.sub;let ok=false;
+ if(q&&q.w===w&&q.sc>0&&lb.qsubmit)ok=await lb.qsubmit({w,n,sc:q.sc,lv:q.lv,t:q.t});
+ const o=u&&u.id===w?{st:u.stage,net:u.net,live:!!u.live}:k&&k.id===w&&k.stage>0?{st:k.stage,net:k.net,live:false}:null;
+ if(o){const r=await lb.submit({w,n,st:o.st,net:o.net,live:o.live,lg:null});if(r){ok=true;if(!(save.sub&&save.sub.id===w)){if(save.sub&&save.sub.id)save.subPrev=save.sub;save.sub={id:w,stage:o.st,net:o.net,live:false};store()}}}
+ return ok}
+function autoNick(){if(save.nick&&!save.nickA||!save.tut&&!(save.qruns>0)&&!(save.runs>0))return;const n=shopNick();if(!n||n===save.nick)return;save.nick=n;save.nickA=1;store();if(scr==='menu')renderMenu();
+ sendMine().then(ok=>{if(ok&&scr==='menu')toast('🏆 순위에 '+n+' 이름으로 올렸어요')})}
+addEventListener('pageshow',e=>{if(e.persisted)autoNick()});
 function cleanNick(t){return String(t).replace(/[\u0000-\u001f\u007f<>&"\\]/g,'').replace(/\s+/g,' ').trim().slice(0,10)}
 function openNick(first){nickFrom=first==='after'?'after':first?'first':scr==='over'?'over':'menu';$('nkx').style.display=first===true?'none':'block';$('nkx').textContent=nickFrom==='after'?'나중에 할게요':'취소';$('nkh').textContent=nickFrom==='after'?(run&&run.stage>0&&run.mode==='week'?'🏆 '+run.stage+'단계! 순위표에 올릴 이름을 정해요':'🏆 순위표에 보일 이름을 정해요'):first?'처음이네요! 순위표에 보일 이름을 정해요':'닉네임 바꾸기';
  $('nki').value=save.nick||'붕어빵'+(10+Math.floor(Math.random()*90));$('nke').textContent='';show('nick');setTimeout(()=>{try{$('nki').focus();$('nki').select()}catch(e){}},50)}
 $('nk1').onclick=()=>{const n=cleanNick($('nki').value);if(n.length<1){$('nke').textContent='한 글자 이상 써 주세요';return}if(BADW.bad(n)){$('nke').textContent='다른 닉네임을 써 주세요 🙏';return}
- const ch=n!==save.nick;save.nick=n;store();
- const lb=LB();if(ch&&lb&&save.sub.id===wid())lb.submit({w:save.sub.id,n,st:save.sub.stage,net:save.sub.net,live:!!save.sub.live,lg:null});
+ const ch=n!==save.nick;save.nick=n;delete save.nickA;store();
+ if(ch&&nickFrom!=='after')sendMine();
  if(nickFrom==='after'){scr='over';show('over');if(lastMode==='quick'&&lastQ&&lastQ.w===wid()&&lastQ.sc>0&&LB()&&LB().qsubmit){const q0=qWk(),Q=lastQ.sc>=q0.sc?lastQ:null;const lb2=LB();Promise.resolve(Q?lb2.qsubmit({w:Q.w,n,sc:Q.sc,lv:Q.lv,t:Q.t,seed:Q.seed,lg:Q.lg}):q0.sc?lb2.qsubmit({w:q0.w,n,sc:q0.sc,lv:q0.lv,t:q0.t}):null).then(()=>lb2.qrank(wid(),Math.max(lastQ.sc,q0.sc))).then(k=>{if(scr==='over')$('ork').textContent='🏆 이번 주 무한 굽기 '+k+'위'}).catch(()=>{});toast('🏆 무한 굽기 순위에 올렸어요!');return}if(run&&run.over&&run.mode==='week'&&run.stage>0&&LB()){rankInto('ork',submit(true,true),'over');toast('🏆 순위표에 올렸어요!')}else toast('🙂 반가워요, '+n+'님!');return}
  toMenu();if(nickFrom==='first'){if(!showInvite())setTimeout(()=>{if(!save.tut)startTut(false)},300)}else if(ch)toast('닉네임: '+n)};
 $('nki').addEventListener('keydown',e=>{if(e.key==='Enter')$('nk1').click()});
@@ -469,5 +480,5 @@ fit();renderMenu();toQm();{const go=new URLSearchParams(location.search).get('go
 if(inApp()&&!save.tut&&!(save.qruns>0)&&!INSTALL.standalone())fun('v2');
 /* 12/24: 처음 온 사람이 앱(c0)인지 아이폰 웹(s0)인지 — 나머지는 안드로이드·PC 웹 */if(window.BPFIRST)try{if(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform())fun('c0');else if(INSTALL.ios)fun('s0')}catch(e){}
 if(showQinv()){}else if(window.BPFIRST&&!save.tut&&!(save.qruns>0)&&!inv){NEWS.check(true);setTimeout(()=>{if(scr==='menu')startTut(false,true)},150)}
-else if(!save.nick&&!save.tut){NEWS.check(true);if(!showInvite())openWel();INSTALL.nudge(false)}else if(showInvite()){}else if(oldRun){store();toast('규칙이 새로 바뀌어서 이번 판은 처음부터 해요')}else if(!NEWS.check(false))newWeek();INSTALL.nudge(!!save.nick||!!save.tut);setTimeout(()=>rankReward(0),2500);setTimeout(()=>qRankReward(0),4000);requestAnimationFrame(loop);
+else if(!save.nick&&!save.tut){NEWS.check(true);if(!showInvite())openWel();INSTALL.nudge(false)}else if(showInvite()){}else if(oldRun){store();toast('규칙이 새로 바뀌어서 이번 판은 처음부터 해요')}else if(!NEWS.check(false))newWeek();INSTALL.nudge(!!save.nick||!!save.tut);setTimeout(autoNick,600);setTimeout(()=>rankReward(0),2500);setTimeout(()=>qRankReward(0),4000);requestAnimationFrame(loop);
 })();
