@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.69.10';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.70.0';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -27,7 +27,7 @@ const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',
 const cpOK=()=>save.cp&&save.cp.wid===wid()&&save.cp.run&&save.cp.run.sv===B.SIMV;
 const clone=o=>JSON.parse(JSON.stringify(o));
 function startFromCp(){if(!cpOK())return;au();run=clone(save.cp.run);pityApply();save.runs++;save.run={run};store();startDay();toast('🔁 '+(save.cp.stage+1)+'단계부터 다시! 화이팅 🔥')}
-function renderMenu(){
+function renderMenu(){stnFill();
  if(save.run&&save.run.run&&save.run.run.over){run=save.run.run;record();save.run=null;store();run=null}
  const sr=save.run,wk=save.week.id===wid()?save.week:{stage:0,net:0};
  $('mw').innerHTML=(save.nick?'<span class="pill">🙂 '+esc(save.nick)+'</span>':'')+'<span class="pill">🏅 이번 주 '+wk.stage+'단계</span>';mus('menu');bkGift();if(window.MEDAL&&wk.stage)medalGet(wk.stage);if(window.MEDAL&&wid()>=MEDAL.WK)$('mw').innerHTML+='<a class="pill" href="shop.html?medal=1" style="background:#fff0c0;text-decoration:none;color:inherit">🏅 '+MEDAL.get().n+' 상점 ›</a>';{let sh=null;try{sh=JSON.parse(localStorage.getItem('bpShopPubV1'))}catch(e){}const dk=Math.floor((Date.now()+9*3600e3)/864e5);if(sh&&sh.name&&(!sh.att||(sh.att.last|0)<dk))$('mw').innerHTML+='<a class="pill" href="shop.html" style="background:#e8f4ff;text-decoration:none;color:inherit">📅 출석 선물 받기 ›</a>'}$('ver').textContent='v'+VER+' · 이번 주 판 #'+wid();
@@ -182,7 +182,7 @@ function endRun(res,kind){if(res&&!res.pass&&run.mode==='week'&&!run.giveUp&&!ru
 function ghostGet(d){const g=save.gh;return g&&g.w===wid()&&g.d?g.d[d]:undefined}
 function ghostSet(d,net){if(!run||run.mode!=='week')return;if(!save.gh||save.gh.w!==run.wid)save.gh={w:run.wid,d:{}};if(save.gh.d[d]==null||net>save.gh.d[d])save.gh.d[d]=net}
 /* 💪 응원 보너스: 같은 날 3번 떨어지면 −5%, 4번부터 −10% (20일차까지 · 40단계 규칙은 15일차까지) */
-const NEWR=()=>wid()>=B.V6_WK,pityP=()=>{const f=save.pf;return f&&f.wid===wid()&&f.d<=(NEWR()?15:20)&&f.n>=3?(f.n>=4?10:5):0};
+const NEWR=()=>wid()>=B.V6_WK,STN=w=>B.maxSt({mode:'week',wid:w==null?wid():w}),stnFill=()=>document.querySelectorAll('.stn').forEach(e=>{e.textContent=STN()}),pityP=()=>{const f=save.pf;return f&&f.wid===wid()&&f.d<=(NEWR()?15:20)&&f.n>=3?(f.n>=4?10:5):0};
 function pityApply(){const p=pityP();if(p&&run&&run.mode==='week'&&B.setPity)B.setPity(run,save.pf.d,p)}
 /* 떨어진 이유 한 줄 + 아깝다 */
 function failTip(res){if(!res)return'';const gap=res.cut-res.net;let h='<div class="sum" style="margin-top:6px;text-align:center">';
@@ -243,7 +243,7 @@ $('m1').onclick=()=>{au();const sr=save.run;if(sr&&sr.run&&!sr.run.over&&sr.run.
 $('m5').onclick=()=>{const sr=save.run;if(sr&&sr.run&&!sr.run.over&&sr.run.mode==='week'&&sr.run.wid===wid())ask($('m5'),'⚠️ 지금 판이 사라져요. 한 번 더!',()=>startRun('week'));else startFromCp()};
 function renderHow(){const wk=save.week.id===wid()?save.week:{stage:0,net:0};
  $('hw').innerHTML='<p class="ht"><b>🏅 내 기록</b></p><div class="sum">이번 주 판: <b>'+wk.stage+'단계</b> ('+fmt(wk.net)+'원)<br>전체 최고: <b>'+save.best.stage+'단계</b> · 도전 '+save.runs+'번 · 완주 '+save.clears+'번</div>'+
- '<p class="ht"><b>📖 이렇게 해요</b></p><div class="sum">• 하루는 90초! 번 돈이 <b>컷트라인</b>을 넘어야 다음 단계로 가요. 못 넘으면 끝!<br>• 아래에서 맛 고르기 → 빈 틀을 톡(반죽·속·덮개가 한 번에) → 앞면 굽기 → 뒤집기 → 꺼내기. <b style="color:#2a9a4a">초록 구간</b>에 누르면 좋은 빵이 돼요.<br>• <b>빵 등급</b>: 양면 모두 초록 구간 ✨<b>PERFECT</b>(값 ×1.4) · 한 면만 👍<b>GREAT</b>(×1.15) · 둘 다 노랑 🙂<b>GOOD</b> · 빨강은 😵<b>BURNT</b>(버려요)<br>• 손님을 톡 하면 좋은 빵부터 줘요. 평론가🎩는 PERFECT만 받아요. PERFECT를 이어서 주면 🔥콤보!<br>• 번 돈으로 업그레이드를 사요. <b>새 메뉴</b>는 비싸지만 굽기가 어렵고, <b>🫘 맛 강화</b>로 쉬운 맛의 값을 올릴 수도 있어요. 새 맛을 열면 손님 주문이 여러 맛으로 나뉘어요. 강화한 맛은 주문이 조금 더 들어와요.<br>• 틀은 최대 8개, 🍽️ 접시를 넓히면 미리 많이 구워 둘 수 있어요.<br>• 🃏 5단계마다 카드 3장 중 1장! ⚖️ <b>양날 카드</b>는 보너스가 크지만 손해도 있어요.<br>• 🧰 <b>10단계</b>부터 보조 칸: '+(wid()>=B.AS_WK?'🧊 여유 굽기(완벽 구간 +30%)':'🔮 눈치 반죽(손님이 원하는 맛 자동)')+' 또는 🙋 자동 서빙 중 하나, 5단계마다 바꿀 수 있어요.<br>'+(B.wkRule(wid())?'• 📅 <b>주간 규칙</b>: 매주 하나씩 바뀌어요 (축제 · 팥 · 장마 · 큰손 · 황금 · 한파 · 평론가 · 카드 부자). 이번 주: '+B.wkRule(wid()).e+' '+B.wkRule(wid()).n+'<br>':'')+''+(NEWR()?'• 🔥 접시에 둔 붕어빵은 식어요! 12초마다 한 등급씩 내려가고 40초가 지나면 🥶 식어서 값이 깎여요. 주문을 보고 제때 구워요.<br>':'')+'• 💪 같은 날('+(NEWR()?15:20)+'일차까지)에서 3번 떨어지면 다음 도전에 응원 보너스(컷트라인 −5~10%).<br>'+(NEWR()?'• 판은 <b>50단계</b>까지! 20단계부터 컷트라인이 가파르게 올라요. 50단계를 깬 사람끼리는':'• 51~60단계는 마지막 구간! 컷트라인이 가파르게 올라요. 60단계를 깬 사람끼리는')+' 누적 수익으로 겨뤄요.<br>• 🏅 <b>메달</b>: 이번 주 판에서 '+(NEWR()?'10단계 +5 · 20단계 +10 · 30단계 +15 · 40단계 +20 · 50단계 완주 +10':'10·20·30·40단계마다 +5, 50단계 +10, 60단계 완주 +20')+' (한 주 최대 '+(NEWR()?60:50)+'개). 🏆 지난 주 순위 보상: 1위 50 · 2~3위 30 · 4~10위 20 · 11~30위 10 · 그 밖 참가상 5 (월요일부터 들어오면 받아요). 메달로는 🏪 가게의 특별 스킨을 살 수 있어요 (곧 공개).<br>• 🎫 부활권: 탈락한 날을 한 번 더 해요. 미리 사 두거나, 탈락한 순간에 사도 돼요.<br>• 🔁 <b>체크포인트</b>: 10·20·30…단계를 통과하면 저장돼요. 예를 들어 27단계에서 탈락하면 21단계부터 다시 할 수 있어요 (그 주 판 안에서).<br>• 이번 주 판은 모두 같은 손님·날씨·이벤트로 겨뤄요. 🏆 순위표에서 친구들과 비교해요 (월요일 0시에 새로 시작).</div>'}
+ '<p class="ht"><b>📖 이렇게 해요</b></p><div class="sum">• 하루는 90초! 번 돈이 <b>컷트라인</b>을 넘어야 다음 단계로 가요. 못 넘으면 끝!<br>• 아래에서 맛 고르기 → 빈 틀을 톡(반죽·속·덮개가 한 번에) → 앞면 굽기 → 뒤집기 → 꺼내기. <b style="color:#2a9a4a">초록 구간</b>에 누르면 좋은 빵이 돼요.<br>• <b>빵 등급</b>: 양면 모두 초록 구간 ✨<b>PERFECT</b>(값 ×1.4) · 한 면만 👍<b>GREAT</b>(×1.15) · 둘 다 노랑 🙂<b>GOOD</b> · 빨강은 😵<b>BURNT</b>(버려요)<br>• 손님을 톡 하면 좋은 빵부터 줘요. 평론가🎩는 PERFECT만 받아요. PERFECT를 이어서 주면 🔥콤보!<br>• 번 돈으로 업그레이드를 사요. <b>새 메뉴</b>는 비싸지만 굽기가 어렵고, <b>🫘 맛 강화</b>로 쉬운 맛의 값을 올릴 수도 있어요. 새 맛을 열면 손님 주문이 여러 맛으로 나뉘어요. 강화한 맛은 주문이 조금 더 들어와요.<br>• 틀은 최대 8개, 🍽️ 접시를 넓히면 미리 많이 구워 둘 수 있어요.<br>• 🃏 5단계마다 카드 3장 중 1장! ⚖️ <b>양날 카드</b>는 보너스가 크지만 손해도 있어요.<br>• 🧰 <b>10단계</b>부터 보조 칸: '+(wid()>=B.AS_WK?'🧊 여유 굽기(완벽 구간 +30%)':'🔮 눈치 반죽(손님이 원하는 맛 자동)')+' 또는 🙋 자동 서빙 중 하나, 5단계마다 바꿀 수 있어요.<br>'+(B.wkRule(wid())?'• 📅 <b>주간 규칙</b>: 매주 하나씩 바뀌어요 (축제 · 팥 · 장마 · 큰손 · 황금 · 한파 · 평론가 · 카드 부자). 이번 주: '+B.wkRule(wid()).e+' '+B.wkRule(wid()).n+'<br>':'')+''+(NEWR()?'• 🔥 접시에 둔 붕어빵은 식어요! 12초마다 한 등급씩 내려가고 40초가 지나면 🥶 식어서 값이 깎여요. 주문을 보고 제때 구워요.<br>':'')+'• 💪 같은 날('+(NEWR()?15:20)+'일차까지)에서 3번 떨어지면 다음 도전에 응원 보너스(컷트라인 −5~10%).<br>'+(NEWR()?'• 판은 <b>'+STN()+'단계</b>까지! '+(STN()===30?18:20)+'단계부터 컷트라인이 가파르게 올라요. '+STN()+'단계를 깬 사람끼리는':'• 51~60단계는 마지막 구간! 컷트라인이 가파르게 올라요. 60단계를 깬 사람끼리는')+' 누적 수익으로 겨뤄요.<br>• 🏅 <b>메달</b>: 이번 주 판에서 '+(NEWR()?MEDAL.msOf(wid()).map(([a,n])=>a+'단계 '+(a===STN()?'완주 ':'')+'+'+n).join(' · '):'10·20·30·40단계마다 +5, 50단계 +10, 60단계 완주 +20')+' (한 주 최대 '+(NEWR()?60:50)+'개). 🏆 지난 주 순위 보상: 1위 50 · 2~3위 30 · 4~10위 20 · 11~30위 10 · 그 밖 참가상 5 (월요일부터 들어오면 받아요). 메달로는 🏪 가게의 특별 스킨을 살 수 있어요 (곧 공개).<br>• 🎫 부활권: 탈락한 날을 한 번 더 해요. 미리 사 두거나, 탈락한 순간에 사도 돼요.<br>• 🔁 <b>체크포인트</b>: '+(STN()===30?'10·20':'10·20·30…')+'단계를 통과하면 저장돼요. 예를 들어 27단계에서 탈락하면 21단계부터 다시 할 수 있어요 (그 주 판 안에서).<br>• 이번 주 판은 모두 같은 손님·날씨·이벤트로 겨뤄요. 🏆 순위표에서 친구들과 비교해요 (월요일 0시에 새로 시작).</div>'}
 $('m4').onclick=()=>{au();renderHow();show('how')};$('hx').onclick=()=>show(homeScr);
 $('m6').onclick=()=>{au();openLb(0)};
 $('qm1').onclick=()=>{fun('c8');startQuick()};$('qm6').onclick=()=>{au();openQlb()};$('ct5').onclick=()=>{au();to50()};$('ctq').onclick=()=>{};$('m0').onclick=()=>{au();toQm()};$('qm7').onclick=()=>$('m7').onclick();$('qm4').onclick=()=>$('m4').onclick();$('qm3').onclick=()=>$('m3').onclick();$('m7').onclick=()=>share();
@@ -269,7 +269,7 @@ async function sendMine(){const lb=await waitLB();if(!lb||!save.nick)return fals
  return ok}
 function autoNick(){if(save.nick&&!save.nickA||!save.tut&&!(save.qruns>0)&&!(save.runs>0))return;const n=shopNick();if(!n||n===save.nick)return;save.nick=n;save.nickA=1;store();if(scr==='menu')renderMenu();
  sendMine().then(ok=>{if(ok&&scr==='menu')toast('🏆 순위에 '+n+' 이름으로 올렸어요')})}
-addEventListener('pageshow',e=>{if(e.persisted)autoNick()});
+stnFill();document.addEventListener('visibilitychange',()=>{if(!document.hidden)stnFill()});addEventListener('pageshow',e=>{if(e.persisted)autoNick()});
 function cleanNick(t){return String(t).replace(/[\u0000-\u001f\u007f<>&"\\]/g,'').replace(/\s+/g,' ').trim().slice(0,10)}
 function openNick(first){nickFrom=first==='after'?'after':first?'first':scr==='over'?'over':'menu';$('nkx').style.display=first===true?'none':'block';$('nkx').textContent=nickFrom==='after'?'나중에 할게요':'취소';$('nkh').textContent=nickFrom==='after'?(run&&run.stage>0&&run.mode==='week'?'🏆 '+run.stage+'단계! 순위표에 올릴 이름을 정해요':'🏆 순위표에 보일 이름을 정해요'):first?'처음이네요! 순위표에 보일 이름을 정해요':'닉네임 바꾸기';
  $('nki').value=save.nick||'붕어빵'+(10+Math.floor(Math.random()*90));$('nke').textContent='';show('nick');setTimeout(()=>{try{$('nki').focus();$('nki').select()}catch(e){}},50)}
@@ -284,7 +284,7 @@ $('nkx').onclick=()=>{if(nickFrom==='after'){scr='over';show('over');return}toMe
 let lbWk=0,lbBusy=false;
 /* 📮 못 보냈던 점수를 나중에 보냈으면 내 기록(등수 보상용)도 맞춰요 */
 addEventListener('lb-sent',e=>{const o=e.detail;if(!o||!o.w)return;const sc=o.st*1000000000+o.net,cur=save.sub&&save.sub.id===o.w?save.sub.stage*1000000000+save.sub.net:-1;if(sc>cur){if(save.sub&&save.sub.id&&save.sub.id!==o.w)save.subPrev=save.sub;save.sub={id:o.w,stage:o.st,net:o.net,live:false};store()}});
-function openLb(wk){lbWk=wk;$('lbtabs').style.display='';$('lbtt').textContent='🏔️ 50단계 순위표';show('lb');renderLb()}
+function openLb(wk){lbWk=wk;$('lbtabs').style.display='';$('lbtt').textContent='🏔️ '+STN(wid()-(wk|0))+'단계 순위표';show('lb');renderLb()}
 async function renderQlb(L){const w=wid();$('lbh').textContent='⚡ 이번 주 무한 굽기 순위 · 한 판 최고 점수 · 월요일 0시에 새로 시작';
  let lb=LB();if(!lb&&!window.LB){L.innerHTML='<p class="ht">불러오는 중…</p>';lb=await waitLB(()=>scr!=='game'&&lbWk===2);if(scr==='game'||lbWk!==2)return}if(!lb||!lb.qtop){L.innerHTML='<p class="ht">순위표를 아직 연결하지 않았어요.</p>';return}
  L.innerHTML='<p class="ht">불러오는 중…</p>';let rows=null;try{rows=await lb.qtop(w)}catch(e){rows=null}if(scr==='game'||lbWk!==2)return;
@@ -389,7 +389,7 @@ function showInvite(){if(!inv)return false;const same=inv.w===wid();if(same&&!BA
  $('chl').style.display='block';inv=null;return true}
 /* 🗓️ 월요일: 새 주 판 알림 (한 주에 한 번) */
 function newWeek(){if(!(save.runs>0)||!save.week.id||save.week.id>=wid()||save.nwk===wid())return false;save.nwk=wid();store();
- $('nwb').innerHTML=(save.week.id===wid()-1?'지난 주':'지난번')+' 내 기록 <b style="font-size:24px;color:#e8642a">'+save.week.stage+'단계</b><br>'+(wid()===B.V6_WK?'🎢 이번 주부터 <b>50단계 새 규칙</b>! 붕어빵이 식어요 🥶<br>':'')+'새 손님 · 새 날씨 · 새 카드!'+(B.wkRule(wid())?'<br>📅 이번 주 규칙: '+B.wkRule(wid()).e+' <b>'+B.wkRule(wid()).n+'</b><br><small>'+B.wkRule(wid()).d+'</small>':'')+'<br>순위표도 0부터 다시 시작해요 🏁';scr='nwk';show('nwk');snd('pop');return true}
+ $('nwb').innerHTML=(save.week.id===wid()-1?'지난 주':'지난번')+' 내 기록 <b style="font-size:24px;color:#e8642a">'+save.week.stage+'단계</b><br>'+(wid()===B.V6_WK?'🎢 이번 주부터 <b>50단계 새 규칙</b>! 붕어빵이 식어요 🥶<br>':wid()>=B.V7_WK&&wid()<B.V7_WK+2?'🏔️ 이제 <b>30단계</b>가 끝이에요! 더 짧고, 뒤로 갈수록 짜릿해요<br>':'')+'새 손님 · 새 날씨 · 새 카드!'+(B.wkRule(wid())?'<br>📅 이번 주 규칙: '+B.wkRule(wid()).e+' <b>'+B.wkRule(wid()).n+'</b><br><small>'+B.wkRule(wid()).d+'</small>':'')+'<br>순위표도 0부터 다시 시작해요 🏁';scr='nwk';show('nwk');snd('pop');return true}
 $('nw1').onclick=()=>{toMenu();$('m1').click()};$('nw2').onclick=()=>toMenu();
 $('chl1').onclick=()=>{$('chl').style.display='none';au();if($('chl').dataset.q){delete $('chl').dataset.q;$('chl1').textContent='⚔️ 도전하기';if(!save.tut){startTut(true,true);return}startQuick();return}if(!save.tut){startTut(true);return}$('m1').click()};
 $('chl2').onclick=()=>{$('chl').style.display='none'};

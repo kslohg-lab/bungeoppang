@@ -33,6 +33,10 @@ const R={
  /* 2967주(11/9)부터 V6 (11/8 사용자: 일주일 당김): 50단계(처음 40 → 같은 날 50으로) · 식는 붕어빵(접시에 둔 시간 cool초마다 한 단계 아래, 마지막은 🥶 식음 값×coldM) · 주문 비율 더 완만 · 새 컷트라인 */
  maxStage6:50,cool:[12,24,40],coldM:.6,ordG6:1.12,fuOrd6:.06,
  cut6:[[1,1500],[2,1900],[3,2400],[4,3100],[5,4100],[8,6700],[10,10800],[12,14300],[14,24000],[16,38000],[18,62000],[20,88000],[25,165000],[30,245000],[35,310000],[40,390000],[45,450000],[50,520000]] /* 11/8 사용자: 40→50단계 (31~50을 완만하게 늘림 · 봇 expert 중앙 38→44, 완주 4/16 그대로) */,
+ /* 🏔️ 2974주(12/28 월)부터 V7 (12/26 사용자 '50단계는 재미없다, 30단계로 줄이고 난이도 조절'): 30단계 · 처음은 조금 쉽게, 18단계부터 가파르게.
+    근거 = 최근 5주 실제 기록 재생: 21단계 넘은 판의 중앙 순이익이 8~12단계에서 컷의 20배 넘음. 새 컷이면 30단계까지 간 22판 중 한 번도 안 막힌 판 14 (옛 컷 22) */
+ maxStage7:30,
+ cut7:[[1,1500],[2,1900],[3,2400],[4,3000],[5,3900],[8,5000],[10,8500],[12,12500],[14,22000],[16,52000],[18,105000],[20,160000],[25,270000],[30,390000]],
  ordG:1.9,ivBase:5.2,ivDay:.06,ivMin:2.9,emptyMax:4,maxStage:60,ticketMul:1.0,
  an:['🐶','🐱','🐰','🐻','🐼','🦊','🐯','🐸','🐵','🐧','🐹','🦁','🐿️','🍁','🦔','🦆','🐑','🦝','🦌','🦦','🦉','🐮','🐷','🐨'] /* 🍁 = 레서판다. 손님 동물은 그림만 달라요 (rng 한 번 그대로 → 기록 재생 같음) */
 };
@@ -41,9 +45,9 @@ function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15
 const hs=(s,d)=>{let h=Math.imul(2166136261^s,16777619);h=Math.imul(h^d,2246822507);h^=h>>>15;h=Math.imul(h,3266489917);h^=h>>>13;return h>>>0};
 const evOf=d=>d%5?null:d%25===0?'critic':(d/5)%2?'fest':'bomb';
 function cutOf(d,A){A=A||R.cut;if(d<=A[0][0])return A[0][1];for(let i=1;i<A.length;i++){if(d<=A[i][0]){const a=A[i-1],b=A[i];return a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0])}}const z=A[A.length-1];return z[1]*Math.pow(1.05,d-z[0])}
-const cutline=(d,v5,v6)=>{const ev=evOf(d);return Math.round(cutOf(d,v6?R.cut6:v5?R.cut5:null)*(ev?R.evCut[ev]:1)/50)*50};
+const cutline=(d,v5,v6,v7)=>{const ev=evOf(d);return Math.round(cutOf(d,v7?R.cut7:v6?R.cut6:v5?R.cut5:null)*(ev?R.evCut[ev]:1)/50)*50};
 /* 카드(사장님 인맥)까지 반영한 컷트라인 */
-const cutRun=(run,d)=>{const v=V5(run),k=run&&run.cards?cn(run,'cut'):0,db=run&&run.cards?cn(run,'debt'):0,pt=v&&run.pity&&run.pity.d===d?run.pity.p/100:0;let m=Math.max(.7,1-.05*k)*(1+.03*db)*(1-pt),v6=V6(run);return m!==1?Math.round(cutline(d,v,v6)*m/50)*50:cutline(d,v,v6)};
+const cutRun=(run,d)=>{const v=V5(run),k=run&&run.cards?cn(run,'cut'):0,db=run&&run.cards?cn(run,'debt'):0,pt=v&&run.pity&&run.pity.d===d?run.pity.p/100:0;let m=Math.max(.7,1-.05*k)*(1+.03*db)*(1-pt),v6=V6(run),v7=V7(run);return m!==1?Math.round(cutline(d,v,v6,v7)*m/50)*50:cutline(d,v,v6,v7)};
 /* 💪 응원 보너스: 같은 날(20일차까지)에서 3번 이상 떨어지면 그날 컷트라인 −5% / −10% (기록 ['P',d,p]) */
 function setPity(run,d,p){if(run.lg)run.lg.push(['P',d,p]);if(!V5(run)||d>(V6(run)?15:20)||(p!==5&&p!==10))return false;run.pity={d,p};return true}
 /* 🧰 보조 칸: 10단계부터 하나 장착, 5단계마다 바꿀 수 있어요 (기록 ['A',k]) */
@@ -95,7 +99,8 @@ const CARD_WK=2966;
 /* V5 = 새 규칙이 켜진 판: 챌린지 이번 주 판(2966주부터)·연습 판. 가게(shop)는 그대로 */
 const NEW_WK=2966,V5=run=>!!run&&(run.mode==='free'||run.mode==='quick'||(run.mode==='week'&&(run.wid|0)>=NEW_WK));
 const V6_WK=2967,V6=run=>!!run&&(run.mode==='week'||run.mode==='free'||run.mode==='quick')&&(run.wid|0)>=V6_WK;
-const maxSt=run=>V6(run)?R.maxStage6:R.maxStage;
+const V7_WK=2974,V7=run=>!!run&&(run.mode==='week'||run.mode==='free')&&(run.wid|0)>=V7_WK;
+const maxSt=run=>V7(run)?R.maxStage7:V6(run)?R.maxStage6:R.maxStage;
 /* 📅 주간 규칙: 2968주(11/16)부터 (11/8 사용자: 일주일 당김) 매주 하나 (주 번호로 정해져서 모두 같아요) */
 const WKR_WK=2968,WKR=[{k:'pat',e:'🫘',n:'팥의 주간',d:'팥 붕어빵 값이 2배!'},{k:'gold',e:'🌟',n:'황금 러시',d:'황금 주문이 2배 · 대신 완벽 구간이 좁아요'},{k:'rain',e:'🌧️',n:'장마 주간',d:'비 오는 날이 많아요 (손님↓ 팁↑)'},{k:'fest',e:'🎪',n:'축제 주간',d:'축제 날이 더 자주 와요 (손님 몰림 · 팁 ×1.5)'},{k:'vip',e:'👑',n:'큰손 주간',d:'VIP 손님이 2배 더 와요'},{k:'critic',e:'🎩',n:'평론가 주간',d:'평론가가 자주 와요 (✨ 완벽만 받지만 극찬 보너스)'},{k:'cold',e:'❄️',n:'한파 주간',d:'추운 날이 많아요 (손님↑ 참을성↓)'},{k:'card4',e:'🃏',n:'카드 부자',d:'카드를 4장 중에서 골라요'}];
 /* 8주마다 한 바퀴: 축제 → 팥 → 장마 → 큰손 → 황금 → 한파 → 평론가 → 카드 부자 */
@@ -145,7 +150,7 @@ const rackFull=(s,run,f)=>run.mode==='quick'?false:rackLv(run)>=2?s.rack.filter(
 function upCost(run,k){if(k==='fl')return run.nf>=R.menu.length?null:R.menu[run.nf].unlock;
  if(k[0]==='f'&&k[1]==='u'){const f=+k[2];if(!(f<run.nf))return null;const lv=fuLv(run,f);return lv>=R.fuC.length?null:Math.round(R.menu[f].p*R.fuC[lv]/100)*100}const u=R.up[k],lv=run.up[k]|0;return lv>=u.max?null:u.cost[lv]}
 function buy(run,k){if(run.lg)run.lg.push(['B',k]);const c=upCost(run,k);if(c==null||run.coins<c)return false;run.coins-=c;if(k==='fl')run.nf++;else if(k[0]==='f'&&k[1]==='u'){if(!run.fu)run.fu=[0,0,0,0,0,0];run.fu[+k[2]]++}else run.up[k]=(run.up[k]|0)+1;return true}
-const ticketCost=run=>Math.round(cutline(run.day,V5(run),V6(run))*R.ticketMul/100)*100;
+const ticketCost=run=>Math.round(cutline(run.day,V5(run),V6(run),V7(run))*R.ticketMul/100)*100;
 /* 탈락 직후 부활권을 사서 같은 날을 다시 (기록 ['V']). 옛 기록에는 없어서 재생 결과가 그대로예요 */
 const canLateRevive=run=>!!run.over&&!!run.failed&&!run.clear&&!run.giveUp&&run.coins>=ticketCost(run);
 /* 🤖 12/2 사용자: 자동 반죽기는 처음부터 (기록 ['G']). 옛 기록엔 없어서 재생 결과가 그대로예요 */
@@ -269,5 +274,5 @@ function recUp(run,keys,r){const can=k=>keys.includes(k)&&upCost(run,k)!=null,pi
  for(const [k,why] of ord)if(can(k))return{k,why:why+' (돈을 모아 봐요)'};return null}
 const weekId=(ms)=>Math.floor((Math.floor((ms+9*3600e3)/864e5)+3)/7);
 const weekSeed=(w)=>hs(20260601,w),SIMV=4; /* SIMV: 규칙 숫자를 바꾸면 올린다 (옛 기록 검증 구분용) */
-return{NOV,QK,qAt,qLv,qInfo,qWhat,qPick,qP,QSL,MN,giftAuto,WKR,WKR_WK,wkRule,wkr,evRun,NEW_WK,V5,V6,V6_WK,maxSt,rq,ASSIST,ASSIST_ALL,asList,AS_WK,WIDE,wideOn,canAssist,setAssist,setPity,nunF,wOf,CARD_WK,CARDS,CK,cn,canCard,cardStage,cardOffer,pickCard,cutRun,BURN_WK,canToss,tossable,SIMV,weekSeed,R,DT,MOLDS,canLateRevive,lateRevive,upInfo,fuLv,price,rackLv,rackCap,rackFull,recUp,mul,hs,evOf,cutline,cutOf,fmt,newRun,nMold,speedF,tSide,upCost,buy,ticketCost,buyTicket,newDay,replay,qOf,perfMark,moldTap,selFl,serve,canServe,pickR,step,dayResult,endDay,weekId,L}})();
+return{NOV,QK,qAt,qLv,qInfo,qWhat,qPick,qP,QSL,MN,giftAuto,WKR,WKR_WK,wkRule,wkr,evRun,NEW_WK,V5,V6,V6_WK,V7,V7_WK,maxSt,rq,ASSIST,ASSIST_ALL,asList,AS_WK,WIDE,wideOn,canAssist,setAssist,setPity,nunF,wOf,CARD_WK,CARDS,CK,cn,canCard,cardStage,cardOffer,pickCard,cutRun,BURN_WK,canToss,tossable,SIMV,weekSeed,R,DT,MOLDS,canLateRevive,lateRevive,upInfo,fuLv,price,rackLv,rackCap,rackFull,recUp,mul,hs,evOf,cutline,cutOf,fmt,newRun,nMold,speedF,tSide,upCost,buy,ticketCost,buyTicket,newDay,replay,qOf,perfMark,moldTap,selFl,serve,canServe,pickR,step,dayResult,endDay,weekId,L}})();
 if(typeof module!=='undefined')module.exports=BP2;

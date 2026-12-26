@@ -1269,8 +1269,9 @@ function cleanName(t){return String(t).replace(/[\u0000-\u001f\u007f<>&"\\]/g,''
 /* ⚡ 12/13 처음 온 사람이 가게 주소로 바로 왔으면(이번에 챌린지 화면을 안 거침): 단판 따라 하기부터 · 친구 가게 초대·구경 링크는 그대로 */
 function f1Bounce(){try{if(sessionStorage.getItem('bpCh')||localStorage.getItem('bpInv')||localStorage.getItem('bpQGift'))return false;const c=JSON.parse(localStorage.getItem('bungeoppang2Pub1')||'null');return !(c&&((c.runs|0)>0||(c.qruns|0)>0||c.tut))}catch(e){return false}}
 /* 🏔️ 12/13 50단계는 가게 3일째에 한 번만 소개 */
+const CHN=()=>B.maxSt({mode:'week',wid:B.weekId(Date.now())});
 function c50Card(){if((save.days|0)<3||save.c50||!save.name)return false;let c=null;try{c=JSON.parse(localStorage.getItem('bungeoppang2Pub1')||'null')}catch(e){}save.c50=1;store();if(c&&(c.runs|0)>0)return false;
- bzShow('🏔️','더 긴 도전: 50단계 챌린지','<p style="text-align:center;margin:0;line-height:1.6">⚡ 무한 굽기가 짧은 한 판이라면<br><b>🏔️ 50단계</b>는 한 주 동안 단계를 오르는 긴 도전이에요<br><small>단계 사이 상점에서 키우기 · 주간 순위 · 🏅 메달</small></p>','🏔️ 해 볼래요',()=>{location.href='./?go=50'});return true}
+ bzShow('🏔️','더 긴 도전: '+CHN()+'단계 챌린지','<p style="text-align:center;margin:0;line-height:1.6">⚡ 무한 굽기가 짧은 한 판이라면<br><b>🏔️ '+CHN()+'단계</b>는 한 주 동안 단계를 오르는 긴 도전이에요<br><small>단계 사이 상점에서 키우기 · 주간 순위 · 🏅 메달</small></p>','🏔️ 해 볼래요',()=>{location.href='./?go=50'});return true}
 function giftCheck(then){let g=0;try{g=localStorage.getItem('bpGift1')==='1'}catch(e){}if(!g||save.g1||!save.name){then&&then();return false}
  save.g1=1;save.coins+=3000;store();if(window.JUICE)JUICE.confetti(130);snd('fanfare');
  bzShow('🎁','첫 선물 도착!','<p style="text-align:center;margin:0">붕어빵 첫 성공 축하해요!<br>가게 오픈 자금 <b style="font-size:24px;color:#e8642a">🪙3,000</b>을 받았어요</p>','🪙 고마워요!',then);return true}
