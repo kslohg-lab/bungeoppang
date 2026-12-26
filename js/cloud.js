@@ -74,7 +74,13 @@ cbox(WAIT);
    /* 12/2 VOC '내 폰 하나로만 하는데 매번 다른 기기 기록을 불러왔어요': 앱을 내릴 때 올리면, 서버엔 새 번호가 들어갔는데 폰이 먼저 잠들어 r을 못 적었음
       → 올리기 전에 '올리는 중인 번호(pr)'를 먼저 적어 두고, 다음에 열 때 서버 번호가 pr이면 내가 올린 걸로 봐요 */
    setSt({pr:r,ph:p.h});
-   await B.put({v:1,r,c:coinsOf(p.k),m:medalsOf(p.k),g:st().g?1:0,d:p.s});setSt({r,h:p.h,at:Date.now(),pr:null,ph:null});lastUp=Date.now();render();return true}
+   /* 🚨 12/26 확인: 하루 1억 넘게 버는 가게는 규칙의 코인 증가 한도(한 번에 +1억)에 걸려 저장이 통째로 거절되고, 그 뒤로 영영 못 올렸어요 (12/12·12/16에 멈춘 분들)
+      → 거절되면 c·m만 한도 안으로 낮춰서 다시 올려요. 가구·레벨은 다 저장되고, 코인도 다음 저장 때마다 1억씩 따라잡아요 */
+   const o={v:1,r,c:coinsOf(p.k),m:medalsOf(p.k),g:st().g?1:0,d:p.s};
+   /* 너무 크면(90만 자 제한) 손님 사진부터 빼요 */if(o.d.length>700000){const k2=Object.assign({},p.k);delete k2.bpVgPh;delete k2.bpStreet;o.d=JSON.stringify(k2)}
+   try{await B.put(o)}catch(e){if(!/permission-denied/.test(e&&e.code||''))throw e;const old=await B.get();if(!old||!(o.c>old.c+99e6||o.m>old.m+60))throw e;
+    o.c=Math.min(o.c,Math.floor(old.c+99e6));o.m=Math.min(o.m,old.m+60);await B.put(o)}
+   setSt({r,h:p.h,at:Date.now(),pr:null,ph:null});lastUp=Date.now();render();return true}
   catch(e){setSt({err:Date.now()});if(force)toast('☁️ 서버에 저장하지 못했어요. 잠시 뒤 다시 해 볼게요');return false}finally{busy=false}}
  function apply(doc){window.__noStore=true;/* 게임이 닫히면서 옛 기록으로 덮어쓰지 않게 */const k=J(doc.d)||{};for(const n in k)ls(n,k[n]);
   /* 규칙을 통과한 코인·메달보다 많이는 못 가져와요 */
@@ -125,7 +131,7 @@ cbox(WAIT);
   if(!canLogin()&&!isG()){box.innerHTML='<div style="font-size:13px;color:#8a6a50;margin:4px 0 8px">🔐 앱을 새 버전으로 업데이트하면 구글 로그인을 할 수 있어요 · 지금은 📦 기록 옮기기를 써 주세요</div>';return}
   if(!isG()){box.innerHTML='<button class="big sm" data-c="link" style="background:#d9f0ff">🔐 기록 지키기 (구글 로그인) · 🏅'+GIFT+'</button><div style="font-size:12.5px;color:#8a6a50;margin:-2px 0 8px">폰을 바꾸거나 앱을 지워도 기록이 돌아와요</div>'}
   else{const em=(u.email||'').replace(/^(.{2}).*(@.*)$/,'$1***$2'),at=s.at?new Date(s.at):null;
-   box.innerHTML='<div style="font-size:13.5px;color:#4a6a30;margin:2px 0 6px">🔐 '+em+' 에 저장 중'+(at?' · ☁️ '+at.getHours()+':'+String(at.getMinutes()).padStart(2,'0'):'')+'</div><div class="throw" style="margin-bottom:8px"><button data-c="save">☁️ 지금 저장</button><button data-c="wipe">🗑️ 계정 지우기</button></div>'}
+   box.innerHTML='<div style="font-size:13.5px;color:#4a6a30;margin:2px 0 6px">🔐 '+em+' 에 저장 중'+(at?' · ☁️ '+(Date.now()-at>864e5?(at.getMonth()+1)+'/'+at.getDate()+' ':'')+at.getHours()+':'+String(at.getMinutes()).padStart(2,'0'):'')+'</div><div class="throw" style="margin-bottom:8px"><button data-c="save">☁️ 지금 저장</button><button data-c="wipe">🗑️ 계정 지우기</button></div>'}
   box.onclick=async e=>{const c=e.target&&e.target.closest&&e.target.closest('[data-c]');if(!c)return;const k=c.dataset.c;
    if(k==='link')link();if(k==='save'){const ok=await upload(true);if(ok)toast('☁️ 저장했어요')}if(k==='wipe')wipe()}}
  window.CLOUD={off:false,isG,email:()=>(B.user()||{}).email||'',link,save:()=>upload(true),render,sync,onChange:null,GIFT};
