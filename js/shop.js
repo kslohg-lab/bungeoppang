@@ -1185,8 +1185,8 @@ const lotPutB=f=>{const me=meUid(),t=Math.floor(f/1000),K=LOT_K+'_'+t,c=lsJ(K),r
 let b2Busy=false;
 let b2Again=false;
 async function b2LotFix(){const b=save.b2;if(b2Busy){b2Again=true;return}if(!b||!b.l||!window.NET||NET.off||!NET.lotMoveB)return;const me=meUid();if(!me)return;b2Busy=true;
- try{const rows=await lotsLoad(Math.floor(b.l/1000),false),o=rows.find(x=>x.l===b.l);if(o&&o.u!==me){b.l=null;b.z=null;store();toast('🏪 오래 비운 사이 2호점 자리를 다른 가게가 가져갔어요 · 2호점 카드에서 다시 골라 주세요');return}
-  const lk=JSON.stringify(b2Look(b.l));if(!o||Date.now()-(b.st||0)>20*3600e3||b.h!==lk){await NET.lotSync(b.l,b2Look(b.l));b.st=Date.now();b.h=lk;lotPutB(b.l);store()}}catch(e){console.warn('b2LotFix',e&&e.code||e)}finally{b2Busy=false;if(b2Again){b2Again=false;setTimeout(b2LotFix,300)}}}
+ try{const rows=await lotsLoad(Math.floor(b.l/1000),false),o=rows.find(x=>x.l===b.l);if(o&&o.u!==me&&wasMe(o,b.u,b2Name())){if(Date.now()-o.t>LOT_TTL)try{await NET.lotMoveB(b.l,null,b2Look(b.l));b.u=me;lotPutB(b.l);store()}catch(e){}return}if(o&&o.u!==me){b.l=null;b.z=null;store();toast('🏪 오래 비운 사이 2호점 자리를 다른 가게가 가져갔어요 · 2호점 카드에서 다시 골라 주세요');return}
+  const lk=JSON.stringify(b2Look(b.l));if(!o||Date.now()-(b.st||0)>20*3600e3||b.h!==lk){await NET.lotSync(b.l,b2Look(b.l));b.st=Date.now();b.h=lk;lotPutB(b.l);store()}if(b.u!==me){b.u=me;store()}}catch(e){console.warn('b2LotFix',e&&e.code||e)}finally{b2Busy=false;if(b2Again){b2Again=false;setTimeout(b2LotFix,300)}}}
 function b2Tick(){const b=save.b2;if(!b)return{acc:0,rate:0};const hr=attHr0();if(hr>(save.rHi|0))save.rHi=Math.round(hr);const rate=hr*b2P()*b2Zm(),now=Date.now(),dt=Math.max(0,Math.min(12,(now-(b.t||now))/36e5));const a0=Math.max(0,+b.acc||0);b.acc=Math.min(a0+rate*dt,Math.max(a0,rate*12)); /* 수입이 잠깐 0이어도 모아 둔 돈은 안 줄어요 */b.t=now;return{acc:b.acc,rate}}
 const b2Cost=L=>Math.max(10000,r1k(Math.max(save.rHi|0,attHr0())*B2H[L]));
 function b2Card(){const b=b2Tick(),o=mgOf(),iv=save.b2.iv,cap=b.rate*12;store();
@@ -1572,7 +1572,7 @@ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i
 let stLots=null,stTown=0;const LOT_K='bpLots2',LOT_TTL=14*864e5;
 const lotLook=()=>{const d=myD(null);return Object.assign({n:String(d.n||'붕어빵').slice(0,12),nk:String(d.nk||'').slice(0,12),g:d.g|0,room:Math.max(4,Math.min(11,d.room|0)),sk:d.skin|0,aw:d.awn|0,sg:d.sign|0,r5:1,rt:Math.max(0,Math.min(50,Math.round(BIZ.rt(save).v*10)))},(d.fx|0)>0?{fx:d.fx|0}:{})};
 const lotDoc=f=>Object.assign(lotLook(),{tw:Math.floor(f/1000),z:SV.LID.get(f%1000).z});
-const lotLive=()=>(stLots||[]).filter(x=>x.t>Date.now()-LOT_TTL&&x.tw===stTown&&SV.LID.has(x.l%1000)&&!(window.HIDE&&HIDE.has(x.u)));
+const lotLive=()=>(stLots||[]).filter(x=>x.t>Date.now()-LOT_TTL&&x.tw===stTown&&SV.LID.has(x.l%1000)&&!(window.HIDE&&HIDE.has(x.u))&&!(x.u!==meUid()&&(x.l===myLot()||save.b2&&x.l===save.b2.l)));
 const meUid=()=>window.NET&&NET.uid;
 const myLot=()=>save.zn&&save.zn.c&&save.zn.l>=1000?save.zn.l:null;
 const myTown=()=>{const l=myLot();return l?Math.floor(l/1000):(save.zn&&save.zn.tw)||1};
@@ -1603,12 +1603,20 @@ async function findTown(N){for(let t=1;t<200;t++){let c=0;try{c=await N.lotCount
    · 6.16.3~4(7×7)에 잡은 옛 칸(번호 1000 미만)은 9×9 마을 1의 같은 상권 칸으로 옮겨요(옛 골목은 새 골목으로)
    · 6.16.0~2에 폰에서만 이사한 상권은 그 상권 빈 칸을 잡아 주고, 자리가 없으면 권리금을 다 돌려줘요
    · 하루 한 번 내 칸 모습·시간 새로 */
+/* 🚨 12/26: 번호로 기록을 옮기면 계정이 바뀌어서 내 칸을 '남의 칸'으로 보고 골목으로 내보냈어요(권리금도 사라짐, 맷돌붕어) → 예전 계정(zn.u·b2.u)이나 같은 가게 이름+닉네임이면 내 칸 */
+const wasMe=(o,u,n)=>!!o&&(u?o.u===u:String(o.n||'')===String(n)&&String(o.nk||'')===String(myD(null).nk||'').slice(0,12));
+/* 🩹 맷돌붕어: 12/26 22:18에 풀린 공원 옆 자리(마을 1, 1251 · 25일 지도로 확인)를 한 번 공짜로 돌려줘요. 그 칸이 찼으면 공원 옆 다른 빈 칸 */
+const LOT_BACK={x78pjQDpoxeW3L9gRHpgPu1nL322:{z:'park',l:1251,paid:10000000}};
+async function lotBack(N,me){const q=LOT_BACK[me];if(!q||save.lotBk)return false;if(BIZ.zoneOf(save).k!=='alley'){save.lotBk=1;store();return false}
+ const t=Math.floor(q.l/1000),rows=await N.lots(t),tk=new Set(rows.filter(x=>x.u!==me&&x.t>Date.now()-LOT_TTL).map(x=>x.l%1000)),w=[q.l%1000,...SV.ORD[q.z]].find(l=>SV.LID.has(l)&&SV.LID.get(l).z===q.z&&!tk.has(l));if(w==null)return false;
+ const f=t*1000+w;await N.lotMove(f,myLot(),lotDoc(f));save.zn={k:q.z,paid:q.paid,l:f,c:1,tw:t,t:Date.now(),st:Date.now(),h:JSON.stringify(lotLook()),u:me};save.lotBk=1;store();lotPut(f);bizBtn();toast('🌳 가게 자리를 원래 있던 공원 옆으로 돌려놨어요. 죄송해요!');if(scr==='street'){stTown=t;stBuild()}return true}
 let lotBusy=false;const OLDZ=(i,j)=>i===3&&j===3?'prime':i===3||j===3?'mall':i<3&&j<3?'school':i>3&&j<3?'station':i<3?'park':'alley';
 async function lotFix(){if(lotBusy||!window.NET||NET.off||!NET.lotMove||!save.name)return;const N=NET,me=meUid();if(!me)return;lotBusy=true;
- try{let zn=save.zn||{k:'alley'},z=BIZ.zoneOf(save);const ml=myLot();
+ try{if(await lotBack(N,me))return;let zn=save.zn||{k:'alley'},z=BIZ.zoneOf(save);const ml=myLot();
   if(ml!=null){const t=Math.floor(ml/1000),rows=await lotsLoad(t,false),o=rows.find(x=>x.l===ml);
+   if(o&&o.u!==me&&wasMe(o,zn.u,lotLook().n)){/* 옮겨 온 내 가게의 예전 계정이 잡아 둔 칸 → 자리·권리금 그대로. 예전 계정이 14일 안 오면 이 계정 이름으로 다시 잡아요 */if(Date.now()-o.t>LOT_TTL)try{await N.lotMove(ml,null,lotDoc(ml));zn.u=me;lotPut(ml);store()}catch(e){}return}
    if(o&&o.u!==me){toast('🏘️ 오래 비운 사이 '+z.e+' '+z.n+' 자리를 다른 가게가 가져갔어요 · 골목으로 돌아왔어요');save.zn={k:'alley'};store();bizBtn();zn=save.zn;z=BIZ.zoneOf(save)}
-   else{if(!o||Date.now()-(zn.st||0)>20*3600e3||zn.h!==JSON.stringify(lotLook())){await N.lotSync(ml,lotDoc(ml));zn.st=Date.now();zn.h=JSON.stringify(lotLook());lotPut(ml);store()}return}}
+   else{if(!o||Date.now()-(zn.st||0)>20*3600e3||zn.h!==JSON.stringify(lotLook())){await N.lotSync(ml,lotDoc(ml));zn.st=Date.now();zn.h=JSON.stringify(lotLook());lotPut(ml);store()}if(zn.u!==me){zn.u=me;store()}return}}
   /* 옛 7×7 칸 → 상권 그대로 9×9로 (골목이었으면 새 골목) */
   let want=null,t=null;const old=zn.c&&zn.l!=null&&zn.l<1000?zn.l:null;
   if(old!=null){const i=Math.floor(old/100),j=Math.floor(old/10)%10,k=old%10;if(OLDZ(i,j)!=='alley'&&z.k!=='alley'){t=1;const nl=(i+1)*100+(j+1)*10+k;const rows=await lotsLoad(1,true),tk=new Set(rows.filter(x=>x.u!==me&&x.t>Date.now()-LOT_TTL).map(x=>x.l%1000));want=!tk.has(nl)&&SV.LID.has(nl)&&SV.LID.get(nl).z===z.k?nl:SV.ORD[z.k].find(l=>SV.LID.get(l).z===z.k&&!tk.has(l))}}
