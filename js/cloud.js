@@ -36,7 +36,7 @@ async function backend(){
  const [{initializeApp,getApps,getApp},A,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(window.BPTEST?'./fs-test.js':base+'firebase-firestore.js')]);
  const {getAuth,onAuthStateChanged,GoogleAuthProvider,linkWithPopup,linkWithCredential,signInWithCredential,signInAnonymously,reauthenticateWithPopup,reauthenticateWithCredential,deleteUser}=A;
  const {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,serverTimestamp}=F;
- const app=getApps().length?getApp():initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
+ /* 🚨 12/26: 기록 옮기기(xfer)용 앱이 먼저 만들어지면 기본 앱이 없는데 getApp()을 불러 실패 → 그 판 내내 로그인·서버 저장이 꺼졌어요. 기본 앱이 있는지로 봐요 */const app=getApps().some(a=>a.name==='[DEFAULT]')?getApp():initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
  await new Promise(r=>{const u=onAuthStateChanged(auth,()=>{u();r()})});
  const prov=()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
  /* 앱: 안드로이드 계정 고르기 창 → 구글 토큰 → 웹 Firebase 자격 */
@@ -66,7 +66,8 @@ const WAIT='<div style="font-size:13px;color:#8a6a50;margin:4px 0 8px">🔐 구�
 cbox(WAIT);
 (async function start(){
  if(!(CFG&&CFG.apiKey&&CFG.projectId)&&!window.__cloudFake){cbox('');return}
- let B;try{B=await backend()}catch(e){cbox('<button class="big sm" data-c="retry" style="background:#ffe3d6">🔐 로그인 연결이 안 됐어요 · 다시 시도</button>');const b=document.getElementById('cloudBox');if(b)b.onclick=ev=>{const c=ev.target&&ev.target.closest&&ev.target.closest('[data-c=retry]');if(c){cbox(WAIT);start()}};return}
+ if(start.on)return;start.on=1;clearTimeout(start.t);
+ let B;try{B=await backend()}catch(e){start.on=0;/* 저절로 다시: 5·15·45초, 그 뒤 2분마다 */{const n=start.n=(start.n|0)+1;clearTimeout(start.t);start.t=setTimeout(()=>{if(window.CLOUD.off)start()},n===1?5000:n===2?15000:n===3?45000:120000)}cbox('<button class="big sm" data-c="retry" style="background:#ffe3d6">🔐 로그인 연결이 안 됐어요 · 다시 시도</button>');const b=document.getElementById('cloudBox');if(b)b.onclick=ev=>{const c=ev.target&&ev.target.closest&&ev.target.closest('[data-c=retry]');if(c){cbox(WAIT);start()}};return}
  let busy=false,lastUp=0;
  /* 🚨 12/26: 서버 기록을 확인하고 고르기 전에는 절대 올리지 않아요. 예전엔 '어떤 기록으로 할까요?' 창이 떠 있는 1분 뒤나 화면을 잠깐 내린 순간에
     새 기기의 빈 기록이 서버의 진짜 기록을 덮어쓸 수 있었어요 → 확인이 끝나야(synced) 자동 저장이 켜져요 */
