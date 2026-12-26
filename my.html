@@ -41,7 +41,8 @@ async function backend(){if(window.__myFake)return window.__myFake;const V='http
   out:async nw=>{try{if(nw&&auth.currentUser)await A.deleteUser(auth.currentUser);else await A.signOut(auth)}catch(e){try{await A.signOut(auth)}catch(x){}}}}}
 /* 🩹 12/26 서버 저장이 멈췄던 가게 되살리기: 저장(saves)보다 이웃에게 보이는 가게 모습(shops, 놓은 가구·층·벽지·등급 점수)이 더 새것이면 그 부분만 새것으로 채워요.
    코인은 모습에 안 남아서, 폰 화면으로 확인한 분만 MAKE에 적어 그만큼 채워 줘요 (구글 로그인한 본인 uid에만) */
-const MAKE={sIT4juL2byeenF9RpjH69PKs8kx2:300000000/* 12/26 21:14 화면 298,769,875 */};
+/* c 코인 · m 메달 · iv 2호점 투자 합 · qlv 굽기 레벨 · q 이번 주 무한 굽기 [주, 점수, 단계] — 모두 '더 적으면 이만큼' (줄이지 않아요) */
+const MAKE={sIT4juL2byeenF9RpjH69PKs8kx2:{c:330000000,m:987,iv:30,qlv:16,q:[2973,507605,18]}/* 12/26 21:33 화면: 327,692,147 + 2호점 162만 · 메달 987 · 2호점 75% · Lv 16 */};
 function heal(k,S,uid){const s=J(k.bpShopPubV1);if(!s)return null;let ch=false;
  if(S&&Array.isArray(S.fur)){const F={fur:[],fur2:[],fur3:[]},need={};S.fur.forEach(x=>{const m=/^(?:([23])\|)?(.+)$/.exec(String(x)),a=m[2].split(','),o={k:a[0],x:+a[1],y:+a[2],d:(+a[3])|0};if(a[4])o.s=+a[4];F['fur'+(m[1]||'')].push(o);need[o.k]=(need[o.k]|0)+1});
   Object.assign(s,F);s.inv=s.inv||{};for(const n in need)s.inv[n]=Math.max(s.inv[n]|0,need[n]);
@@ -49,7 +50,10 @@ function heal(k,S,uid){const s=J(k.bpShopPubV1);if(!s)return null;let ch=false;
   [['f2','f2w','eq2'],['f3','f3w','eq3']].forEach(([f,w,q])=>{if(e[f])s[f]=Math.max(s[f]|0,e[f]|0);if(e[w]!=null)s[q]=Object.assign({},s[q],{wall:Math.floor(e[w]/100),floor:e[w]%100})});
   ['wall','floor'].forEach(q=>['eq2','eq3'].forEach(z=>{const v=s[z]&&s[z][q];if(v!=null&&!s.own[q].includes(v))s.own[q].push(v)}));
   s.days=Math.max(s.days|0,e.hd|0);const gp=(s.served|0)+Math.floor((s.bizCust|0)/4);if((S.gp|0)>gp)s.bizCust=(s.bizCust|0)+((S.gp|0)-gp)*4;delete s.upH;ch=true}
- if(MAKE[uid]&&(+s.coins||0)<MAKE[uid]){s.coins=MAKE[uid];ch=true}
+ const M=MAKE[uid];if(M){ch=true;if((+s.coins||0)<M.c)s.coins=M.c;
+  const md=J(k.bpMedal)||{};if((md.n|0)<M.m){md.t=(md.t|0)+M.m-(md.n|0);md.n=M.m;k.bpMedal=JSON.stringify(md)}
+  if(s.b2){const iv=s.b2.iv=[0,1,2].map(i=>(s.b2.iv||[])[i]|0);for(let n=M.iv-iv[0]-iv[1]-iv[2],i=0;n>0&&i<99;i++)if(iv[i%3]<10){iv[i%3]++;n--}}
+  const c=J(k.bungeoppang2Pub1);if(c){if(c.qp&&(c.qp.lv|0)<M.qlv){c.qp.lv=M.qlv;c.qp.xp=0}if(!(c.q&&c.q.w===M.q[0]&&c.q.sc>=M.q[1])){if(c.q&&c.q.w<M.q[0])c.qPrev=c.q;c.q={w:M.q[0],sc:M.q[1],lv:M.q[2],t:600}}c.qbest=Math.max(c.qbest|0,M.q[1]);k.bungeoppang2Pub1=JSON.stringify(c)}}
  if(ch)k.bpShopPubV1=JSON.stringify(s);return ch}
 async function ready(){const g=$('go');g.disabled=true;g.textContent='준비 중…';try{B=await backend();g.disabled=false;g.textContent='구글로 로그인'}catch(e){B=null;g.disabled=false;g.textContent='연결이 안 됐어요 · 다시 시도'}}
 $('go').onclick=async()=>{if(!B){ready();return}const g=$('go'),er=$('ge');er.textContent='';g.disabled=true;g.textContent='찾는 중…';let nw=false;
