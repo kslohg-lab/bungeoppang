@@ -98,6 +98,15 @@ cbox(WAIT);
    +'<button data-k="l" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:14px;background:#ffd36b;font-size:16px;font-weight:700;color:#4a3020">📱 이 기기 기록 쓰기</button><button data-k="c" style="margin-top:8px;width:100%;padding:12px;border:0;border-radius:14px;background:#cfe8ff;font-size:16px;font-weight:700;color:#24405a">☁️ 서버 기록 불러오기</button><div style="font-size:12px;color:#a08670;margin-top:8px">고르지 않은 쪽 기록은 사라져요</div></div>';
   /* 서버 기록이 더 많이 한 쪽인데 '이 기기'를 누르면 한 번 더 물어봐요 */let sure=!(b.days>a.days||b.served>a.served);
   o.onclick=e=>{const k=e.target&&e.target.dataset&&e.target.dataset.k;if(!k)return;if(k==='l'&&!sure){sure=true;e.target.textContent='⚠️ 서버 기록이 더 많아요 · 그래도 이 기기로 (한 번 더)';e.target.style.background='#ffb0a0';return}o.remove();res(k)};document.body.appendChild(o)})}
+ /* 🩹 12/26 옛 주소가 멈춰 최근 기록을 못 옮긴 분: 본인이 보내 준 옛 게임 화면대로 한 번만 채워요 (구글 로그인한 본인 uid에만, 더 높은 쪽을 남김 = 줄이지 않음) */
+ const FILL={sIT4juL2byeenF9RpjH69PKs8kx2:{m:987,c:330000000,st:{bake:100,serve:100,promo:80,barista:100,bake2:100,serve2:100},up:{mold:6,speed:5,pat:3,loc:3,rack:2},fu:5,nf:6,ing:3,bean:5,pr:{b:3,d:0},rt:4.7,iv:10,ex:{sk:25,aw:8,sg:7},th:8,qlv:16}};
+ function fill(){const u=B.user(),F=u&&u.g&&FILL[u.uid];if(!F||!window.RCP)return false;/* 가게 화면에서만 */const s=J(ls('bpShopPubV1'));if(!s||!s.name||s.fix26)return false;const mx=(o,q)=>{for(const k in q)o[k]=Math.max(o[k]|0,q[k]);return o};
+  s.fix26=1;s.coins=Math.max(+s.coins||0,F.c);s.st=mx(s.st||{},F.st);delete s.su;s.up=mx(s.up||{},F.up);s.fu=[0,1,2,3,4,5].map(i=>Math.max((s.fu||[])[i]|0,F.fu));s.nf=Math.max(s.nf|0,F.nf);s.nfUse=s.nf;
+  const c=s.cafe=s.cafe&&typeof s.cafe==='object'?s.cafe:{};c.on=1;c.dr=['ame','latte','van','choco','straw','matcha'];c.ing=mx(c.ing||{},Object.fromEntries(c.dr.map(k=>[k,F.ing])));c.bean=Math.max(c.bean|0,F.bean);c.set=1;s.pr=Object.assign({},F.pr);if(s.rt&&s.rt.v<F.rt)s.rt.v=F.rt;
+  if(s.b2){s.b2.iv=[0,1,2].map(i=>Math.max((s.b2.iv||[])[i]|0,F.iv));s.b2.ex=Object.assign({},F.ex);s.b2.th=F.th;if(!s.b2.l){s.b2.z='mall';s.b2.l=1341}}
+  /* 📖 명작·히든 전부 찾은 상태로. 모으기 보상은 이미 받은 메달에 들어 있으니 다시 주지 않게 */{const q=RCP.ensure(s);if(q){for(const t of RCP.MP.concat(RCP.HID))q.dex[t.n]=1;q.cm=Math.max(q.cm|0,9);q.ch=RCP.HID.map(t=>t.n)}}
+  const m=J(ls('bpMedal'))||{};if((m.n|0)<F.m){m.t=(m.t|0)+F.m-(m.n|0);m.n=F.m}const q=J(ls('bungeoppang2Pub1'));if(q&&q.qp&&(q.qp.lv|0)<F.qlv){q.qp.lv=F.qlv;q.qp.xp=0}
+  window.__noStore=true;ls('bpShopPubV1',JSON.stringify(s));ls('bpMedal',JSON.stringify(m));if(q)ls('bungeoppang2Pub1',JSON.stringify(q));setSt({note:'🩹 알바·카페·2호점·메달을 옛 기록대로 채웠어요. 불편하게 해서 죄송해요!'});location.reload();return true}
  /* 서버와 맞추기 (페이지 열 때 · 로그인한 뒤) */
  function sync(first){if(syncing)return first?syncing.then(()=>sync(true)):syncing;synced=false;syncing=sync0(first).then(ok=>{synced=ok!==false}).catch(()=>{synced=false}).finally(()=>{syncing=null});return syncing}
  async function sync0(first){if(!isG())return false;let doc=null;try{doc=await B.get()}catch(e){return false}
@@ -142,7 +151,7 @@ cbox(WAIT);
  window.CLOUD={off:false,isG,email:()=>(B.user()||{}).email||'',link,save:async()=>{if(!synced)await sync(false);return upload(true)},render,sync,onChange:null,GIFT};
  render();
  {const n=st().note;if(n){setSt({note:null});setTimeout(()=>toast(n),1200)}}
- await sync(false);
+ await sync(false);if(synced&&fill())return;
  /* 자동 저장: 1분마다 바뀐 게 있고 2분 지났으면 · 화면을 떠날 때 */
  setInterval(()=>{if(isG()&&!synced&&!syncing){sync(false);return}if(isG()&&Date.now()-lastUp>120000&&dirty())upload(false)},60000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&isG()&&dirty())upload(false)});
