@@ -6,6 +6,7 @@
 const NEWS=(()=>{
 const KEY='bpNewsSeen',MUTE='bpNewsMute';
 const L=[
+ {v:'6.69.6',q:1,d:'12월 26일',t:['📲 홈 화면에 아이콘 만드는 안내가 쉬워졌어요. 아이폰도 지금 가게가 그대로 열려요']},
  {v:'6.69.5',q:1,d:'12월 26일',t:['🩹 옛 주소가 멈춰서 최근 기록을 못 옮긴 분의 가게를 되돌려 드려요']},
  {v:'6.69.3',q:1,d:'12월 26일',t:['🔐 다른 폰이나 새 주소에서 구글 로그인할 때, 기록을 고르기 전에는 서버 기록을 절대 바꾸지 않게 했어요']},
  {v:'6.69.2',q:1,d:'12월 26일',t:['☁️ 코인이 많은 가게는 구글 저장이 멈추던 것을 고쳤어요 · 게임을 열어 두면 다시 저장돼요']},
@@ -351,7 +352,7 @@ function open(){close();ov=document.createElement('div');ov.style.cssText='posit
 function close(){if(ov){ov.remove();ov=null}}
 function seen(){try{localStorage.setItem(KEY,latest)}catch(e){}}
 /* isNew: 처음 온 사람은 띄우지 않고 '본 것'으로 */
-function check(isNew){let v=null,m=0;try{v=localStorage.getItem(KEY);m=+localStorage.getItem(MUTE)||0}catch(e){}if(v===latest)return false;if(isNew){seen();return false}
+function check(isNew){try{if(sessionStorage.getItem('bpAdd'))return}catch(e){}/* 아이콘 만들기 안내 중 */let v=null,m=0;try{v=localStorage.getItem(KEY);m=+localStorage.getItem(MUTE)||0}catch(e){}if(v===latest)return false;if(isNew){seen();return false}
  /* 안 본 소식이 모두 조용한 것(q)이면 창 없이 본 걸로 */const i=L.findIndex(n=>n.v===v),un=i<0?L:L.slice(0,i);if(!un.some(n=>!n.q)){seen();return false}
  if(Date.now()<m)return false;open();return true}
 return{L,latest,open,close,check}})();
