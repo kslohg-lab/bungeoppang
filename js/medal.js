@@ -1,3 +1,8 @@
+/* 💾 12/26 기록 적기: 폰 저장 칸이 꽉 차면 예전엔 아무 말 없이 저장이 안 됐어요 → 다시 받을 수 있는 것(동네 지도·손님 사진)부터 비우고 다시 적고, 그래도 안 되면 SAFESET.bad로 화면에 알려요 */
+window.SAFESET=(k,v)=>{const put=()=>{localStorage.setItem(k,v);window.SAFESET.bad=0;return true};
+ try{return put()}catch(e){}
+ try{const L=[];for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(/^(bpLots|bpTown|bpStreet|dayPhoto)/.test(n))L.push(n)}for(const n of L.concat('bpVgPh')){localStorage.removeItem(n);try{return put()}catch(e){}}}catch(e){}
+ if(!window.SAFESET.bad)window.SAFESET.bad=Date.now();try{window.dispatchEvent(new Event('save-bad'))}catch(e){}return false};
 /* ===== 🏅 메달: 챌린지에서 모으고, 가게 '메달 스킨'에만 써요 — 챌린지·가게 공용 =====
    저장: localStorage bpMedal = {n:가진 메달, w:{주번호:[받은 단계…]}, t:모은 합계}
    참여 보상(이번 주 판, 2966주=11/2부터): 10·20·30·40단계 +5 · 50단계 +10 · 60단계(완주) +20 → 한 주 최대 50
@@ -5,7 +10,7 @@
 const MEDAL=(()=>{
 const KEY='bpMedal',WK=2966,MS=[[10,5],[20,5],[30,5],[40,5],[50,10],[60,20]],MS6=[[10,5],[20,10],[30,15],[40,20],[50,10]],WK6=2967,msOf=w=>(w|0)>=WK6?MS6:MS; /* 2967주(11/9)부터 50단계(11/8 사용자 A안: 50단계 완주 +10 더 → 한 주 최대 60): 10 +5 · 20 +10 · 30 +15 · 40 완주 +20 (한 주 최대 50 그대로) */
 const load=()=>{let v=null;try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!v||typeof v!=='object')v={};v.n=v.n|0;v.t=v.t|0;if(!v.w||typeof v.w!=='object')v.w={};return v};
-const save=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
+const save=v=>{SAFESET(KEY,JSON.stringify(v))};
 /* 지난 주 기록은 4주만 남겨요 */
 function trim(v,wid){for(const k in v.w)if(+k<wid-4)delete v.w[k]}
 /* 이번 주 도달 단계로 받을 수 있는 메달을 받아요 → [{st,n}] */

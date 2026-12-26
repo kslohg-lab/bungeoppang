@@ -15,7 +15,9 @@ const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>
 const J=s=>{try{return JSON.parse(s)}catch(e){return null}};
 const coinsOf=k=>{const s=J(k.bpShopPubV1);return s?Math.max(0,Math.floor(Number(s.coins)||0)):0};
 const medalsOf=k=>{const m=J(k.bpMedal);return m?Math.max(0,m.n|0):0};
-const sum=k=>{const s=J(k.bpShopPubV1)||{},c=J(k.bungeoppang2Pub1)||{},m=J(k.bpMedal)||{};return{name:s.name||'(가게 없음)',coins:coinsOf(k),days:s.days|0,served:s.served|0,room:s.room|0,medal:medalsOf(k),mt:m.t|0,runs:c.runs|0}};
+const sum=k=>{const s=J(k.bpShopPubV1)||{},c=J(k.bungeoppang2Pub1)||{},m=J(k.bpMedal)||{};return{name:s.name||'(가게 없음)',coins:coinsOf(k),days:s.days|0,served:s.served|0,room:s.room|0,medal:medalsOf(k),mt:m.t|0,runs:c.runs|0,lv:lvSum(s)}};
+/* 12/26 알바·2호점·굽기 강화 레벨 합 (줄지 않는 값): 두 기기 중 어느 쪽이 더 한 기록인지 볼 때 같이 봐요 — 예전엔 안 봐서 알바만 올린 쪽이 말없이 덮일 수 있었어요 */
+const add=o=>Object.values(o&&typeof o==='object'?o:{}).reduce((a,x)=>a+(typeof x==='number'&&x>0?x|0:0),0);function lvSum(s){return add(s.st)+add(s.up)+add(s.fu)+add(s.b2&&s.b2.iv)+(s.nf|0)+(s.f2|0)+(s.f3|0)+add(s.cafe&&s.cafe.ing)}
 const st=()=>J(ls('bpCloud'))||{};
 const setSt=o=>ls('bpCloud',JSON.stringify(Object.assign(st(),o)));
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
@@ -83,8 +85,8 @@ cbox(WAIT);
    /* 너무 크면(90만 자 제한) 손님 사진부터 빼요 */if(o.d.length>700000){const k2=Object.assign({},p.k);delete k2.bpVgPh;delete k2.bpStreet;o.d=JSON.stringify(k2)}
    try{await B.put(o)}catch(e){if(!/permission-denied/.test(e&&e.code||''))throw e;const old=await B.get();if(!old||!(o.c>old.c+99e6||o.m>old.m+60))throw e;
     o.c=Math.min(o.c,Math.floor(old.c+99e6));o.m=Math.min(o.m,old.m+60);await B.put(o)}
-   setSt({r,h:p.h,at:Date.now(),pr:null,ph:null});lastUp=Date.now();render();return true}
-  catch(e){setSt({err:Date.now()});if(force)toast('☁️ 서버에 저장하지 못했어요. 잠시 뒤 다시 해 볼게요');return false}finally{busy=false}}
+   setSt({r,h:p.h,at:Date.now(),pr:null,ph:null,err:0});lastUp=Date.now();render();noti();return true}
+  catch(e){setSt({err:Date.now()});noti();if(force)toast('☁️ 서버에 저장하지 못했어요. 잠시 뒤 다시 해 볼게요');return false}finally{busy=false}}
  function apply(doc){window.__noStore=true;/* 게임이 닫히면서 옛 기록으로 덮어쓰지 않게 */const k=J(doc.d)||{};for(const n in k)ls(n,k[n]);
   /* 규칙을 통과한 코인·메달보다 많이는 못 가져와요 */
   const s=J(ls('bpShopPubV1'));if(s&&(Number(s.coins)||0)>doc.c){s.coins=doc.c|0;ls('bpShopPubV1',JSON.stringify(s))}
@@ -115,8 +117,8 @@ cbox(WAIT);
   const m=J(ls('bpMedal'))||{};if((m.n|0)<F.m){m.t=(m.t|0)+F.m-(m.n|0);m.n=F.m}const q=J(ls('bungeoppang2Pub1'));if(q&&q.qp&&(q.qp.lv|0)<F.qlv){q.qp.lv=F.qlv;q.qp.xp=0}
   window.__noStore=true;ls('bpShopPubV1',JSON.stringify(s));ls('bpMedal',JSON.stringify(m));if(q)ls('bungeoppang2Pub1',JSON.stringify(q));setSt({note:'🩹 알바·카페·2호점·메달을 옛 기록대로 채웠어요. 불편하게 해서 죄송해요!'});location.reload();return true}
  /* 서버와 맞추기 (페이지 열 때 · 로그인한 뒤) */
- function sync(first){if(syncing)return first?syncing.then(()=>sync(true)):syncing;synced=false;syncing=sync0(first).then(ok=>{synced=ok!==false}).catch(()=>{synced=false}).finally(()=>{syncing=null});return syncing}
- async function sync0(first){if(!isG())return false;let doc=null;try{doc=await B.get()}catch(e){return false}
+ function sync(first){if(syncing)return first?syncing.then(()=>sync(true)):syncing;synced=false;const t0=Date.now();syncing=sync0(first).then(ok=>{synced=ok!==false;const e=st().err;if(synced&&e&&e<t0)setSt({err:0});noti()}).catch(()=>{synced=false}).finally(()=>{syncing=null});return syncing}
+ async function sync0(first){if(!isG())return false;let doc=null;try{doc=await B.get()}catch(e){if(navigator.onLine!==false)setSt({err:Date.now()});return false}
   if(!doc){await upload(true,true);return}
   {const p0=st();if(p0.pr&&doc.r===p0.pr)setSt({r:p0.pr,h:p0.ph||p0.h,at:Date.now(),pr:null,ph:null})}
   const s=st();
@@ -127,7 +129,7 @@ cbox(WAIT);
   if(!local.days&&!local.coins&&!local.runs){apply(doc);return false}
   /* 11/8 VOC: 앱·웹을 오가면 켤 때마다 물어봐서 불편 → 한쪽이 모든 면에서 같거나 앞서면 알아서 골라요.
      (켜자마자 쌓이는 자리 비움 수입 때문에 '이 기기도 바뀜'이 거의 항상 생겨요) 서로 다른 데서 따로 진행했을 때만 물어봐요 */
-  if(!first){const R=sum(J(doc.d)||{}),F=['days','served','runs','mt'],le=F.every(f=>(local[f]|0)<=(R[f]|0)),ge=F.every(f=>(local[f]|0)>=(R[f]|0));
+  if(!first){const R=sum(J(doc.d)||{}),F=['days','served','runs','mt','lv'],le=F.every(f=>(local[f]|0)<=(R[f]|0)),ge=F.every(f=>(local[f]|0)>=(R[f]|0));
    if(le){setSt({note:'☁️ 다른 기기에서 한 기록을 불러왔어요'});apply(doc);return false}
    if(ge){setSt({g:doc.g?1:0});await upload(true,true);return}}
   const k=await choose(doc,first?'이 구글 계정에 이미 저장된 기록이 있어요':'다른 기기에서 기록이 바뀌었어요');
@@ -140,12 +142,12 @@ cbox(WAIT);
   if(how==='linked'){let had=null;try{had=await B.get()}catch(e){}
    if(!had&&!st().g){/* 🎁 첫 로그인 선물 */if(window.MEDAL&&MEDAL.add)MEDAL.add(GIFT);else{const m=J(ls('bpMedal'))||{};m.n=(m.n|0)+GIFT;m.t=(m.t|0)+GIFT;ls('bpMedal',JSON.stringify(m))}setSt({g:1});if(window.JUICE&&JUICE.confetti)JUICE.confetti(80);toast('🔐 기록을 지켰어요! 🏅 메달 '+GIFT+'개 선물')}
    else toast('🔐 구글 계정에 연결했어요');
-   setSt({r:null,h:null});await sync(true);render();if(window.CLOUD.onChange)window.CLOUD.onChange();return}
-  toast('🔐 이미 쓰던 구글 계정이에요 · 기록을 확인할게요');setSt({r:null,h:null});await sync(true);render();if(window.CLOUD.onChange)window.CLOUD.onChange()}
+   setSt({r:null,h:null});await sync(true);render();noti();if(window.CLOUD.onChange)window.CLOUD.onChange();return}
+  toast('🔐 이미 쓰던 구글 계정이에요 · 기록을 확인할게요');setSt({r:null,h:null});await sync(true);render();noti();if(window.CLOUD.onChange)window.CLOUD.onChange()}
  async function wipe(){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(40,25,15,.55);z-index:99998;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif';
   o.innerHTML='<div style="background:#fff;border-radius:22px;max-width:400px;width:100%;padding:18px 16px;color:#4a3020;text-align:center;word-break:keep-all"><div style="font-size:20px;font-weight:700">🗑️ 계정을 지울까요?</div><p style="font-size:14px;line-height:1.6;color:#6a4a30">서버에 저장된 기록, 동네에 보이는 가게, 받은 좋아요·방명록, 이번 주 순위 기록을 지우고 구글 계정 연결을 끊어요. <b>되돌릴 수 없어요.</b><br>이 기기의 게임 기록은 남아요.</p><button data-k="y" style="width:100%;padding:12px;border:0;border-radius:14px;background:#ff8a7a;color:#fff;font-size:16px;font-weight:700">지울게요</button><button data-k="n" style="margin-top:8px;width:100%;padding:12px;border:0;border-radius:14px;background:#eee;font-size:16px">그만둘래요</button></div>';
   const k=await new Promise(r=>{o.onclick=e=>{const v=e.target&&e.target.dataset&&e.target.dataset.k;if(v){o.remove();r(v)}};document.body.appendChild(o)});
-  if(k!=='y')return;try{await B.wipe();ls('bpCloud',null);ls('bpLoginAsk','1');toast('🗑️ 계정을 지웠어요 · 이 기기 기록은 그대로예요');render();if(window.CLOUD.onChange)window.CLOUD.onChange()}
+  if(k!=='y')return;try{await B.wipe();ls('bpCloud',null);ls('bpLoginAsk',String(Date.now()));toast('🗑️ 계정을 지웠어요 · 이 기기 기록은 그대로예요');render();noti();if(window.CLOUD.onChange)window.CLOUD.onChange()}
   catch(e){const c=e&&e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;toast('🗑️ 지우지 못했어요 ('+(c||'오류')+') · 문의 메일로 알려 주세요')}}
  /* 설정 칸 (#cloudBox) */
  function render(){const box=document.getElementById('cloudBox');if(!box)return;const u=B.user(),s=st();
@@ -155,18 +157,22 @@ cbox(WAIT);
    box.innerHTML='<div style="font-size:13.5px;color:#4a6a30;margin:2px 0 6px">🔐 '+em+' 에 저장 중'+(at?' · ☁️ '+(Date.now()-at>864e5?(at.getMonth()+1)+'/'+at.getDate()+' ':'')+at.getHours()+':'+String(at.getMinutes()).padStart(2,'0'):'')+'</div><div class="throw" style="margin-bottom:8px"><button data-c="save">☁️ 지금 저장</button><button data-c="wipe">🗑️ 계정 지우기</button></div>'}
   box.onclick=async e=>{const c=e.target&&e.target.closest&&e.target.closest('[data-c]');if(!c)return;const k=c.dataset.c;
    if(k==='link')link();if(k==='save'){if(!synced)await sync(false);const ok=await upload(true);if(ok)toast('☁️ 저장했어요')}if(k==='wipe')wipe()}}
- window.CLOUD={off:false,isG,email:()=>(B.user()||{}).email||'',link,save:async()=>{if(!synced)await sync(false);return upload(true)},render,sync,onChange:null,GIFT};
- render();
+ /* 🔔 첫 화면 알림 줄: 'fail' 서버 저장이 1시간 넘게 안 됨 · 'login' 로그인 안 함(둘째 날 뒤) */
+ const old=()=>{const s=J(ls('bpShopPubV1'))||{},dk=Math.floor((Date.now()+9*3600e3)/864e5);return!!s.name&&(s.d0?dk-s.d0>=2:(s.days|0)>=3)};
+ const notice=()=>{if(isG()){const s=st();return s.err>0&&s.err>(s.at||0)&&Date.now()-(s.at||0)>36e5?'fail':''}return canLogin()&&old()?'login':''};
+ let nLast=null;const noti=()=>{const n=notice();if(n!==nLast){nLast=n;try{window.dispatchEvent(new Event('cloud-notice'))}catch(e){}}};
+ const ask=()=>{if(window.JUICE&&JUICE.ask)JUICE.ask('🔐 기록을 지켜 두세요','지금 가게는 이 폰에만 있어요. 구글 로그인을 해 두면 폰을 바꾸거나 지워져도 가게가 그대로 돌아와요. 처음 한 번 🏅 메달 '+GIFT+'개 선물!','나중에',()=>{},'🔐 지금 지키기 (🏅'+GIFT+')',()=>link())};
+ window.CLOUD={off:false,isG,notice,ask,email:()=>(B.user()||{}).email||'',link,save:async()=>{if(!synced)await sync(false);return upload(true)},render,sync,onChange:null,GIFT};
+ render();noti();
  {const n=st().note;if(n){setSt({note:null});setTimeout(()=>toast(n),1200)}}
  await sync(false);if(synced&&fill())return;
  /* 자동 저장: 1분마다 바뀐 게 있고 2분 지났으면 · 화면을 떠날 때 */
  setInterval(()=>{if(isG()&&!synced&&!syncing){sync(false);return}if(isG()&&Date.now()-lastUp>120000&&dirty())upload(false)},60000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&isG()&&dirty())upload(false)});
- /* 💡 3일째 한 번: 기록 지키기 권유 (가게 화면, 앱 제외) */
- if(canLogin()&&!isG()&&!ls('bpLoginAsk')&&/shop/.test(location.pathname)){
+ /* 💡 3일째부터 2주에 한 번: 기록 지키기 권유 (가게 화면). 예전엔 평생 한 번이라 매일 오는 분도 모르고 지나갔어요(12/26 행복 붕어빵) */
+ if(canLogin()&&!isG()&&!(+ls('bpLoginAsk')>Date.now()-14*864e5)&&/shop/.test(location.pathname)){
   const s=J(ls('bpShopPubV1'))||{},dk=Math.floor((Date.now()+9*3600e3)/864e5),age=s.d0?dk-s.d0:99;
   if((s.d0&&age>=2)||(!s.d0&&(s.days|0)>=3)){let n=0;const iv=setInterval(()=>{if(++n>40){clearInterval(iv);return}
-    const busyOv=[...document.querySelectorAll('.ov')].some(x=>x.offsetParent!==null&&x.id!=='hm');if(busyOv||document.hidden)return;clearInterval(iv);ls('bpLoginAsk','1');
-    if(window.JUICE&&JUICE.ask)JUICE.ask('🔐 기록을 지켜 두세요','구글 로그인을 해 두면 폰을 바꾸거나 앱을 지워도 가게가 그대로 돌아와요. 처음 한 번 🏅 메달 '+GIFT+'개 선물!','나중에',()=>{},'🔐 지금 지키기 (🏅'+GIFT+')',()=>link());
+    const busyOv=[...document.querySelectorAll('.ov')].some(x=>x.offsetParent!==null&&x.id!=='hm');if(busyOv||document.hidden)return;clearInterval(iv);ls('bpLoginAsk',String(Date.now()));ask();
    },2000)}}
 })();
