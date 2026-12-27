@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<!-- 🛒 골목 손수레 1~2일째 (12/27 사용자 '그래 해봐' — 재미있는지 먼저 해 보는 화면). 게임 안 어디에서도 여기로 오는 버튼이 없어요. 저장은 bpGolmok 하나 -->
+<!-- 🛒 골목 손수레 (12/27 사용자 '출시해' → 6.73.0). 가게 첫 화면 [골목 손수레] 버튼으로 들어와요. 저장은 bpGolmok 하나 (구글 백업·기록 옮기기에 같이 들어가요) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
 <title>골목 손수레</title><meta name="theme-color" content="#26335f"><link rel="icon" href="img/icon-192.png">
@@ -72,6 +72,10 @@ img{-webkit-user-drag:none;pointer-events:none}
 .why{background:#fff3d6;border-radius:14px;padding:9px 13px 8px;font-size:16.5px;line-height:1.36;margin-top:8px}.why b{color:#c2481c}
 .by{display:flex;gap:8px}.by button{flex:1;background:#fbeacb;border-radius:16px;padding:9px 4px 8px;box-shadow:0 4px 0 #c99a52;text-align:center;font-size:17px;line-height:1.2;position:relative}.by button:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a52}.by img{height:66px;max-width:104px;object-fit:contain;display:block;margin:0 auto 5px}.by small{display:block;font-size:13.5px;color:#8a5a30;margin:3px 0 6px;min-height:35px;line-height:1.28}.by em{font-style:normal;display:inline-flex;align-items:center;gap:3px;background:#ffd34a;border-radius:11px;padding:3px 10px 2px;font-size:16.5px}.by em img{height:18px;margin:0;display:inline}.by .no{filter:grayscale(.8) brightness(.8)}
 .lk{display:flex;gap:8px;margin-top:9px}
+#gr.n3{gap:6px;align-items:center}#gr.n3 .gr{width:140px;height:86px}#gr.n3 .em{font-size:14px}.gr .hpi{width:46px!important;left:16%!important;top:-6%!important;opacity:1!important;transform:translate(-50%,-50%)!important;z-index:3}.gr.hp .em{padding-top:22px}
+.sgn{background:#7a4a22;color:#ffe9b8;border:3px solid #4c2a10;border-radius:9px;font-size:17px;line-height:1.1;padding:4px 12px 2px;z-index:499;transform:translateX(-50%);white-space:nowrap;box-shadow:0 3px 0 rgba(60,30,8,.5)}
+.mvb{position:relative;height:22px;border-radius:11px;background:#e6d5ae;margin-top:4px;overflow:hidden}.mvb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffd34a,#ffb02e);border-radius:11px}.mvb span{position:absolute;inset:0;text-align:center;font-size:15px;line-height:23px;color:#5a3010}
+.mvc{display:flex;align-items:center;gap:11px;width:100%;margin-top:9px;background:#fbeacb;border-radius:16px;padding:7px 13px;text-align:left;box-shadow:0 4px 0 #c99a52;font-size:18px;line-height:1.2}.mvc>img{height:74px;width:78px;object-fit:contain}.mvc>div{flex:1}.mvc b{font-size:19px;color:#a8341f}.mvc small{display:block;font-size:14px;color:#8a5a30}.mvc.ok{box-shadow:0 4px 0 #c99a52,0 0 0 4px #ffd34a}.mvc.ok .mvb i{background:linear-gradient(90deg,#8ee08a,#5cc46a)}
 </style>
 <script>/* 🔒 여기서는 bpGolmok과 소리 설정만 쓸 수 있어요. 가게·챌린지·하루 장사 기록은 어떤 코드도 못 바꿔요 */
 (function(){try{var P=Storage.prototype,s=P.setItem,r=P.removeItem,ok=/^(bpGolmok$|bpAudio$|bpMusI_)/;P.setItem=function(k,v){if(ok.test(String(k)))s.call(this,k,v)};P.removeItem=function(k){if(ok.test(String(k)))r.call(this,k)};P.clear=function(){}}catch(e){}})()</script>
@@ -87,5 +91,5 @@ img{-webkit-user-drag:none;pointer-events:none}
  <div id="mod" class="ov"></div><div id="slam" class="stp"></div><div id="toast"></div>
  <div id="boot"><img src="img/cook1.webp" alt="">손수레를 끌고 가는 중이에요</div>
 </div>
-<script src="js/golmok.js?v=1"></script><script src="js/golmokui.js?v=1"></script>
+<script src="js/golmok.js?v=2"></script><script src="js/golmokui.js?v=2"></script>
 </body></html>
