@@ -184,7 +184,8 @@ const dayEq=()=>{const v=dayV()||{};return{hd:Math.max(0,Math.min(9999999,save.d
 const gmV=()=>{try{const v=JSON.parse(localStorage.getItem('bpGolmok')||'null');return v&&v.up&&Number.isInteger(v.day)?v:null}catch(e){return null}},gmN=()=>{const v=gmV();return v?Math.max(0,Math.min(9999,v.day-1))+(v.up.move?10000:0):0};
 function gmGo(){bizTick(false);store();location.href='golmok.html'}
 const dayOK=()=>!!save.name&&!f1Busy()&&(save.days|0)>=1&&!(save.d0>0&&dayKey()-save.d0<1);
-function dayBtn(){const b=$('hdj');if(!b)return;const on=dayOK();b.style.display=on?'block':'none';if(on)b.classList.toggle('nw0',dayN()<0);const g=$('hgm');if(g){g.style.display=on?'block':'none';if(on)g.classList.toggle('nw0',!gmV())}}
+/* 골목 손수레는 도와주기를 안 해 본 가게에도 보여요 (첫날만 빼고) */const gmOK=()=>!!save.name&&!f1Busy()&&!(save.d0>0&&dayKey()-save.d0<1);
+function dayBtn(){const b=$('hdj');if(!b)return;const on=dayOK();b.style.display=on?'block':'none';if(on)b.classList.toggle('nw0',dayN()<0);const g=$('hgm'),go=gmOK();if(g){g.style.display=go?'block':'none';if(go)g.classList.toggle('nw0',!gmV())}}
 /* 🔔 12/27 하루 장사 별 → 기념 가구 (장사 화면은 가게 기록을 못 건드려서, 가게로 돌아왔을 때 별 수를 보고 넣어요. 하나에 한 번만 — save.bzg)
    이미 별을 딴 분도 다음에 켤 때 받아요. save.bzn = 아직 안 보여 준 선물 */
 const BZK=[['bz_board','bz_fish','bz_bell'],['bz_bag','bz_chalk','bz_rocket']];
