@@ -47,7 +47,10 @@ const SKIN=[{n:'기본 가게',e:'🏪',p:0,g:0},{n:'벽돌집',e:'🧱',p:60000
  {n:'코코아 머그 가게',e:'🏅',p:0,g:0,m:300,img:'img/sk/m34.webp',a:3,h:0,from:MS3},{n:'이글루 가게',e:'🏅',p:0,g:0,m:200,img:'img/sk/m30.webp',a:0,h:4,from:MS3},
  {n:'복주머니 가게',e:'🏅',p:0,g:0,m:150,img:'img/sk/m36.webp',a:4,h:0,from:MS3},{n:'군고구마 가게',e:'🏅',p:0,g:0,m:100,img:'img/sk/m35.webp',a:0,h:6,from:MS3},
  {n:'얼음 성',e:'🏅',p:0,g:0,m:250,img:'img/sk/m33.webp',a:0,h:8,from:MS3},{n:'설날 한옥 떡집',e:'🏅',p:0,g:0,m:150,img:'img/sk/m29.webp',a:6,h:5,from:MS3},
- /* ⭐ 11/19 별 300개 */{n:'별 왕관 가게',e:'👑',p:0,g:0,st:300,img:'img/sk/s1.webp'}];
+ /* ⭐ 11/19 별 300개 */{n:'별 왕관 가게',e:'👑',p:0,g:0,st:300,img:'img/sk/s1.webp'},
+ /* 🏬 12/27 사용자 '중간·큰 가게는 스킨으로 새로 팔자': 마을에서 크게 보이는 외관 (sz 1 중간 약 4.1칸 · 2 큰 약 4.9칸, street.js SK와 순서 같게). 수입 보너스 없음, 대신 쓰는 동안 가진 외관 중 제일 좋은 보너스를 100%로 쳐서 손해가 없어요 */
+ {n:'2층 고양이 카페',e:'🏬',p:0,g:0,m:300,img:'img/sk/a1.webp',sz:1},{n:'붕어빵 빵집',e:'🏬',p:0,g:0,m:300,img:'img/sk/a2.webp',sz:1},{n:'눈꽃 온실',e:'🏬',p:0,g:0,m:300,img:'img/sk/a3.webp',sz:1},{n:'왕고양이 가게',e:'🏬',p:0,g:0,m:600,img:'img/sk/b1.webp',sz:2},{n:'황금 붕어 호텔',e:'🏬',p:0,g:0,m:600,img:'img/sk/b2.webp',sz:2},{n:'붕어빵 백화점',e:'🏬',p:0,g:0,m:600,img:'img/sk/b3.webp',sz:2},{n:'북극곰 산장',e:'🏬',p:0,g:0,m:600,img:'img/sk/b4.webp',sz:2}];
+const SZN=['','중간 가게','큰 가게'];
 /* ✨ 12/5 가게 주변 효과 (메달 · 보이기만) — fx = js/fx.js 종류 번호 · win = 겨울(12~2월)에만 팔아요 · from = 그날부터 */
 const FXL=[{n:'효과 없음',e:'🚫',p:0,g:0,off:1},{n:'붕어 비눗방울',e:'🫧',p:0,g:0,m:300,img:'img/fx/t_1.webp',fx:1},{n:'하트 퐁퐁',e:'💗',p:0,g:0,m:250,img:'img/fx/t_2.webp',fx:2},{n:'반짝이 가루',e:'✨',p:0,g:0,m:200,img:'img/fx/t_3.webp',fx:3},{n:'함박눈',e:'❄️',p:0,g:0,m:200,img:'img/fx/t_4.webp',fx:4,win:1},{n:'팔랑 나비',e:'🦋',p:0,g:0,m:150,img:'img/fx/t_5.webp',fx:5},{n:'벚꽃잎',e:'🌸',p:0,g:0,m:250,img:'img/fx/t_6.webp',fx:6,from:1803826800000}];
 const SLOTS=[{k:'skin',n:'외관',L:SKIN},{k:'sign',n:'간판',L:SIGN},{k:'shape',n:'틀 모양',L:MSH},{k:'top',n:'지붕 장식',L:TOP},{k:'awn',n:'차양',L:AWN},{k:'wall',n:'벽',L:WALL},{k:'floor',n:'바닥',L:FLOOR},{k:'sL',n:'왼쪽 장식',L:SIDE},{k:'sR',n:'오른쪽 장식',L:SIDE},{k:'mas',n:'마스코트',L:MAS},{k:'lit',n:'조명',L:LIT},{k:'sky',n:'하늘',L:SKY},{k:'fx',n:'주변 효과',L:FXL}];
@@ -104,7 +107,7 @@ if(!Array.isArray(save.fur2))save.fur2=[];else save.fur2=save.fur2.filter(f=>f&&
 /* 🏅 메달 스킨 효과 (쓰고 있는 스킨만): a = 손님 +%, h = 도와주기 수익 +% · 가게에만, 챌린지엔 없음 */
 /* 11/27 사용자 '스킨 효과는 누적으로, 비싼 만큼': 쓰는 스킨 100% + 가진 다른 스킨 30%씩, 합은 👥15% · 🙋20%까지 */
 const SKCAP={a:15,h:20},SKO=.3;
-const skSum=()=>{const eq=save.eq.skin|0,own=(save.own&&save.own.skin)||[];let a=0,h=0;SKIN.forEach((it,i)=>{if(!(it.a||it.h))return;const w=i===eq?1:own.includes(i)?SKO:0;a+=(it.a|0)*w;h+=(it.h|0)*w});return{a:Math.min(SKCAP.a,Math.round(a*10)/10),h:Math.min(SKCAP.h,Math.round(h*10)/10),ra:a,rh:h}};
+const skSum=()=>{const own=(save.own&&save.own.skin)||[];let eq=save.eq.skin|0;if(SKIN[eq]&&SKIN[eq].sz){const v=i=>SKIN[i]?(SKIN[i].a|0)+(SKIN[i].h|0):0;eq=own.reduce((b,i)=>v(i)>v(b)?i:b,eq)}let a=0,h=0;SKIN.forEach((it,i)=>{if(!(it.a||it.h))return;const w=i===eq?1:own.includes(i)?SKO:0;a+=(it.a|0)*w;h+=(it.h|0)*w});return{a:Math.min(SKCAP.a,Math.round(a*10)/10),h:Math.min(SKCAP.h,Math.round(h*10)/10),ra:a,rh:h}};
 const skBuf=()=>{const t=skSum();return{a:t.a/100,h:t.h/100}};
 const skTxt=it=>(it.a?'👥+'+it.a+'%':'')+(it.a&&it.h?' ':'')+(it.h?'🙋+'+it.h+'%':'');
 const nm=()=>save.name||'붕어빵';
@@ -834,12 +837,12 @@ let thW=null;function thFix(){if(thW)return;let n=0;thW=setInterval(()=>{const i
 /* 🏅 메달 상점: 꾸미기 화면을 '메달 전용 탭'으로 열어요. 나중에 품목이 늘면 MG에 탭을 더해요 */
 const MG=[{k:'mskin',n:'🏠 메달 스킨',sl:['skin']},{k:'mwall',n:'🧱 벽지',sl:['wall']},{k:'mfloor',n:'🟫 바닥',sl:['floor']},{k:'mfx',n:'✨ 효과',sl:['fx']}];
 /* 벽·바닥은 가격순으로 보여 줘요 (번호는 저장값이라 그대로) */
-const slOrd=sl=>{const o=sl.L.map((it,id)=>[it,id]);if(sl.k==='wall'||sl.k==='floor')o.sort((a,b)=>(a[0].m?1e12:a[0].p)-(b[0].m?1e12:b[0].p));return o};let dMed=false;
+const slOrd=sl=>{const o=sl.L.map((it,id)=>[it,id]);if(sl.k==='wall'||sl.k==='floor')o.sort((a,b)=>(a[0].m?1e12:a[0].p)-(b[0].m?1e12:b[0].p));if(sl.k==='skin')o.sort((a,b)=>(b[0].sz?1:0)-(a[0].sz?1:0));return o};let dMed=false;
 const DT=()=>dMed?MG:DG;
 const dtabK=()=>{const g=DT()[dtab]||DT()[0];return g.sl?g.sl[Math.min(dsub,g.sl.length-1)]:g.k};
 /* 꾸미기는 처음부터 방 전체가 아래 판 위에 보이게 (나갈 때 원래 보기로) */
 let dFit0=null;
-function openMedal(from,tab,k,id){dMed=true;openDeco(from||'home');dtab=tab|0;dsub=0;if(k!=null)prev={k,id};else{const L=SKIN.map((it,i)=>i).filter(i=>SKIN[i].m);prev={k:'skin',id:L.find(i=>!save.own.skin.includes(i))??L[0]}}renderDeco()}
+function openMedal(from,tab,k,id){dMed=true;openDeco(from||'home');dtab=tab|0;dsub=0;if(k!=null)prev={k,id};else{const L=slOrd(SLOTS[0]).map(x=>x[1]).filter(i=>SKIN[i].m);prev={k:'skin',id:L.find(i=>!save.own.skin.includes(i))??L[0]}}renderDeco()}
 /* 12/5 퀄리티: 벽·바닥은 실제 모습 미리보기(img/dw), 하늘·차양은 색 견본 — 글만 있던 카드에 그림 */
 const AWC2=[['#e8584a','#fff6ec'],['#4a8ae8','#fff6ec'],['#4ab86a','#fff6ec'],['#ff8ab0','#fff0f6'],['#ffcf3a','#fff6ec'],['rb'],['#2a3a7a','#ffd23a'],['#ffb0c8','#fff0f6'],['#d4a020','#fff3c0'],['#6a4ac8','#e8dcff']];
 function slotPic(k,id){const box='display:block;margin:0 auto 2px;width:56px;height:40px;border-radius:9px;border:2px solid #7a5232;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);';
@@ -951,7 +954,7 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
    dbtn('da2','↩ 닫기','',()=>{prev=null;renderDeco()});msg=D&&mySame(prev)?(sel<3&&BIZ.f2Of(save)>0?'지금 '+here+'층과 같은 모습이에요 · 위에서 다른 층 모습을 골라 보세요':'지금 가게와 같은 모습이에요'):D&&src?here+'층에 미리 보는 중'+(prev.r.bor?' · 다른 층 가구 '+prev.r.bor+'개를 써요':'')+(prev.r.miss?' · 없거나 안 맞는 가구 '+prev.r.miss+'개는 빠져요':'')+(prev.r.bor||prev.r.miss?'':' · 왼쪽 버튼으로 다른 층에도 볼 수 있어요'):D?'미리 보는 중'+(prev.r&&prev.r.miss?' · 지금 없는 가구 '+prev.r.miss+'개는 빠져요':' · 마음에 들면 🪄 싹 바꾸기'):'지금 꾸민 모습을 '+(sel+1)+'번에 저장해요 (가구·벽·바닥·외관까지)'}}
  else{const sl=SLOTS.find(x=>x.k===tk);
   slOrd(sl).forEach(([it,id])=>{if(dMed?!(it.m||it.off):it.m&&!save.own[sl.k].includes(id))return;const own=save.own[sl.k].includes(id),eqd=eqG(sl.k)===id,lk=own?null:lockOf(it),free=!it.p&&it.st&&!lk;
-   card(it.img?'<img src="'+(it.img.indexOf('/')>=0?it.img:'img/bg_'+it.img+'.webp')+'" alt="" style="height:'+(sl.k==='skin'||sl.k==='fx'?52:38)+'px;display:block;margin:0 auto">':slotPic(sl.k,id)||it.e,it.n,eqd?'사용 중':own?'가지고 있어요':lk?lk.replace('🔒 ',''):free?'⭐ 보상':it.m?'🏅'+it.m+(sl.k==='skin'?' · '+skTxt(it):''):'🪙'+fmt(it.p),(prev&&prev.k===sl.k&&prev.id===id?'on':eqd?'eq':'')+(lk?' lk':''),()=>{prev={k:sl.k,id};renderDeco()})});
+   card(it.img?'<img src="'+(it.img.indexOf('/')>=0?it.img:'img/bg_'+it.img+'.webp')+'" alt="" style="height:'+(sl.k==='skin'||sl.k==='fx'?52:38)+'px;display:block;margin:0 auto">':slotPic(sl.k,id)||it.e,it.n,eqd?'사용 중':own?'가지고 있어요':lk?lk.replace('🔒 ',''):free?'⭐ 보상':it.m?'🏅'+it.m+(sl.k==='skin'?' · '+(it.sz?SZN[it.sz].split(' ')[0]:skTxt(it)):''):'🪙'+fmt(it.p),(prev&&prev.k===sl.k&&prev.id===id?'on':eqd?'eq':'')+(lk?' lk':''),()=>{prev={k:sl.k,id};renderDeco()})});
   const id=prev&&prev.k===sl.k?prev.id:eqG(sl.k),it=sl.L[id],own=save.own[sl.k].includes(id),eqd=eqG(sl.k)===id,lk=own?null:lockOf(it),free=!it.p&&it.st&&!lk;
   if(eqd)dbtn('da1','✅ 사용 중','dis');
   else if(own)dbtn('da1','바꾸기','go',()=>{eqS(sl.k,id);prev=null;store();snd('tap');renderDeco()});
@@ -960,7 +963,7 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
   else if(free)dbtn('da1','받기 🎁','go',()=>{save.own[sl.k].push(id);eqS(sl.k,id);prev=null;store();snd('win');renderDeco()});
   else dbtn('da1','사기 🪙'+fmt(it.p),save.coins>=it.p?'go':'dis',()=>{if(save.coins<it.p){toast('코인이 부족해요!');snd('no');return}save.coins-=it.p;save.own[sl.k].push(id);eqS(sl.k,id);prev=null;store();snd('buy');if(window.JUICE)JUICE.confetti(60);toast(it.n+' 설치 완료!');renderDeco()});
   dbtn('da2',prev?'↩ 되돌리기':'✔ 완료','',()=>{if(prev){prev=null;renderDeco()}else $('dx').click()});
-  msg=it.m&&(it.a||it.h)?(prev&&!eqd?'미리 보는 중 · ':'')+'효과: '+(it.a?'손님 +'+it.a+'%':'')+(it.a&&it.h?' · ':'')+(it.h?'도와주기 수익 +'+it.h+'%':'')+' (쓰면 100% · 갖고만 있어도 30%) · 지금 합계 '+(t=>'👥+'+t.a+'% 🙋+'+t.h+'%')(skSum())+' / 최대 👥'+SKCAP.a+'% 🙋'+SKCAP.h+'%':prev&&!eqd?'미리 보는 중 · '+(it.m?'🏅 메달 전용':'매력 +'+charmOf(it)):sl.n+' 고르기'}
+  msg=it.sz?(prev&&!eqd?'미리 보는 중 · ':'')+'마을에서 '+(it.sz>1?'제일 크게':'더 크게')+' 보이는 '+SZN[it.sz]+'예요 · 외관 보너스는 그대로':it.m&&(it.a||it.h)?(prev&&!eqd?'미리 보는 중 · ':'')+'효과: '+(it.a?'손님 +'+it.a+'%':'')+(it.a&&it.h?' · ':'')+(it.h?'도와주기 수익 +'+it.h+'%':'')+' (쓰면 100% · 갖고만 있어도 30%) · 지금 합계 '+(t=>'👥+'+t.a+'% 🙋+'+t.h+'%')(skSum())+' / 최대 👥'+SKCAP.a+'% 🙋'+SKCAP.h+'%':prev&&!eqd?'미리 보는 중 · '+(it.m?'🏅 메달 전용':'매력 +'+charmOf(it)):sl.n+' 고르기'}
  $('dmsg').textContent=msg;L.scrollLeft=sl0;/* 넓히기: 지금 크기 근처부터 보여요 */if(tk==='room'&&!prev&&!sl0){const e=L.querySelector('.eq');if(e)L.scrollLeft=Math.max(0,e.offsetLeft-90)}}
 /* ---------- 🪄 자동 추천 (12/25 사용자 '가게 꾸미기 자동 추천 버튼 누르면 자동으로 일부 세팅 되게') ----------
    누르면 어울리는 자리 하나를 가게에 바로 미리 보여 주고, ✔ 놓기를 눌러야 진짜로 놓여요. 자리 고르기는 js/ad.js
