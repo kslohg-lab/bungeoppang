@@ -84,7 +84,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 #nrc{position:absolute;right:10px;top:418px;border-radius:19px;height:40px;padding:0 12px;font-size:16px;z-index:2;background:#e6f4ff;box-shadow:0 3px 0 #9cc4e4}
 #nrc i{font-style:normal;font-size:13px;background:#fff;border-radius:10px;padding:1px 5px;margin-left:3px}
 #nms{position:absolute;left:10px;top:470px;border-radius:19px;height:40px;padding:0 12px;font-size:16px;z-index:2;background:#fff0c0;box-shadow:0 3px 0 #e0c070;color:#6a4a10;display:none}
-#sttop{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:8px;align-items:center;pointer-events:auto}#stx{height:42px;padding:0 14px;font-size:17px}#stnm{flex:1;background:rgba(255,255,255,.92);border-radius:14px;padding:8px 12px;font-size:19px;text-align:center}
+#sttop{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:8px;align-items:center;pointer-events:auto}#stx{height:42px;padding:0 14px;font-size:17px}#twb{position:absolute;left:8px;right:8px;top:70px;height:40px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:15px;background:rgba(255,248,226,.96);box-shadow:0 3px 0 rgba(120,80,40,.28);border-radius:14px;pointer-events:auto;white-space:nowrap}#twb i{flex:1;height:12px;border-radius:9px;background:#eadbc4;overflow:hidden;min-width:30px}#twb u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffb84a,#ff8a3a)}#stnm{flex:1;background:rgba(255,255,255,.92);border-radius:14px;padding:8px 12px;font-size:19px;text-align:center}
 #stbot{position:absolute;left:14px;right:14px;bottom:20px;background:rgba(255,255,255,.95);border-radius:22px;padding:12px;display:flex;gap:10px;align-items:center;pointer-events:auto}#stinfo{flex:1;font-size:15px;line-height:1.45}#str{height:52px;padding:0 14px;font-size:17px;background:#ffe1ec;box-shadow:0 4px 0 #e8a8bc}#str.dis{opacity:.5}
 #stfd,#vloc{height:42px;width:42px;padding:0;font-size:18px;background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(0,0,0,.15);flex:none}
 #vloc{display:none}
@@ -204,7 +204,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
  <div id="sp" class="ov sh"><div class="card" style="top:14px;height:772px;padding:12px;display:flex;flex-direction:column"><h2 style="margin:0 0 4px;font-size:26px">🛍️ 상점</h2><div id="sptabs" class="rtabs" style="margin-bottom:6px"><button id="sp0">⭐ 별 상점</button><button id="sp1">🏅 메달 상점</button></div><div id="spw" style="margin-bottom:6px;text-align:center"></div><div id="spl" style="flex:1 1 0;min-height:0;overflow-y:auto;touch-action:pan-y;text-align:left"></div><button id="spx" class="big" style="height:54px;margin-top:6px;flex:0 0 54px">✔ 돌아가기</button></div></div><div id="col" class="ov sh"><div class="card" style="top:24px;height:752px;padding:14px"><h2 style="margin:0 0 6px;font-size:26px">📖 도감 · ⭐</h2><div id="cb" style="height:630px;overflow-y:auto;touch-action:pan-y;text-align:left"></div><button id="cx" class="big sm" style="margin-top:6px;height:48px">닫기</button></div></div>
  <div id="nm" class="ov sh"><div class="card" style="top:140px"><div style="font-size:60px">🏪</div><h2 id="nmh" style="font-size:24px"></h2><input id="nmi" maxlength="8" autocomplete="off" spellcheck="false" placeholder="가게 이름 (8글자까지)"><div id="nme" class="err"></div><p style="font-size:14px;margin:4px 0 0;opacity:.75">간판에 이 이름이 걸려요. 나중에 바꿀 수 있어요.</p><button id="nm1" class="big">✅ 이걸로 열어요</button><button id="nmx" class="big sm">취소</button></div></div>
  <div id="rk" class="ov sh"><div class="card" style="top:24px;height:752px;padding:14px;display:flex;flex-direction:column;box-sizing:border-box"><h2 style="margin:0 0 6px;font-size:26px">🏘️ 가게 순위</h2><div class="rtabs"><button id="rk2" class="on">📈 이번 주</button><button id="rk0">✨ 전체</button><button id="rk1">❤️ 인기</button><button id="rk3">👑 등급</button></div><div id="rkh" class="ht" style="text-align:center;margin:4px 0 6px"></div><div id="rkl"></div><div style="display:flex;gap:8px;margin-top:6px"><button id="rkr" class="big sm" style="width:35%;height:48px;margin:0">🔄</button><button id="rkx" class="big sm" style="flex:1;height:48px;margin:0">닫기</button></div></div></div>
- <div id="stv" class="ov" style="pointer-events:none"><div id="sttop"><button id="stx">← 내 가게</button><div id="stnm">🐟 붕어빵 동네</div><button id="stfd" aria-label="가게 찾기">🔍</button></div><div id="stbot"><div id="stinfo"></div><button id="str">🔄 다른 거리</button></div></div>
+ <div id="stv" class="ov" style="pointer-events:none"><div id="sttop"><button id="stx">← 내 가게</button><div id="stnm">🐟 붕어빵 동네</div><button id="stfd" aria-label="가게 찾기">🔍</button></div><button id="twb" aria-label="우리 마을 단계"></button><div id="stbot"><div id="stinfo"></div><button id="str">🔄 다른 거리</button></div></div>
  <div id="vs" class="ov" style="pointer-events:none"><div id="vtop"><button id="vx">← 내 가게</button><div id="vnm"></div><button id="vloc" aria-label="동네에서 위치 보기">📍</button><button id="vrp" aria-label="신고">🚩</button></div><div id="vbot"><div id="vinfo"></div><button id="vb2" style="display:none">🎨 꾸밈 바꾸기</button><button id="vnt">💌</button><button id="vlk">❤️ 좋아요</button></div><div id="vmk"><button id="vmk1">🏪 나도 내 가게 만들기</button></div></div>
  <div id="stp" class="ov sh" style="z-index:16"><div class="card" style="top:200px"><h2 id="stph" style="font-size:24px;margin:0">💌 스티커 남기기</h2><div id="stps" style="font-size:14px;opacity:.7">하루 한 번 · 가게 주인 방명록에 내 가게 이름과 함께 남아요</div><div id="stg" class="stg"></div><button id="stpx" class="big sm">닫기</button></div></div>
  <div id="fdv" class="ov sh"><div class="card" style="top:24px;height:752px;padding:14px"><h2 style="margin:0 0 6px;font-size:26px">🔍 가게 찾기</h2><div class="ht" style="text-align:center;margin:0 0 8px;font-size:14px;opacity:.7">사장님 닉네임이나 가게 이름을 <b>앞글자부터</b> 넣어요</div><div style="display:flex;gap:8px;margin-bottom:8px"><input id="fdq" maxlength="12" placeholder="예: 뿡뿡 · 붕어빵84" autocomplete="off" enterkeyhint="search"><button id="fdgo">찾기</button></div><div id="fdl"></div><button id="fdx" class="big sm" style="height:48px;margin-top:6px">닫기</button></div></div>
@@ -216,20 +216,20 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 </div>
 <script src="js/sim.js?v=27"></script>
 <script src="js/hd.js?v=1"></script><script src="js/art.js?v=50"></script>
-<script src="js/iso.js?v=98"></script>
+<script src="js/iso.js?v=99"></script>
 <script src="js/fx.js?v=1"></script>
-<script src="js/street.js?v=31"></script>
+<script src="js/street.js?v=32"></script>
 <script src="js/filter.js?v=1"></script>
 <script src="js/share.js?v=5"></script>
 <script src="js/biz.js?v=24"></script>
 <script src="js/cafe.js?v=9"></script>
-<script src="js/news.js?v=312"></script>
+<script src="js/news.js?v=313"></script>
 <script src="js/install.js?v=10"></script>
 <script src="js/ads.js?v=3"></script>
-<script src="js/ad.js?v=2"></script><script src="js/recipe.js?v=36"></script><script src="js/vg.js?v=3"></script><script src="js/shop.js?v=211"></script>
+<script src="js/ad.js?v=2"></script><script src="js/recipe.js?v=36"></script><script src="js/vg.js?v=3"></script><script src="js/shop.js?v=212"></script>
 <script src="js/hide.js?v=1"></script>
-<script type="module" src="js/net.js?v=35"></script>
+<script type="module" src="js/net.js?v=36"></script>
 <script type="module" src="js/xfer.js?v=6"></script>
 <script type="module" src="js/cloud.js?v=14"></script>
-<script src="js/upd.js?v=37"></script>
+<script src="js/upd.js?v=38"></script>
 </body></html>

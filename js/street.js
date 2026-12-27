@@ -14,7 +14,7 @@ const SK=[
  {w:'#c8864a',l:'',r:'#ffb0cc',roof:'candy',pat:'candy'},
  {w:'#b8b4ac',l:'rgba(70,70,70,.28)',r:'#a8a49c',roof:'castle',pat:'stone'},
  /* 🏅 메달 스킨 (AI 그림, img/sk/m1~36.webp) — 7번부터 (21~28 = 2차 12월, 그다음 8개 = 3차 1월 · shop.js SKIN 순서와 같게) */
- ...[...Array.from({length:28},(_,i)=>i+1),31,32,34,30,36,35,33,29].map(i=>({img:'img/sk/m'+i+'.webp',w:'#fff1d6',l:'',r:'#b98a5e',roof:'flat'})),/* ⭐ 11/19 별 300개 */{img:'img/sk/s1.webp',w:'#fff1d6',l:'',r:'#b98a5e',roof:'flat'}];
+ ...[...Array.from({length:28},(_,i)=>i+1),31,32,34,30,36,35,33,29].map(i=>({img:'img/sk/m'+i+'.webp'+(i===27?'?v=2':''),w:'#fff1d6',l:'',r:'#b98a5e',roof:'flat'})),/* ⭐ 11/19 별 300개 */{img:'img/sk/s1.webp',w:'#fff1d6',l:'',r:'#b98a5e',roof:'flat'}];
 const AWC=[['#e8584a','#fff6ec'],['#4a8ae8','#fff6ec'],['#4ab86a','#fff6ec'],['#ff8ab0','#fff0f6'],['#ffcf3a','#fff6ec'],['rb'],['#2a3a7a','#ffd23a'],['#ffb0c8','#fff0f6'],['#d4a020','#fff3c0'],['#6a4ac8','#e8dcff']];
 const RB=['#ff5a5a','#ff9a3a','#ffd93a','#6ccf5a','#4aa8ff','#a85aff'];
 const SB=[['#8a5a3a','#fff3c0'],['#ff8ab0','#fff'],['#2a3a32','#f0f0e0'],['#2a1a3a','#e8b0ff'],['#d4a020','#fff6d0'],['#a85aff','#fff'],['#d4a020','#fff6d0'],['#1a2a5a','#fff6c0']];
@@ -46,6 +46,7 @@ function cam(){OX=225-(CGX-CGY)*T/2;OY=VH()/2-(CGX+CGY)*T/4}
 function drag(dx,dy){CGX-=(dx+2*dy)/T;CGY-=(-dx+2*dy)/T;CGX=Math.max(3,Math.min(TX-3,CGX));CGY=Math.max(3,Math.min(TY-3,CGY))}
 /* 12/22 VOC '이름이 안 보여서 확대하다가 내 가게로 이동돼요' → 더 크게(110) · 확대로는 내 가게에 안 가요 */const TMAX=110;function zoom(f){T=Math.max(15,Math.min(TMAX,T*f))}
 function center(lid){const l=LID.get(lid)||LID.get(ALLEY[0]);CGX=l.cx-2.5;CGY=l.cy-4}
+function centerTown(n){const q=TWN[n]||TWN[0];if(T<34)T=34;CGX=q[0]*(BX+RB_)+4.6;CGY=q[1]*(BY+RB_)+1.6}
 function centerZone(zk){const a=ZAN[zk]||ZAN.alley;CGX=a[0]*(BX+RB_)+BX/2;CGY=a[1]*(BY+RB_)+BY/2}
 /* ---------- 그리기 도구 ---------- */
 const poly=(pts,f,s,lw=2)=>{cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));cx.closePath();if(f){cx.fillStyle=f;cx.fill()}if(s){cx.strokeStyle=s;cx.lineWidth=lw;cx.stroke()}};
@@ -81,10 +82,10 @@ function cart(Q,ori,d,t,st){const S=size(4),Wd=S.w,D=S.d,h=T*.62,s=T/40,fsl=ori=
  return{Wd,D,h:ph+24*s}}
 /* 그림 스킨: 바닥 크기에 맞춰 그림을 놓고, 오른쪽을 보는 자리는 좌우로 뒤집어요 (간판 글자가 없어서 괜찮아요). 이름은 동네 이름표로 */
 const IMC={};function skImg(src){let im=IMC[src];if(!im){im=new Image();im.src=src;IMC[src]=im}return im.complete&&im.naturalWidth?im:null}
-function imgBld(Q,ori,d,t,st){const big=RM(d)>4,S=size(RM(d)),Wd=big?S.w:1.9,D=big?S.d:1.6,im=skImg(st.img);if(!im)return cart(Q,ori,d,t,SK[0]);
+let LIT=1,NOSNOW=0;function imgBld(Q,ori,d,t,st){const big=RM(d)>4,S=size(RM(d)),Wd=big?S.w:1.9,D=big?S.d:1.6,im=skImg(st.img);if(!im)return cart(Q,ori,d,t,SK[0]);
  /* 11/18 '삐뚤삐뚤' VOC: 그림마다 투명 여백이 달라서 → 그림의 실제 모양(trim)만 잘라, 칸 가운데 같은 기준선(바닥 마름모 아래 꼭짓점)에 맞춰 놓아요. 크기는 가게 크기만큼만 살짝 */
  const tr=trim(im),c=Q(Wd/2,1.45),sf=[.8,.86,.92,.98,1.04,1.1,1.16,1.2][Math.max(0,Math.min(7,RM(d)-4))],w=T*2.95*sf,h=w*tr.h/tr.w,yb=c.y+w*.26;
- cx.save();cx.translate(c.x,0);if(ori==='R')cx.scale(-1,1);cx.drawImage(im,tr.x,tr.y,tr.w,tr.h,-w/2,yb-h,w,h);cx.restore();signName(im,tr,c.x,yb,w,h,ori,d);return{Wd,D,h:h*.8}}
+ cx.save();cx.translate(c.x,0);if(ori==='R')cx.scale(-1,1);cx.drawImage(art2(im,NT===2,LIT,!!(window.XMAS&&XMAS())&&!NOSNOW),tr.x,tr.y,tr.w,tr.h,-w/2,yb-h,w,h);cx.restore();if(NT===2&&LIT){glow(c.x-w*.12,yb-h*.22,w*.5,.42)}signName(im,tr,c.x,yb,w,h,ori,d);return{Wd,D,h:h*.8}}
 /* 🪧 12/5 간판에 가게 이름: 빈 간판이 있는 외관 그림만 [가운데 x·y, 간판 길이(그림 가로 비율), 높이(세로 비율), 기울기] · 간판이 작게 보이면(멀리서) 안 써요 */
 const SIGNP={'img/sk/d0.webp':[.77,.13,.4,.1,.42],'img/sk/c1.webp':[.304,.423,.17,.06,.38],'img/sk/c2.webp':[.29,.459,.17,.06,.4],'img/sk/c3.webp':[.254,.497,.14,.05,.38],'img/sk/c4.webp':[.265,.434,.17,.06,.42],'img/sk/c5.webp':[.262,.522,.2,.07,.4],'img/sk/c6.webp':[.609,.575,.17,.05,-.36]};
 function signName(im,tr,X,yb,w,h,ori,d){const key=Object.keys(SIGNP).find(k=>im.src.indexOf(k)>=0),q=key&&SIGNP[key],nm=d&&d.n;if(!q||!nm)return;const iw=im.naturalWidth,ih=im.naturalHeight,fl=ori==='R'?-1:1;
@@ -96,8 +97,25 @@ const TRIM=new Map();function trim(im){let r=TRIM.get(im.src);if(r)return r;cons
  try{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1>=x0)r={x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}}catch(e){}
  TRIM.set(im.src,r);return r}
+/* 🌙 12/27 살아 있는 마을 (사용자 '2번 3번을 하자'): 실제 시각으로 낮·노을·밤, 밤엔 요즘 장사하는 가게만 창문에 불이 켜져요. 겨울엔 지붕에 눈.
+   그림 하나를 한 번만 고쳐 기억(NS) → 매 화면은 그리기만 해서 가벼워요 */
+let NT=0;const TOD=()=>{if(window.__tod!=null)return window.__tod;const h=((Date.now()/36e5+9)%24);return h>=17.8||h<6.6?2:h>=16.6||h<7.6?1:0};
+const NS=new Map();function art2(im,nt,lit,snow){if(!nt&&!snow)return im;const k=im.src+'|'+(nt?lit?lit+1:1:0)+(snow?'s':'');let c=NS.get(k);if(c)return c;const w=im.naturalWidth,h=im.naturalHeight;if(!w)return im;c=document.createElement('canvas');c.width=w;c.height=h;
+ try{const g=c.getContext('2d');g.drawImage(im,0,0);const D=g.getImageData(0,0,w,h),d=D.data;let M=null;/* 창문 찾기: 푸른 유리색이 한 덩어리로 모인 곳만 (점점이 흩어진 것·지붕처럼 너무 큰 것은 빼요) */
+  if(nt&&lit===1){const N=w*h;let op=0,raw=0;const g0=new Uint8Array(N);for(let p=0,i=0;p<N;p++,i+=4)if(d[i+3]>120){op++;const r=d[i],G=d[i+1],b=d[i+2];if(b>105&&b-r>42&&G-r>14&&b>=G-26&&p>N*.36&&p<N*.88){g0[p]=1;raw++}}
+   M=new Uint8Array(N);const q=new Int32Array(N);let tot=0;const L=[];for(let p=0;p<N;p++)if(g0[p]===1){let a=0,z=0;q[z++]=p;g0[p]=2;while(a<z){const c=q[a++],x=c%w;if(x>0&&g0[c-1]===1){g0[c-1]=2;q[z++]=c-1}if(x<w-1&&g0[c+1]===1){g0[c+1]=2;q[z++]=c+1}if(c>=w&&g0[c-w]===1){g0[c-w]=2;q[z++]=c-w}if(c<N-w&&g0[c+w]===1){g0[c+w]=2;q[z++]=c+w}}if(z>op*.0011&&z<op*.045){tot+=z;L.push(q.slice(0,z))}}
+   if(tot<op*.16&&raw<op*.2)L.forEach(a=>a.forEach(p=>M[p]=1))}
+  if(nt)for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;if(M&&M[i>>2]){const l=(d[i]+d[i+1]+d[i+2])/765;d[i]=255;d[i+1]=178+60*l;d[i+2]=70+90*l;continue}if(lit&&d[i]>232&&d[i+1]>208&&d[i+2]<132)continue;const m=lit?[.66,.66,.9]:[.46,.5,.76];d[i]*=m[0];d[i+1]*=m[1];d[i+2]*=m[2]}
+  if(snow){const T0=[];for(let x=0;x<w;x++){let y=0;while(y<h&&d[(y*w+x)*4+3]<150)y++;T0.push(y)}const sc=w/220,wc=nt?[176,190,232]:[250,253,255];for(let x=0;x<w;x++){const y0=T0[x];if(y0>h*.6)continue;const n=Math.round((5+2.2*Math.sin(x*.19/sc)+1.6*Math.sin(x*.47/sc+1))*sc);for(let y=y0;y<y0+n&&y<h;y++){const i=(y*w+x)*4;if(d[i+3]<150)break;const e=y===y0||y>=y0+n-1;d[i]=e?wc[0]*.8:wc[0];d[i+1]=e?wc[1]*.85:wc[1];d[i+2]=e?wc[2]*.94:wc[2]}}}
+  g.putImageData(D,0,0)}catch(e){c=im}NS.set(k,c);return c}
+/* 불빛 동그라미 (한 번 만들어 놓고 크기만 바꿔 써요) */
+let GLOW=null;function glow(x,y,r,a){if(!GLOW){GLOW=document.createElement('canvas');GLOW.width=GLOW.height=96;const g=GLOW.getContext('2d'),q=g.createRadialGradient(48,48,2,48,48,48);q.addColorStop(0,'rgba(255,222,140,.95)');q.addColorStop(.35,'rgba(255,196,96,.42)');q.addColorStop(1,'rgba(255,180,80,0)');g.fillStyle=q;g.fillRect(0,0,96,96)}cx.globalAlpha=a==null?.6:a;cx.drawImage(GLOW,x-r,y-r,r*2,r*2);cx.globalAlpha=1}
+const emN=(e,x,y,z)=>{const s=NT===2&&window.ICON&&ICON.src(e),im=s?skImg(s):null;if(!im){em(e,x,y,z);return}const c=art2(im,1,0,0),k=z*1.12/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;cx.drawImage(c,x-w/2,y-h/2,w,h)};
+const smoke=(x,y,t,k,s)=>{for(let i=0;i<4;i++){const p=(t*.22+i*.25+k*.13)%1;cx.fillStyle=(NT===2?'rgba(200,208,240,':'rgba(255,255,255,')+(.5*(1-p)*Math.min(1,p*6)).toFixed(2)+')';cx.beginPath();cx.arc(x+Math.sin(p*5+k)*7*s+p*10*s,y-p*46*s,(4+p*10)*s,0,7);cx.fill()}};
+/* 🏗️ 모두 함께 짓는 건물 자리 (야시장 쪽 빈 블록, 골목에서 가까운 순) */
+const TWN=[[5,7,'tree','마을 큰 트리',5.4],[6,7,'ice','얼음 분수',5.2],[5,6,'horse','회전목마',5.4],[7,7,'fish','황금 붕어빵 동상',5],[7,6,'wheel','대관람차',5.8],[6,5,'castle','겨울 성',6]],twB=(i,j)=>TWN.findIndex(q=>q[0]===i&&q[1]===j);
 /* 기본 외관(0번)도 그림으로: 노점은 수레(d0), 가게는 아담한 가게(d1). 그림을 못 불러오면 예전 코드 그림 */
-const DEF0={img:'img/sk/d0.webp'},DEF1={img:'img/sk/d1.webp'};
+const DEF0={img:'img/sk/d0.webp?v=2'},DEF1={img:'img/sk/d1.webp'};
 /* 코인 외관 1~6도 그림으로 (img/sk/c1~c6), 못 불러오면 예전 코드 그림 */
 const CPIC=[null,'c1','c2','c3','c4','c5','c6'];
 function bldg(Q,ori,d,t){const st=SK[d.skin|0]||SK[0];{const cp=CPIC[d.skin|0];if(cp){const o={img:'img/sk/'+cp+'.webp'};if(skImg(o.img))return imgBld(Q,ori,d,t,o)}}if(!(d.skin|0)){const df=RM(d)<=4?DEF0:DEF1;if(skImg(df.img))return imgBld(Q,ori,d,t,df)}if(st.img)return imgBld(Q,ori,d,t,st);if(RM(d)<=4)return cart(Q,ori,d,t,st);
@@ -162,7 +180,7 @@ function ground(night){const G=(x0,y0,x1,y1,c)=>poly([P(x0,y0),P(x1,y0),P(x1,y1)
  cx.beginPath();for(let j=0;j<NB;j++){const y=j*(BY+RB_)+BY+RB_/2;for(let x=-4;x<TX+4;x+=1.4){if(crX(x)||!vis(x,y,20))continue;const p=P(x,y),q=P(x+.7,y);cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y)}}
  for(let i=0;i<NB;i++){const x=i*(BX+RB_)+BX+RB_/2;for(let y=-4;y<TY+4;y+=1.4){if(crY(y)||!vis(x,y,20))continue;const p=P(x,y),q=P(x,y+.7);cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y)}}cx.stroke()}
 /* 블록 안 공원 (가게 뒤쪽 빈 곳) */
-const PARK=[];blocks.forEach((b,k)=>{if(b.lm==='park'){[[1.2,1.2,1.2,'🌳'],[10.6,1.4,1.1,'🌳'],[10.8,8.6,1.15,'🌲'],[6.5,8.8,.7,'🌷'],[2,8.9,.6,'🌼'],[8.6,5.2,.7,'🌸']].forEach(q=>PARK.push({e:q[3],x:b.x+q[0],y:b.y+q[1],s:q[2]}));return}if(b.lm||b.z==='prime')return;if(b.z==='night'){[[2,2,.7,'🏮'],[5,1.4,.7,'🏮'],[8,2.2,.7,'🏮'],[3.4,4.6,.8,'🎪'],[7.2,5,.6,'🍢'],[1.6,6.4,.6,'🏮']].forEach(q=>PARK.push({e:q[3],x:b.x+q[0],y:b.y+q[1],s:q[2]}));return}const it=[['🌳',2,2,1.2],['🌳',4.6,1.3,1.1],['🌸',3.2,3.6,.7],['🌳',1.3,5.2,1.15],['⛲',5.4,3.8,1],['🌷',6.8,1.6,.6],['🪑',2.6,6.4,.6],['🌼',4.2,5.6,.55]];it.forEach((p,i)=>{if((i+k)%3===2&&p[0]!=='⛲'&&p[0]!=='🌳')return;PARK.push({e:k===1&&p[0]==='⛲'?'🎠':p[0],x:b.x+p[1],y:b.y+p[2],s:p[3]})})});
+const PARK=[];blocks.forEach((b,k)=>{if(b.lm==='park'){[[1.2,1.2,1.2,'🌳'],[10.6,1.4,1.1,'🌳'],[10.8,8.6,1.15,'🌲'],[6.5,8.8,.7,'🌷'],[2,8.9,.6,'🌼'],[8.6,5.2,.7,'🌸']].forEach(q=>PARK.push({e:q[3],x:b.x+q[0],y:b.y+q[1],s:q[2]}));return}if(b.lm||b.z==='prime')return;if(b.z==='night'){[[2,2,.7,'🏮'],[5,1.4,.7,'🏮'],[8,2.2,.7,'🏮'],[3.4,4.6,.8,'🎪'],[7.2,5,.6,'🍢'],[1.6,6.4,.6,'🏮']].forEach(q=>PARK.push({e:q[3],x:b.x+q[0],y:b.y+q[1],s:q[2],bk:twB(b.i,b.j)+1}));return}const it=[['🌳',2,2,1.2],['🌳',4.6,1.3,1.1],['🌸',3.2,3.6,.7],['🌳',1.3,5.2,1.15],['⛲',5.4,3.8,1],['🌷',6.8,1.6,.6],['🪑',2.6,6.4,.6],['🌼',4.2,5.6,.55]];it.forEach((p,i)=>{if((i+k)%3===2&&p[0]!=='⛲'&&p[0]!=='🌳')return;PARK.push({e:k===1&&p[0]==='⛲'?'🎠':p[0],x:b.x+p[1],y:b.y+p[2],s:p[3]})})});
 /* 동네 바깥 (위·왼쪽 빈 들판): 나무·꽃 */
 for(let k=0;k<80;k++){const side=k%2,u=((k*37)%100)/100;const x=side?-3-((k*7)%5):u*TX,y=side?u*TY:-3-((k*11)%5);PARK.push({e:['🌳','🌲','🌳','🌸','🌼'][k%5],x,y,s:k%5>2?.6:1.1})}
 /* 걷는 손님: 인도를 따라 */
@@ -171,8 +189,8 @@ const walkers=[];for(let i=0;i<40;i++){const hz=i%2===0,k=(i>>1)%NB;walkers.push
 const cars=[];for(let i=0;i<16;i++){const hz=i%2===0,k=(i>>1)%NB,dir=Math.random()<.5?-1:1;cars.push({hz,dir,line:(hz?k*(BY+RB_)+BY:k*(BX+RB_)+BX)+RB_/2+(dir>0?.6:-.6),p:Math.random()*(hz?TX:TY),v:dir*(1.6+Math.random()*1.2),e:['🚗','🚕','🚙','🚌','🚚','🛵','🚗'][i%7]})}
 const LMI={school:'school',station:'station',park:'park'};
 /* ---------- 장면 ---------- */
-function scene(t,list,o={}){cam();const g=cx.createLinearGradient(0,0,0,VH());g.addColorStop(0,o.night?'#1a2450':'#9fd8ff');g.addColorStop(1,o.night?'#4a4a7a':'#fff1d6');cx.fillStyle=g;cx.fillRect(0,0,W,VH());
- ground(o.night);
+function scene(t,list,o={}){NT=TOD();o=Object.assign({},o,{night:NT===2});cam();const g=cx.createLinearGradient(0,0,0,VH());g.addColorStop(0,NT===2?'#1a2450':NT?'#ffb98a':'#9fd8ff');g.addColorStop(1,NT===2?'#4a4a7a':'#fff1d6');cx.fillStyle=g;cx.fillRect(0,0,W,VH());
+ ground(false);if(NT){cx.save();cx.globalCompositeOperation='multiply';cx.fillStyle=NT===2?'#5f6cae':'#ffd9bd';cx.fillRect(0,0,W,VH());cx.restore()}const NOW=Date.now(),tw=o.town||null;
  const D=[],hits=[],lab=[],LMR=[];
  /* 가게: 자리·크기로 미리 칸을 재서, 내 가게를 가리는 앞 건물은 반투명(엑스레이) */
  const est=(Q,d)=>{const S=size(RM(d)),st=d.fimg?{img:1}:SK[d.skin|0]||SK[0],s=T/40,h=RM(d)<=4?T*1.3+24*s:T*1.32+T*.92*(S.fl-1),top=st.img?T*2.6:RM(d)<=4?h:st.roof==='castle'?h*1.32+T*.7:st.roof==='flat'?h+6*s:h+T*1.15,Wd=RM(d)<=4?1.9:S.w,Dd=S.d;
@@ -188,7 +206,7 @@ function scene(t,list,o={}){cam();const g=cx.createLinearGradient(0,0,0,VH());g.
  all.forEach((it,i)=>{const pl=PL[i];if(!pl)return;const {l,Q}=pl;
   const ctr=P(l.cx,l.cy);if(ctr.x<-260||ctr.x>W+260||ctr.y<-200||ctr.y>1000)return;
   const xr=mb&&!it.me&&l.cx+l.cy>mz&&pl.bb.x0<mb.x1&&pl.bb.x1>mb.x0&&pl.bb.y0<mb.y1&&pl.bb.y1>mb.y0;
-  D.push({z:l.cx+l.cy-1,f:()=>{/* ✨ 주변 효과 (뒤 → 건물 → 앞) · 멀리서 아주 작으면 생략 */const fk=!xr&&T>=20&&window.SFX?it.d.fx|0:0,bb=pl.bb,fb=fk?{x:(bb.x0+bb.x1)/2,base:bb.y1-(bb.y1-bb.y0)*.1,h:(bb.y1-bb.y0)*.85,w:bb.x1-bb.x0}:null,fn=T>=40?8:5;if(fk)SFX.draw(cx,t,fk,fb,{n:fn});if(xr)cx.globalAlpha=.38;const r=bldg(Q,l.o,it.d,t);cx.globalAlpha=1;if(fk)SFX.draw(cx,t,fk,fb,{front:true,n:fn});const pts=[Q(-.3,-.4),Q(r.Wd+.3,-.4),Q(r.Wd,r.D,r.h),Q(0,r.D,r.h),Q(0,0,r.h),Q(r.Wd,0,r.h)];hits.push({i:IX[i],xr,z:l.cx+l.cy,poly:hull([Q(-.2,-.3),Q(r.Wd+.2,-.3),Q(r.Wd+.2,r.D),Q(-.2,r.D),Q(0,0,r.h),Q(r.Wd,0,r.h),Q(r.Wd,r.D,r.h),Q(0,r.D,r.h)]),x0:Math.min(...pts.map(p=>p.x)),x1:Math.max(...pts.map(p=>p.x)),y0:Math.min(...pts.map(p=>p.y))-10,y1:Math.max(...pts.map(p=>p.y))+22});
+  D.push({z:l.cx+l.cy-1,f:()=>{/* ✨ 주변 효과 (뒤 → 건물 → 앞) · 멀리서 아주 작으면 생략 */const fk=!xr&&T>=20&&window.SFX?it.d.fx|0:0,bb=pl.bb,fb=fk?{x:(bb.x0+bb.x1)/2,base:bb.y1-(bb.y1-bb.y0)*.1,h:(bb.y1-bb.y0)*.85,w:bb.x1-bb.x0}:null,fn=T>=40?8:5;if(fk)SFX.draw(cx,t,fk,fb,{n:fn});if(xr)cx.globalAlpha=.38;const act=it.me||!it.row||NOW-(it.row.t||0)<2592e5;LIT=act?1:0;const r=bldg(Q,l.o,it.d,t);LIT=1;cx.globalAlpha=1;if(act&&!xr&&T>=26&&RM(it.d)>4)smoke((bb.x0+bb.x1)/2-(bb.x1-bb.x0)*.14,bb.y0+(bb.y1-bb.y0)*.1,t,i,T/40);if(fk)SFX.draw(cx,t,fk,fb,{front:true,n:fn});const pts=[Q(-.3,-.4),Q(r.Wd+.3,-.4),Q(r.Wd,r.D,r.h),Q(0,r.D,r.h),Q(0,0,r.h),Q(r.Wd,0,r.h)];hits.push({i:IX[i],xr,z:l.cx+l.cy,poly:hull([Q(-.2,-.3),Q(r.Wd+.2,-.3),Q(r.Wd+.2,r.D),Q(-.2,r.D),Q(0,0,r.h),Q(r.Wd,0,r.h),Q(r.Wd,r.D,r.h),Q(0,r.D,r.h)]),x0:Math.min(...pts.map(p=>p.x)),x1:Math.max(...pts.map(p=>p.x)),y0:Math.min(...pts.map(p=>p.y))-10,y1:Math.max(...pts.map(p=>p.y))+22});
    {const k=T/40,top={x:(Math.min(...pts.map(p=>p.x))+Math.max(...pts.map(p=>p.x)))/2,y:Math.min(...pts.map(p=>p.y))+4*k};if(it.mk&&!it.me){const yb=top.y-14*k-Math.abs(Math.sin(t*2.4+i))*4*k;rr(top.x-15*k,yb-15*k,30*k,30*k,15*k,'rgba(255,255,255,.95)');em(it.mk,top.x,yb,20*k)}
     if(o.gold===IX[i]){const yb=top.y-(it.mk?52:26)*k-Math.sin(t*2)*5*k;cx.save();cx.shadowColor='#ffd23a';cx.shadowBlur=18;A.fish2(top.x,yb,.02*T,'#ffcf3a',{glow:'rgba(255,220,80,.9)'});cx.restore();if(m2(t*.7,1)<.5){cx.globalAlpha=.8;em('✨',top.x+16*k,yb-14*k,12*k);cx.globalAlpha=1}hits.push({i:IX[i],gold:1,x0:top.x-30*k,x1:top.x+30*k,y0:yb-26*k,y1:yb+20*k})}}
    /* 이름표: 가게 이름 한 줄만 작게. 앞 건물에 걸리는 뒤 가게 이름표는 숨겨요(건물을 누르면 이름이 나와요). 내 가게 이름표는 항상 보여요 */
@@ -197,25 +215,35 @@ function scene(t,list,o={}){cam();const g=cx.createLinearGradient(0,0,0,VH());g.
     if(!it.me&&T<54){const z0=l.cx+l.cy;for(const m of LMR)if(z0<m.z&&bx<m.x1-m.mx&&bx+bw>m.x0+m.mx&&q.y<m.y1&&q.y+bh>m.y0)return;for(let j=0;j<PL.length;j++){const o2=PL[j];if(!o2||j===i||o2.l.cx+o2.l.cy<=z0)continue;const b=o2.bb,mx=(b.x1-b.x0)*.2,my=(b.y1-b.y0)*.15;if(bx<b.x1-mx&&bx+bw>b.x0+mx&&q.y<b.y1-my*1.6&&q.y+bh>b.y0+my)return}}
     rr(bx,q.y,bw,bh,8*k,it.me?'#ffc94a':'rgba(255,255,255,.9)');tx(nm,q.x,q.y+bh/2,f1,'#5a3a22','center',it.me?'#ffc94a':'#fff');
     if(it.me){const p=Q(r.Wd/2,r.D/2,r.h);em('📍',p.x,p.y-20-Math.abs(Math.sin(t*3))*5,24)}})}})});
- const xm2=window.XMAS&&XMAS();/* 공원 (멀리서 볼 땐 작은 꽃은 생략) */PARK.forEach(p=>(T<30&&p.s<.8)||!vis(p.x,p.y,T*1.5)||D.push({z:p.x+p.y,f:()=>{const q=P(p.x,p.y);if(q.x<-60||q.x>W+60||q.y<-60||q.y>860)return;cx.fillStyle='rgba(0,0,0,.12)';cx.beginPath();cx.ellipse(q.x,q.y,T*.45*p.s,T*.18*p.s,0,0,7);cx.fill();em(xm2&&p.e==='🌳'?'🎄':xm2&&p.e==='🌷'?'⛄':p.e,q.x,q.y-T*.5*p.s,T*1.05*p.s)}}));
- /* 가로등 (사거리 모퉁이) */for(let j=0;j<NB;j++)for(let i=0;i<NB;i++){const x=i*(BX+RB_)+BX-.35,y=j*(BY+RB_)+BY-.35;if(!vis(x,y))continue;D.push({z:x+y,f:()=>{const q=P(x,y),LI=skImg('img/vil/lamp.webp?v=1');if(LI){const h=T*1.75,w=h*LI.naturalWidth/LI.naturalHeight;if(o.night){cx.save();const gl=cx.createRadialGradient(q.x,q.y-h*.8,2,q.x,q.y-h*.8,T*.9);gl.addColorStop(0,'rgba(255,220,120,.55)');gl.addColorStop(1,'rgba(255,220,120,0)');cx.fillStyle=gl;cx.fillRect(q.x-T,q.y-h*.8-T,T*2,T*2);cx.restore()}cx.drawImage(LI,q.x-w/2,q.y-h*.97,w,h);return}cx.strokeStyle='#4a4a52';cx.lineWidth=Math.max(2,T*.07);cx.beginPath();cx.moveTo(q.x,q.y);cx.lineTo(q.x,q.y-T*1.4);cx.stroke();cx.fillStyle=o.night?'#ffe680':'#fff6c0';cx.beginPath();cx.arc(q.x,q.y-T*1.45,T*.14,0,7);cx.fill();cx.strokeStyle=OL;cx.lineWidth=1;cx.stroke()}})}
+/* 🐾 가게 앞 줄: 등급이 높을수록 길게 (요즘 장사하는 가게만) */
+ if(T>=30)all.forEach((it,i)=>{const pl=PL[i];if(!pl||!pl.Q||!(it.me||!it.row||NOW-(it.row.t||0)<2592e5))return;const l=pl.l,g=it.d.g|0,n=g>=6?3:g>=4?2:g>=2?1:0,A3=o.an||['🐱','🐰','🐻','🐶'];if(!vis(l.cx,l.cy,60))return;
+  for(let k=0;k<n;k++){const gx=l.o==='F'?l.a0+l.L*.42+k*.78:l.fx+.42,gy=l.o==='F'?l.fx+.42:l.a0-l.L*.42-k*.78;D.push({z:gx+gy+.25,f:()=>{const q=P(gx,gy),sz=T*.58;cx.fillStyle='rgba(0,0,0,.14)';cx.beginPath();cx.ellipse(q.x,q.y,sz*.3,sz*.12,0,0,7);cx.fill();animal(A3[(i*7+k*5)%A3.length],q.x,q.y-sz*.9-Math.abs(Math.sin(t*2.2+k*1.3+i))*sz*.06,sz,{t,ph:i+k*2.1,mood:'h'})}})}});
+ const xm2=window.XMAS&&XMAS();/* 공원 (멀리서 볼 땐 작은 꽃은 생략) */PARK.forEach(p=>(T<30&&p.s<.8)||!vis(p.x,p.y,T*1.5)||(tw&&p.bk&&p.bk<=tw.lv+1)||D.push({z:p.x+p.y,f:()=>{const q=P(p.x,p.y);if(q.x<-60||q.x>W+60||q.y<-60||q.y>860)return;cx.fillStyle='rgba(0,0,0,.12)';cx.beginPath();cx.ellipse(q.x,q.y,T*.45*p.s,T*.18*p.s,0,0,7);cx.fill(); if(NT===2&&(p.e==='🏮'||p.e==='🎪'))glow(q.x,q.y-T*.5*p.s,T*1.1*p.s,.55);(NT===2&&p.e!=='🏮'?emN:em)(xm2&&p.e==='🌳'?'🎄':xm2&&p.e==='🌷'?'⛄':p.e,q.x,q.y-T*.5*p.s,T*1.05*p.s)}}));
+ /* 가로등 (사거리 모퉁이) */for(let j=0;j<NB;j++)for(let i=0;i<NB;i++){const x=i*(BX+RB_)+BX-.35,y=j*(BY+RB_)+BY-.35;if(!vis(x,y))continue;D.push({z:x+y,f:()=>{const q=P(x,y),LI=skImg('img/vil/lamp.webp?v=1');if(LI){const h=T*1.75,w=h*LI.naturalWidth/LI.naturalHeight;if(NT){glow(q.x,q.y,T*1.5,NT===2?.42:.18);glow(q.x,q.y-h*.82,T*.9,NT===2?.85:.4)}cx.drawImage(LI,q.x-w/2,q.y-h*.97,w,h);return}cx.strokeStyle='#4a4a52';cx.lineWidth=Math.max(2,T*.07);cx.beginPath();cx.moveTo(q.x,q.y);cx.lineTo(q.x,q.y-T*1.4);cx.stroke();cx.fillStyle=o.night?'#ffe680':'#fff6c0';cx.beginPath();cx.arc(q.x,q.y-T*1.45,T*.14,0,7);cx.fill();cx.strokeStyle=OL;cx.lineWidth=1;cx.stroke()}})}
  /* 🏫🚉🌳🌙 랜드마크 · 👑 시계탑 */
  blocks.forEach(b=>{const k=b.lm||(b.z==='prime'?'tower':null);if(!k)return;const gx=k==='tower'?b.x+4.6:b.x+BX/2,gy=k==='tower'?b.y+3.6:b.y+BY/2;
   if(!vis(gx,gy,T*9))return;const wd=T*({tower:5.6,park:9.4,school:8.4,station:9.2,night:9}[k]);
-  D.push({z:k==='tower'?gx+gy-1:b.x+b.y+BX+BY-2,f:()=>{const im=skImg('img/town/'+k+'.webp'),q=P(gx,gy);if(!im)return;const tr=trim(im),h=wd*tr.h/tr.w,top=q.y+wd*.26-h;cx.drawImage(im,tr.x,tr.y,tr.w,tr.h,q.x-wd/2,top,wd,h);LMR.push({z:k==='tower'?gx+gy-1:b.x+b.y+BX+BY-2,x0:q.x-wd/2,x1:q.x+wd/2,mx:wd*.12,y0:top+h*.08,y1:top+h*.85});
+  D.push({z:k==='tower'?gx+gy-1:b.x+b.y+BX+BY-2,f:()=>{const im=skImg('img/town/'+k+'.webp'),q=P(gx,gy);if(!im)return;const tr=trim(im),h=wd*tr.h/tr.w,top=q.y+wd*.26-h;cx.drawImage(art2(im,NT===2,2,0),tr.x,tr.y,tr.w,tr.h,q.x-wd/2,top,wd,h);if(NT===2)glow(q.x,q.y-h*.25,wd*.42,.35);LMR.push({z:k==='tower'?gx+gy-1:b.x+b.y+BX+BY-2,x0:q.x-wd/2,x1:q.x+wd/2,mx:wd*.12,y0:top+h*.08,y1:top+h*.85});
    lab.push(()=>{const nm=ZN[b.z],k2=Math.max(.8,Math.min(1.15,T/40)),f1=14*k2,bh=26*k2;cx.font='bold '+f1+'px "Jua","Noto Sans KR",sans-serif';const bw=cx.measureText(nm).width+20*k2,y=top-bh*.2;rr(q.x-bw/2,y,bw,bh,bh/2,'rgba(255,248,230,.95)');cx.strokeStyle='#c8a070';cx.lineWidth=2;cx.beginPath();cx.roundRect(q.x-bw/2,y,bw,bh,bh/2);cx.stroke();tx(nm,q.x,y+bh/2,f1,'#5a3a22','center','#fff8e6');hits.push({zone:b.z,x0:q.x-bw/2,x1:q.x+bw/2,y0:y,y1:y+bh})});
    hits.push({zone:b.z,z:b.x+b.y+BX+BY-2,x0:q.x-wd*.4,x1:q.x+wd*.4,y0:top+h*.1,y1:q.y+h*.2})}})});
+/* 🏗️ 함께 짓는 건물: 다 지은 것은 그대로, 짓는 중인 것은 아래에서부터 진한 만큼이 지금까지 모은 만큼 */
+ if(tw)TWN.forEach((q,n)=>{if(n>tw.lv)return;const b=blocks[q[1]*NB+q[0]],gx=b.x+4.6,gy=b.y+3.9,wd=T*q[4],nx=n===tw.lv;if(!vis(gx,gy,T*7))return;D.push({z:gx+gy+1.6,f:()=>{const im=skImg('img/town/w_'+q[2]+'.webp'),c=P(gx,gy);if(!im)return;const tr=trim(im),h=wd*tr.h/tr.w,top=c.y+wd*.24-h,a=art2(im,NT===2,2,0);
+   if(!nx){if(NT)glow(c.x,c.y-h*.2,wd*.75,NT===2?.55:.2);cx.drawImage(a,tr.x,tr.y,tr.w,tr.h,c.x-wd/2,top,wd,h);if(NT===2)for(let i=0;i<7;i++){const u=m2(t*.5+i*.37,1),x=c.x+wd*(((i*37)%80)/100-.4),y=top+h*(.12+((i*53)%60)/100);cx.globalAlpha=Math.max(0,Math.sin(u*Math.PI))*.9;em('✨',x,y,Math.max(8,T*.24));cx.globalAlpha=1}}
+   else{const p=Math.max(.06,Math.min(1,tw.p)),cut=tr.h*(1-p);cx.globalAlpha=.24;cx.drawImage(a,tr.x,tr.y,tr.w,tr.h,c.x-wd/2,top,wd,h);cx.globalAlpha=1;cx.drawImage(a,tr.x,tr.y+cut,tr.w,tr.h-cut,c.x-wd/2,top+h*(1-p),wd,h*p);cx.setLineDash([6,5]);cx.strokeStyle='#ffcf5a';cx.lineWidth=2;cx.beginPath();cx.moveTo(c.x-wd*.42,top+h*(1-p));cx.lineTo(c.x+wd*.42,top+h*(1-p));cx.stroke();cx.setLineDash([])}
+   lab.push(()=>{const nm=nx?'🏗️ '+q[3]+' '+Math.floor(tw.p*100)+'%':q[3],k2=Math.max(.8,Math.min(1.15,T/40)),f1=14*k2,bh=26*k2;cx.font='bold '+f1+'px "Jua","Noto Sans KR",sans-serif';const bw=cx.measureText(nm).width+20*k2,y=top-bh*.6;rr(c.x-bw/2,y,bw,bh,bh/2,nx?'#ffe9a8':'rgba(255,248,230,.95)');tx(nm,c.x,y+bh/2,f1,'#5a3a22','center',nx?'#ffe9a8':'#fff8e6');hits.push({town:n+1,x0:c.x-bw/2,x1:c.x+bw/2,y0:y,y1:y+bh})});
+   hits.push({town:n+1,z:gx+gy+1.6,x0:c.x-wd*.38,x1:c.x+wd*.38,y0:top,y1:c.y+wd*.2})}})});
  /* 멀리서 볼 때 구역 이름 (상가 거리·골목) */if(T<34)for(const zk of['mall','alley','night']){const a=ZAN[zk],gx=a[0]*(BX+RB_)+BX/2,gy=a[1]*(BY+RB_)+BY/2;if(!vis(gx,gy))continue;lab.push(()=>{const q=P(gx,gy),nm=ZN[zk],f1=15,bh=28;cx.font='bold '+f1+'px "Jua","Noto Sans KR",sans-serif';const bw=cx.measureText(nm).width+22;rr(q.x-bw/2,q.y-bh,bw,bh,bh/2,'rgba(255,248,230,.92)');tx(nm,q.x,q.y-bh/2,f1,'#5a3a22','center','#fff8e6');hits.push({zone:zk,x0:q.x-bw/2,x1:q.x+bw/2,y0:q.y-bh,y1:q.y})})}
  /* 🚗 차 */for(const c of cars){c.p+=c.v*(o.dt||0);const mx=c.hz?TX:TY;if(c.p<-4)c.p=mx+3;if(c.p>mx+4)c.p=-3;const gx=c.hz?c.p:c.line,gy=c.hz?c.line:c.p;if(!vis(gx,gy,40))continue;
-  D.push({z:gx+gy+.2,f:()=>{const q=P(gx,gy),sz=T*.85;cx.fillStyle='rgba(0,0,0,.15)';cx.beginPath();cx.ellipse(q.x,q.y+sz*.05,sz*.42,sz*.14,0,0,7);cx.fill();const right=c.hz?c.v>0:c.v<0;cx.save();if(right){cx.translate(q.x*2,0);cx.scale(-1,1)}em(c.e,q.x,q.y-sz*.32,sz);cx.restore()}})}
+  D.push({z:gx+gy+.2,f:()=>{const q=P(gx,gy),sz=T*.85;cx.fillStyle='rgba(0,0,0,.15)';cx.beginPath();cx.ellipse(q.x,q.y+sz*.05,sz*.42,sz*.14,0,0,7);cx.fill();const right=c.hz?c.v>0:c.v<0;cx.save();if(right){cx.translate(q.x*2,0);cx.scale(-1,1)}if(NT===2)glow(q.x-sz*.55,q.y-sz*.1,sz*.5,.6);emN(c.e,q.x,q.y-sz*.32,sz);cx.restore()}})}
  /* 걷는 손님 */const AN=o.an||['🐱','🐰','🐻','🐶'],dt=o.dt||0;for(const wk of T<28?[]:walkers){wk.p+=wk.v*dt;const mx=wk.hz?TX:TY;if(wk.p<-3)wk.p=mx+2;if(wk.p>mx+3)wk.p=-2;if(!wk.an)wk.an=AN[Math.floor(Math.random()*AN.length)];
   const gx=wk.hz?wk.p:wk.line,gy=wk.hz?wk.line:wk.p;D.push({z:gx+gy+.3,f:()=>{const q=P(gx,gy),sz=T*.6;if(q.x<-40||q.x>W+40||q.y<-40||q.y>860)return;cx.fillStyle='rgba(0,0,0,.14)';cx.beginPath();cx.ellipse(q.x,q.y,sz*.3,sz*.12,0,0,7);cx.fill();
    const left=wk.hz?wk.v<0:wk.v>0;cx.save();if(left){cx.translate(q.x*2,0);cx.scale(-1,1)}animal(wk.an,q.x,q.y-sz*.9,sz,{walk:t*10+wk.ph,t,ph:wk.ph});cx.restore()}})}
- D.sort((a,b)=>a.z-b.z).forEach(q=>q.f());lab.forEach(f=>f());
+ D.sort((a,b)=>a.z-b.z).forEach(q=>q.f());if(NT===1){cx.fillStyle='rgba(255,140,80,.12)';cx.fillRect(0,0,W,VH())}lab.forEach(f=>f());
  if(xm2&&window.SNOW)SNOW(cx,t,0,VH(),70);
  return{hits}}
 /* 꾸미기 미리보기: 내 건물 하나를 크게 */
-function preview(t,d,top,bottom){const g=cx.createLinearGradient(0,top,0,bottom);g.addColorStop(0,'#9fd8ff');g.addColorStop(1,'#fff1d6');cx.fillStyle=g;cx.fillRect(0,top,W,bottom-top);
+function preview(t,d,top,bottom){NT=0;NOSNOW=1;try{preview0(t,d,top,bottom)}finally{NOSNOW=0}}
+function preview0(t,d,top,bottom){const g=cx.createLinearGradient(0,top,0,bottom);g.addColorStop(0,'#9fd8ff');g.addColorStop(1,'#fff1d6');cx.fillStyle=g;cx.fillRect(0,top,W,bottom-top);
  const sv={T,OX,OY},S=size(RM(d));T=Math.min(70,(bottom-top-60)/((RM(d)<=4?1.9:1.45+1.1*(S.fl-1))+1.2+S.d*.25+.9),300/((S.w+S.d)/2+.6));
  OX=225-((S.w/2)+(S.d/2))*T/2;OY=bottom-70-(S.w/2)*T/4;
  const G=(y0,y1,c)=>poly([P(-3,y0),P(S.w+3,y0),P(S.w+3,y1),P(-3,y1)],c);G(-S.d-2,0,'#cfe6b4');G(0,1.1,'#e4d8c2');G(1.1,4,'#8f8a85');
@@ -226,5 +254,5 @@ const hull=P0=>{const p=P0.slice().sort((a,b)=>a.x-b.x||a.y-b.y),cr=(o,a,b)=>(a.
 const inPoly=(p,x,y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){if((p[i].y>y)!==(p[j].y>y)&&x<(p[j].x-p[i].x)*(y-p[i].y)/(p[j].y-p[i].y)+p[i].x)c=!c}return c};
 function hit(hits,x,y){for(const q of hits)if(q.gold&&x>=q.x0&&x<=q.x1&&y>=q.y0&&y<=q.y1)return q;let best=null,bz=-1e9,xr=null;
  for(const q of hits){if(!(x>=q.x0&&x<=q.x1&&y>=q.y0&&y<=q.y1))continue;if(q.poly&&!inPoly(q.poly,x,y))continue;if(q.xr){xr=xr||q;continue}const z=q.z==null?1e9:q.z;if(z>=bz){bz=z;best=q}}return best||xr}
-return{SK,size,LOTS,LID,ORD,ALLEY,ZN,centerZone,scene,preview,center,drag,zoom,hit,get T(){return T}}};
+return{TWN,SK,size,LOTS,LID,ORD,ALLEY,ZN,centerTown,centerZone,scene,preview,center,drag,zoom,hit,get T(){return T}}};
 if(typeof module!=='undefined')module.exports=STREET;
