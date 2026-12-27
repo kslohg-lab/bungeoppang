@@ -38,7 +38,7 @@ function create(o){const up=o.up||{},day=o.day,d=dayOf(day),ev=evOf(o.seed,day),
  const E=(k,x)=>G.ev.push(Object.assign({k},x||{}));
  G.stock=f=>G.tray.reduce((a,x)=>a+(f==null||x.f===f?1:0),0);
  G.canBake=()=>!G.over&&G.molds.some((m,i)=>!m&&i!==G.hi);
- G.bake=f=>{if(!G.canBake())return false;put(G.molds.findIndex((m,i)=>!m&&i!==G.hi),f|0);return true};
+ G.pb=0;/* 내가 직접 구운 판 수 */G.bake=f=>{if(!G.canBake())return false;G.pb++;put(G.molds.findIndex((m,i)=>!m&&i!==G.hi),f|0);return true};
  const put=(i,f)=>{G.molds[i]={f,t:0};G.boards++;G.coin-=P.cost+(F[f].c||0);E('bake',{i,f,by:i===G.hi?1:0})};
  /* 굽기 알바: 자기 틀 하나를 맡아 모자란 맛을 구워요 (사장님보다 한 박자 늦게, 마지막 손님이 보이면 쉬어요) */
  const helper=dt=>{if(G.hi<0||G.molds[G.hi])return;G.ht-=dt;if(G.ht>0)return;G.ht=.6;if(G.i>=G.L.length-1&&G.q.every(c=>c.any||c.ty==='z'))return;let bf=-1,bn=2;for(let f=0;f<G.fl;f++){let n=-G.stock(f)-G.molds.reduce((a,m)=>a+(m&&m.f===f?P.n:0),0);for(const c of G.q)n+=c.w[f];for(let k=G.i;k<G.L.length&&G.L[k].t-G.t<6;k++)n+=G.L[k].w[f];if(n>bn){bn=n;bf=f}}if(bf>=0)put(G.hi,bf)};
@@ -59,7 +59,9 @@ function create(o){const up=o.up||{},day=o.day,d=dayOf(day),ev=evOf(o.seed,day),
   /* 마지막 손님이 왔는데 진열대가 비었으면 그것도 완판 */for(const c of G.q.slice())if(c.ty==='z'&&!G.tray.length&&!G.molds.some(m=>m)&&G.q.length===1){G.q=[];if(c.got)G.served++;E('bye',{id:c.id,ok:c.got?1:2,hot:!c.cg})}
   if(G.i>=G.L.length&&!G.q.length){G.over=1;G.left=G.tray.length+G.molds.reduce((a,m)=>a+(m?P.n:0),0);G.soldOut=!G.left&&G.served>0;if(G.soldOut)G.coin+=P.sold;E('close',{sold:G.soldOut})}};
  return G}
+/* 🙋 12/27 도와주기 한 판으로 칠 때 받는 비율 0~1 (사용자 승인 표): 손님이 찾은 것 중 따끈하게 판 비율에서, 많이 남기거나 직접 안 구우면 깎임 */
+const score=G=>{const w=G.L.reduce((a,c)=>a+c.n,0),v=G.hot+G.cold,q=(G.hot+G.cold*.5)/Math.max(1,w+Math.min(P.last,v)),ws=G.left/Math.max(P.n,G.boards*P.n),me=Math.min(1,G.pb*P.n/Math.max(1,w)/.45);return Math.max(0,Math.min(1,(q-.45)/.5))*Math.max(0,1-ws*4)*me};
 /* 저녁 가게: 첫날은 셋, 그다음부터는 새것 먼저 + 못 산 것 (한 번에 셋까지) */
 const shop=(day,up)=>{const L=Object.keys(ITEM).filter(k=>ITEM[k].day<=day&&!up[k]);return day<2?L:L.sort((a,b)=>ITEM[b].day-ITEM[a].day||ITEM[a].p-ITEM[b].p).slice(0,3)};
-return{TY,AN,P,FLV,own,PAL,ITEM,MOVE,EV,evOf,dayOf,plan,create,shop,mul}})();
+return{TY,AN,P,score,FLV,own,PAL,ITEM,MOVE,EV,evOf,dayOf,plan,create,shop,mul}})();
 if(typeof module!=='undefined')module.exports=GOL;
