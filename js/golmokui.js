@@ -10,8 +10,9 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* 내 가게 이름과 사장님 모습은 읽기만 */
 const MY=(()=>{try{const o=JSON.parse(localStorage.getItem('bpShopPubV1')||'null')||{};return{n:typeof o.name==='string'&&o.name.trim()?o.name.trim().slice(0,12):'골목 붕어빵',c:'cook'+(1+cl(o.cook|0,0,3))}}catch(e){return{n:'골목 붕어빵',c:'cook1'}}})();
 /* ---------- 화면 크기 ---------- */
-let H=800,SH=500;const box=$('box');
-function fit(){const w=document.body.clientWidth,h=window.visualViewport?Math.min(document.body.clientHeight,Math.round(visualViewport.height)):document.body.clientHeight,ex=Math.max(0,Math.min(240,h*450/w-800)),BH=800+Math.round(ex),sc=Math.min(w/450,h/BH);H=BH;SH=H-296;box.style.height=H+'px';box.style.transform='translate('+(w-450*sc)/2+'px,'+(h-H*sc)/2+'px) scale('+sc+')';box.style.borderRadius=ex?0:'';$('sc').style.height=SH+'px'}
+/* 12/27 사용자 '굽는 버튼이 너무 밑이라 화면 전환과 겹쳐 잘 안 눌려요': 폰 맨 아래 쓸기 자리(약 40px)만큼 B를 비우고 판을 올려요 */
+let H=800,SH=500,B=0;const box=$('box');
+function fit(){const w=document.body.clientWidth,h=window.visualViewport?Math.min(document.body.clientHeight,Math.round(visualViewport.height)):document.body.clientHeight,ex=Math.max(0,Math.min(240,h*450/w-800)),BH=800+Math.round(ex),sc=Math.min(w/450,h/BH);H=BH;const ib=parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0;B=Math.round(Math.max(10,24+Math.min(26,ex*.18)-ib/sc));SH=H-296-B;box.style.setProperty('--b',B+'px');box.style.height=H+'px';box.style.transform='translate('+(w-450*sc)/2+'px,'+(h-H*sc)/2+'px) scale('+sc+')';box.style.borderRadius=ex?0:'';$('sc').style.height=SH+'px'}
 addEventListener('resize',()=>{fit();scene()});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{fit()});
 /* ---------- 골목 그림 (바닥에서부터 높이 y) ---------- */
 const CX=322,CY=146,Q0={x:212,y:128},SL=i=>({x:Q0.x-(S.up.move?34:0)-i*(S.up.move?34:38),y:Q0.y-(S.up.move?16:0)-i*(S.up.move?16:18)}); /* 줄 서는 자리: 손수레 앞에서 왼쪽 아래로 */
@@ -67,7 +68,7 @@ function panel(){$('tr').innerHTML=Array.from({length:G.fl},(_,f)=>'<div class="
 function bake(f){if(!G||G.over||!run)return;if(hk===2)return;if(G.bake(f)){hint(0);frz=false;evs()}else{snd('no');toast(G.molds.length-(G.hi<0?0:1)>1?'틀 두 개가 다 구워지는 중이에요':'다 구워지면 또 누를 수 있어요')}}
 /* ---------- 떠오르는 글씨 ---------- */
 function floatT(t,x,y,c){const e=document.createElement('div');e.className='fl '+(c||'');e.textContent=t;e.style.cssText='position:absolute;left:'+x+'px;bottom:'+y+'px';$('fx').appendChild(e);e.animate([{transform:'translate(-50%,0) scale(.7)',opacity:0},{transform:'translate(-50%,-14px) scale(1.12)',opacity:1,offset:.25},{transform:'translate(-50%,-46px)',opacity:0}],{duration:850,easing:'ease-out'}).onfinish=()=>e.remove()}
-function fly(f,c,h){const e=document.createElement('img');e.src='img/gm/f'+f+'.webp';e.style.cssText='position:absolute;width:44px;left:0;top:0;z-index:8;pointer-events:none'+(h?'':';filter:grayscale(.75) brightness(.82)');box.appendChild(e);const x0=G.fl>1?(f?300:80):190,y0=H-268,x1=c.x-22,y1=SH-c.y-64;e.animate([{transform:'translate('+x0+'px,'+y0+'px)'},{transform:'translate('+(x0+x1)/2+'px,'+(Math.min(y0,y1)-50)+'px) rotate(-22deg)',offset:.55},{transform:'translate('+x1+'px,'+y1+'px) scale(.6)'}],{duration:300,easing:'ease-in-out'}).onfinish=()=>e.remove()}
+function fly(f,c,h){const e=document.createElement('img');e.src='img/gm/f'+f+'.webp';e.style.cssText='position:absolute;width:44px;left:0;top:0;z-index:8;pointer-events:none'+(h?'':';filter:grayscale(.75) brightness(.82)');box.appendChild(e);const x0=G.fl>1?(f?300:80):190,y0=H-268-B,x1=c.x-22,y1=SH-c.y-64;e.animate([{transform:'translate('+x0+'px,'+y0+'px)'},{transform:'translate('+(x0+x1)/2+'px,'+(Math.min(y0,y1)-50)+'px) rotate(-22deg)',offset:.55},{transform:'translate('+x1+'px,'+y1+'px) scale(.6)'}],{duration:300,easing:'ease-in-out'}).onfinish=()=>e.remove()}
 function big(t){const b=$('big');b.innerHTML=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 let tT=0;function toast(m){const e=$('toast');e.textContent=m;e.style.top='146px';e.style.opacity=1;clearTimeout(tT);tT=setTimeout(()=>e.style.opacity=0,1700)}
 let cn=0,cs=0;function coin(v,q){cn=v;if(q){cs=v;$('cn').textContent=fmt(v)}}
@@ -82,7 +83,7 @@ function evs(){for(const e of G.ev.splice(0)){const c=e.id?byId(e.id):null;
   if(!e.tip){if(e.h)snd('cnote',{n:1+(e.combo-1)%15});else snd('coin');cmb(e.combo)}else if(e.c10){big('따끈따끈 '+e.c10+'연속!<br><span style="font-size:27px">+'+e.v+'</span>');snd('combo',{n:e.c10});if(window.JUICE)JUICE.confetti(26);vib(24)}}
  else if(e.k==='cut'){cmb(0);snd('cbk')}
  else if(e.k==='calm'){snd('hi');vib(10);if(c){floatT('조금만요!',c.x,c.y+HT(c.an)+30,'t');c.el.animate([{filter:'brightness(1.35)'},{filter:'none'}],{duration:350})}hint(0);frz=false}
- else if(e.k==='chill'){if(!S.seen.cold&&S.day===1){S.seen.cold=1;tipAt('8초가 지나면 <b>식어서 반값</b>이에요',H-344,2600)}}
+ else if(e.k==='chill'){if(!S.seen.cold&&S.day===1){S.seen.cold=1;tipAt('8초가 지나면 <b>식어서 반값</b>이에요',H-344-B,2600)}}
  else if(e.k==='bye'&&c){if(e.ok===1){leave(c,1);floatT(e.hot?'맛있다!':'잘 먹을게요',c.x+8,c.y+HT(c.an)+10,'')}else if(e.ok===2){leave(c,1);floatT('벌써 다 팔렸네!',c.x+20,c.y+HT(c.an)+10,'t')}else{leave(c,0);snd('angry');vib([18,40,18]);floatT('에이, 갈래…',c.x+16,c.y+HT(c.an)+12,'c')}}
  else if(e.k==='close')setTimeout(()=>finish(e.sold),1100)}}
 function toastBig(){}
@@ -95,7 +96,7 @@ let G=null,run=false,frz=false,pz=false,last=0;
 function loop(t){requestAnimationFrame(loop);let dt=(t-last)/1000;last=t;if(!(dt>0))return;if(dt>.25)dt=0;if(pz)return;dt=Math.min(dt,.05);if(!G)return;
  if(frz&&!hk)frz=false;/* 안내가 없는데 멈춰 있는 일은 없게 */if(run&&!frz&&!pz){G.step(dt);evs();const end=G.L[G.L.length-1].t,u=cl(G.t/end,0,1);$('tl').firstChild.style.width=u*100+'%';$('tl').lastChild.style.left=u*100+'%';tone(u);lane();trays();grills();guide()}
  people(dt);coinStep(dt)}
-function guide(){if(S.day!==1)return;if(!S.seen.bake&&G.t>1.3&&!G.boards){S.seen.bake=1;frz=true;hint(1,238,H-146,'손님이 오고 있어요!<br><b>굽는 데 5초쯤</b> 걸리니까 미리 구워요',H-392);return}
+function guide(){if(S.day!==1)return;if(!S.seen.bake&&G.t>1.3&&!G.boards){S.seen.bake=1;frz=true;hint(1,238,H-146-B,'손님이 오고 있어요!<br><b>굽는 데 5초쯤</b> 걸리니까 미리 구워요',H-392-B);return}
  if(!S.seen.rush&&!hk&&G.coming().some(c=>c.ty==='r'&&c.t-G.t<P.lead-2.5)){S.seen.rush=1;tipAt('<b>주황 동그라미</b>는 바쁜 손님이에요.<br>오래 안 기다려 줘요',146,3200)}
  if(!S.seen.calm&&!hk){const q=G.q.find(q=>!q.cm&&G.sad(q)),c=q&&byId(q.id);if(c&&c.x>10){S.seen.calm=1;frz=true;hint(2,c.x-6,SH-c.y-52,'기다리기 힘든가 봐요<br><b>톡 눌러서 달래요</b>',Math.max(150,SH-c.y-230))}}
 }
