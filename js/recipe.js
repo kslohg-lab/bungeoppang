@@ -279,7 +279,7 @@ const css=`#rcv{z-index:8}#rcv #rct button{font-size:16px;padding:0 2px}#rcv #rc
 #rcv #rcb::-webkit-scrollbar{width:0}
 #rcv .rg button b img.ei{height:30px!important}#rcv .sr .nm b img.ei{height:28px!important}#rcv .dr button b img.ei{height:24px!important}#rcv .rv .pan img.ei{height:80px!important}`;
 function mount(){if(el)return el;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
- el=document.createElement('div');el.id='rcv';el.className='ov sh';el.innerHTML='<div class="card" style="top:14px;height:772px;padding:12px;display:flex;flex-direction:column"><div class="lamp"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h2 id="rch" style="margin:0 0 4px;font-size:25px"></h2><div id="rct" class="rtabs" style="margin-bottom:6px"><button data-t="make">🍳 만들기</button><button data-t="list">📋 내 메뉴</button><button data-t="dex">📖 노트</button><button data-t="req">📜 의뢰</button></div><div id="rcb" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch"></div><button id="rcx" class="big sm" style="height:48px;margin-top:6px">닫기</button></div>';
+ el=document.createElement('div');el.id='rcv';el.className='ov sh';el.innerHTML='<div class="card" style="top:14px;height:772px;padding:12px;display:flex;flex-direction:column"><div class="lamp"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h2 id="rch" style="margin:0 0 4px;font-size:25px"></h2><div id="rct" class="rtabs" style="margin-bottom:6px"><button data-t="make">🍳 만들기</button><button data-t="list">📋 내 메뉴</button><button data-t="dex">📖 노트</button><button data-t="req">📜 의뢰</button></div><div id="rcb" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch"></div><div id="rcf" style="display:flex;gap:8px;margin-top:6px"><button id="rcx" class="big sm" style="height:52px;margin:0;flex:1">닫기</button></div></div>';
  (document.getElementById('box')||document.body).appendChild(el);
  el.querySelectorAll('#rct button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;res=null;askDel=0;draw();api.snd('tap')});
  el.querySelector('#rcx').onclick=()=>close();return el}
@@ -292,10 +292,12 @@ function open(t){const s=S();if(!ensure(s))return;mount();firstMode=false;tab=t|
 function first(cb){const s=S();if(!ensure(s)){cb&&cb();return}mount();firstMode=true;firstCb=cb;res=null;sel={};dPut=false;spo=[];el.style.display='block';draw()}
 function close(){el.style.display='none';if(firstMode){firstMode=false;const c=firstCb;firstCb=null;c&&c();return}api.home()}
 function draw(){const s=S(),r=s.rcp;$$('rct').style.display=firstMode?'none':'flex';el.querySelectorAll('#rct button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- $$('rcx').style.display=firstMode&&!res?'none':'block';$$('rcx').textContent=firstMode?'나중에 할게요':'닫기';
+ rmGo();$$('rcx').style.display=firstMode&&!res?'none':'block';$$('rcx').textContent=firstMode?'나중에 할게요':'닫기';
  $$('rch').innerHTML=firstMode?'<span class="sign">우리 가게 첫 메뉴!</span>':'<span class="sign">레시피 연구소</span> <span class="tk">🎫 '+r.tk+'/'+TK_MAX+'</span>'+(isMaster(r)?' <span class="tk">👨‍🍳 명작 장인</span>':'')+(window.BPTEST?' <button id="rtk" style="height:28px;padding:0 8px;font-size:12px;background:#7b3fe4;color:#fff;box-shadow:none">🧪 🎫·반죽</button>':'');{const b=$$('rtk');if(b)b.onclick=()=>{r.tk=TK_MAX;r.tst=1;api.store();api.toast('🧪 테스트: 시식권 10장 · 반죽 열기');draw()}}
  {const q=firstMode?null:qGet(r),bt=el.querySelector('#rct button[data-t="req"]');if(bt&&q)bt.innerHTML='📜 의뢰 <i class="rqn'+(q.d.every(Boolean)?' ok':'')+'">'+q.d.filter(Boolean).length+'/3</i>'}
- const B=$$('rcb');if(firstMode||tab==='make')B.innerHTML=makeH();else if(tab==='list')B.innerHTML=listH();else if(tab==='req')B.innerHTML=reqH();else B.innerHTML=dexH();bind()}
+ const B=$$('rcb');if(firstMode||tab==='make')B.innerHTML=makeH();else if(tab==='list')B.innerHTML=listH();else if(tab==='req')B.innerHTML=reqH();else B.innerHTML=dexH();{const go=B.querySelector('#rgo');if(go){$$('rcf').appendChild(go);$$('rcx').style.flex='0 0 92px'}}bind()}
+/* 🔥 12/27 굽기 버튼이 스크롤 아래에 반쯤 가려져 있었어요 → 닫기 옆, 늘 보이는 자리로 */
+function rmGo(){const g=$$('rgo');if(g)g.remove();$$('rcx').style.flex='1'}
 /* 첫 메뉴: 익숙한 재료 8가지 중 2~3가지 */
 function poolIdx(){return firstMode||(!S().rcp.fr)?['팥앙금','슈크림','고구마','모짜렐라','초코','버터','꿀','딸기잼'].map(n=>K[n]):I.map((x,i)=>i)}
 function makeH(){const s=S(),r=s.rcp,fm=firstMode||!r.fr;
@@ -315,7 +317,7 @@ function makeH(){const s=S(),r=s.rcp,fm=firstMode||!r.fr;
  h+='<div class="sum2">'+(ks.length?ks.map(k=>'<span data-ck="'+k+'"><i class="cs" style="background:'+FT[k][1]+';border-color:'+FT[k][3]+'"></i>'+I[k][1]+' '+I[k][0]+' <b id="rgk'+k+'">'+sel[k]+'g</b><button class="x" data-rx="'+k+'">빼기</button></span>').join(''):(dPut?'아래 속재료를 꾹 눌러 짜 넣어요':'반죽을 먼저 골라요'))+'</div>';
  h+='<div class="rg rg2" style="grid-template-columns:repeat('+(fm?4:5)+',1fr)">'+pool.map(k=>{const n=0,off=!dPut||(!(k in sel)&&nSel>=max)||(sel[k]|0)>=GMAX;return'<button data-k="'+k+'" class="'+((k in sel)?'on':'')+(off?' off':'')+'"><b>'+I[k][1]+'</b>'+I[k][0]+(n?'<i>'+n+'</i>':'')+'</button>'}).join('')+'</div>';
  const can=dPut&&(fm?ks.length>=2&&ks.length<=3:(ks.length>=1&&r.tk>0))&&ks.every(k=>sel[k]>0);
- h+='<button id="rgo" class="big" style="height:54px"'+(can?'':' disabled')+'>'+(fm?'🍳 뚜껑 닫고 굽기':'🔥 뚜껑 닫고 굽기 (🎫 1장)')+'</button>';
+ h+='<button id="rgo" class="big" style="height:52px;margin:0;flex:1;font-size:19px;padding:0 6px;white-space:nowrap"'+(can?'':' disabled')+'>'+(fm?'🍳 뚜껑 닫고 굽기':'🔥 뚜껑 닫고 굽기 (🎫 1장)')+'</button>';
  if(!fm&&r.tk<=0)h+='<div class="ht" style="text-align:center;font-size:14px">🎫 시식권이 없어요 · <b>매일 3장까지 채워 줘요</b> · 더 모으려면 <b>도와주기 한 판마다 1장</b></div>';
  if(!fm){const si=sigInfo(s);h+='<div class="ht" style="font-size:13px;opacity:.75;text-align:center">'+(r.best?'🏅 최고 맛 점수 <b>'+r.best+'</b>점 · ':'')+'이번 주 유행: <b>'+AXA[trend()]+' 맛</b> 🔥 · 대표 메뉴가 유행 맛이면 붕어빵 값 +5%</div>'}
  return h}
@@ -421,13 +423,13 @@ function pourBind(b,k,fm){const st=e=>{e.preventDefault();if(pourT)return;b.clas
 /* 🥁 두근두근 공개: 굽기 → 손님이 한 입 → 표정 → 별이 하나씩 (⭐4 이상은 마지막 별 앞에서 잠깐 멈춤) · 화면을 누르면 바로 결과 */
 /* 🔥 굽기 타이밍 (12/3 사용자: 기다린다고 타지 않게 → 막대가 왔다갔다, 내가 원하는 때 '꺼내기!') · 5단계 모두 레시피로 고르는 굽기 · 연하게/알맞게/바삭하게 중 이 맛에 어울리는 굽기가 있어요 */
 const GZ=[[.2,0,'#fff8e6'],[.4,1,'#fff0b0'],[.6,2,'#ffd25a'],[.8,3,'#ffa94d'],[1,4,'#c8782e']];
-function gauge(cb){const B=$$('rcb');$$('rcx').style.display='none';el.querySelectorAll('#rct button').forEach(b=>b.disabled=true);let p0=0;
+function gauge(cb){const B=$$('rcb');rmGo();$$('rcx').style.display='none';el.querySelectorAll('#rct button').forEach(b=>b.disabled=true);let p0=0;
  B.innerHTML='<div class="rv"><div class="pan bdp" id="gzp">'+boardH(false,'sm')+'<div class="lid"></div></div><div class="stm">♨️ ♨️ ♨️</div><div class="bub" id="gzt">🔥 막대가 왔다갔다! 원하는 굽기에서 꺼내요</div><div class="gz">'+GZ.map((z,i)=>'<span style="width:'+((z[0]-(i?GZ[i-1][0]:0))*100)+'%;background:'+z[2]+(i===4?';color:#fff':'')+'">'+BK[z[1]]+'</span>').join('')+'<i id="gzn" style="left:0%"></i></div><button class="big gzb" id="gzb">🍳 꺼내기!</button></div>';
  {const c=$$('rmb2');if(c)paint(c)}const t0=performance.now(),DUR=1500;let done=false;const fin=()=>{if(done)return;done=true;cancelAnimationFrame(raf);const z=GZ.find(z=>p0<=z[0])||GZ[4],b=z[1];$$('gzt').textContent=BKE[b]+' '+BK[b]+'!';api.snd('buy');const P=$$('gzp');if(P)P.style.animation='none';setTimeout(()=>cb(b),650)};
  let raf=0;const loop=now=>{const f=((now-t0)/DUR)%2;p0=f<1?f:2-f;const n=$$('gzn');if(n)n.style.left=(p0*100)+'%';const P=$$('gzp');if(P){const L=P.querySelector('.lid');if(L)L.style.filter='brightness('+(1.15-p0*.4)+') drop-shadow(0 0 '+(4+p0*14)+'px rgba(255,'+Math.round(170-p0*80)+',60,.7))'}raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
  $$('gzb').onclick=e=>{e.stopPropagation();fin()}}
 let rvTok=0;
-function reveal(skipBake){const B=$$('rcb'),x=res,r=x.r,tok=++rvTok,fin=r.st===6?5:r.st,o=skipBake?-1100:0;$$('rcx').style.display='none';el.querySelectorAll('#rct button').forEach(b=>b.disabled=true);
+function reveal(skipBake){const B=$$('rcb'),x=res,r=x.r,tok=++rvTok,fin=r.st===6?5:r.st,o=skipBake?-1100:0;$$('rcx').style.display='none';rmGo();el.querySelectorAll('#rct button').forEach(b=>b.disabled=true);
  B.innerHTML='<div class="rv" id="rvw"><div class="pan">🐟</div><div class="stm">♨️ ♨️ ♨️</div><div class="bub" id="rvb">🔥 굽는 중…</div><div class="cu" id="rvc" style="opacity:0">'+x.c+'</div><div class="sts" id="rvs">'+'<i>⭐</i>'.repeat(5)+'</div><div class="pt" id="rvp"></div><small>화면을 누르면 바로 볼 수 있어요</small></div>';
  const T=[],at=(ms,f)=>T.push(setTimeout(()=>{if(tok===rvTok)f()},ms));const face=['','😖','😐','🙂','😋','😍','🤩'][r.st];
  const done=()=>{if(tok!==rvTok)return;rvTok++;T.forEach(clearTimeout);x.anim=0;el.querySelectorAll('#rct button').forEach(b=>b.disabled=false);
