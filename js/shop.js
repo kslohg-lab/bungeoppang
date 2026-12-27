@@ -182,9 +182,13 @@ const DAYK='bpBizDay',dayV=()=>{try{return JSON.parse(localStorage.getItem(DAYK)
 const dayEq=()=>{const v=dayV()||{};return{hd:Math.max(0,Math.min(9999999,save.days|0)),dy:Math.max(0,Math.min(99999,dayN())),df:v.fun==null?0:Math.max(1,Math.min(3,(v.fun|0)+1)),rv:Math.min(99,Object.keys((save.rcp&&save.rcp.dex)||{}).length)*100+Math.min(99,Object.keys((save.vg&&save.vg.m)||{}).length),gm:gmN()}};/* 12/27 rv = 찾은 명작·히든 수×100 + 만난 특별 손님 수 · gm 골목 손수레 일수(이사했으면 +10000). eq는 이제 최대 24칸(규칙 한도 24) → 더 못 늘려요 */
 /* 🛒 12/27 골목 손수레(golmok.html · 사용자 '출시해'): 하루 장사 아래에 버튼 하나만 더함. 저장 bpGolmok은 거기서만 써요, 여기선 읽기만 */
 const gmV=()=>{try{const v=JSON.parse(localStorage.getItem('bpGolmok')||'null');return v&&v.up&&Number.isInteger(v.day)?v:null}catch(e){return null}},gmN=()=>{const v=gmV();return v?Math.max(0,Math.min(9999,v.day-1))+(v.up.move?10000:0):0};
+/* 🌱 손수레로 시작한 분: gmF = 첫 장사를 마침 · gfOn = 이사(up.move)할 때까지 첫 화면의 큰 버튼이 손수레 */
+function gmF(){const v=gmV();return!!v&&v.f===2?v:null}
+const gfOn=()=>{if(!save.gf)return false;const v=gmV();return!(v&&v.up.move)};
+function gfHome(){const p=document.querySelector('#hm .pn'),b=$('hgb'),on=gfOn();if(!p||!b)return;p.classList.toggle('gf',on);if(!on)return;const v=gmV()||{day:1,coin:0,up:{}},h='<span class="bl">🛒 손수레 장사하기</span><small>'+(v.buy?v.day+'일째에 번 돈으로 장보기':v.day+'일째 · 가게로 이사까지 '+fmt(Math.min(20000,v.coin|0))+' / '+fmt(20000))+'</small>';if(b._h!==h){b._h=h;b.innerHTML=h}}
 function gmGo(){bizTick(false);store();location.href='golmok.html'}
 /* 골목 손수레는 도와주기를 안 해 본 가게에도 보여요 (첫날만 빼고) */const gmOK=()=>!!save.name&&!f1Busy()&&!(save.d0>0&&dayKey()-save.d0<1);
-function dayBtn(){const g=$('hgm'),go=gmOK();if(g){g.style.display=go?'block':'none';if(go)g.classList.toggle('nw0',!gmV())}}
+function dayBtn(){const g=$('hgm'),go=gmOK()&&!gfOn();if(g){g.style.display=go?'block':'none';if(go)g.classList.toggle('nw0',!gmV())}}
 /* 🔔 12/27 하루 장사 별 → 기념 가구 (장사 화면은 가게 기록을 못 건드려서, 가게로 돌아왔을 때 별 수를 보고 넣어요. 하나에 한 번만 — save.bzg)
    이미 별을 딴 분도 다음에 켤 때 받아요. save.bzn = 아직 안 보여 준 선물 */
 const BZK=[['bz_board','bz_fish','bz_bell'],['bz_bag','bz_chalk','bz_rocket']];
@@ -542,7 +546,7 @@ function invCheck(force,then){const R=save.ivR||[];if(!save.name||R.length>=IVMA
 window.addEventListener('net-ready',()=>{if(save.name){ivAt=0;invTick()}});
 function renderHome(){setTimeout(hmLay,0);rcpBtn();unlockUI();starDot();noteBadge();noteCheck();if(save.name){dayTick();invTick();const ne=BIZ.evNew(save,Date.now());if(ne){/* 🌧️ 사건은 오늘 날씨가 비·눈일 때만 (맑은 날엔 다른 사건) */if(ne.k==='rain'&&!/🌧/.test(todayWx().wea.e||''))ne.k=['influ','fest','rival'][ne.dk%3];store()}}const lv=shopLv();goals=goalsFor(dayKey(),lv);const w=todayWx(),gd=gdone();
  $('hg').innerHTML='<div class="ghd"><b>📋 오늘 목표 <small style="font-weight:400;opacity:.7">⭐</small></b><span>'+w.wea.e+(w.ev?' '+R.ev[w.ev].e+' '+R.ev[w.ev].n:' '+w.wea.n)+'</span></div><div class="gl3">'+goals.map((g,i)=>{const q=gShort(g);return'<div class="'+(gd.done[i]?'ok':'')+'"><b>'+(gd.done[i]?'✅':q.e)+'</b>'+q.t+'</div>'}).join('')+'</div>'+hnWrap([safeLine(),n7Can()?n7Line():'',vgLine(),n7Can()?'':n7Line(),evLine(),mgLine(),advLine(),(save.name&&att().n?attLine():'')]);{const sf=$('sfl');if(sf)sf.onclick=()=>{snd('tap');safeTap()}}{const vl=$('vgl');if(vl)vl.onclick=()=>{snd('tap');vgTap()}}{const nl=$('n7l');if(nl)nl.onclick=()=>{snd('tap');if(n7Card())return;const N=n7();if(N&&n7PkOpen(N)){n7Pick();return}toast('🎁 내일 또 와요! '+(N?N7Tx(N)[N.g]||'':''))}}{const x=$('hnx');if(x)x.onclick=e=>{e.stopPropagation();snd('tap');hnI++;hnShow()}}{const ml=$('mgl');if(ml)ml.onclick=()=>{snd('tap');mgCard()}}mgBtn();{const el=$('evl');if(el)el.onclick=()=>{snd('tap');evCard()}}{const vl=$('avl');if(vl)vl.onclick=()=>{snd('tap');advCard()}}{const al=$('atl');if(al)al.onclick=()=>{snd('tap');if(!attCard())toast('📅 오늘 선물은 받았어요 · 내일 또 와요!')}}
- {const h=hbNow(),left=Math.max(0,HB1-h.n);$('h1').innerHTML='<span class="bl">🙋 도와주기</span><small style="display:block;font-size:12px;opacity:.75;margin-top:-2px">'+(left?'🎁 보너스 '+left+'/'+HB1+'판':h.n<HB2?'오늘은 50% (내일 100%)':'오늘은 20% (내일 100%)')+'</small>'}bizBtn();dayBtn()}
+ {const h=hbNow(),left=Math.max(0,HB1-h.n);$('h1').innerHTML='<span class="bl">🙋 도와주기</span><small style="display:block;font-size:12px;opacity:.75;margin-top:-2px">'+(left?'🎁 보너스 '+left+'/'+HB1+'판':h.n<HB2?'오늘은 50% (내일 100%)':'오늘은 20% (내일 100%)')+'</small>'}bizBtn();dayBtn();gfHome()}
 /* 🔐 12/26 기록 지키기 알림 줄: 폰 저장 실패 > 서버 저장 실패 > 로그인 안 함 (둘째 날 뒤부터, 앱 옛 버전엔 없음) */
 function safeLine(){if(!save.name)return'';const n=window.SAFESET&&SAFESET.bad?'full':window.CLOUD&&CLOUD.notice?CLOUD.notice():'';if(!n)return'';
  return'<div class="evl" id="sfl" style="background:'+(n==='login'?'#d9f0ff':'#ffd2c8')+'">'+(n==='full'?'⚠️ <b>폰 저장 공간이 꽉 차서 저장이 안 돼요</b> ›':n==='fail'?'⚠️ <b>서버에 저장이 안 되고 있어요</b> · 다시 저장 ›':'🔐 기록이 <b>이 폰에만</b> 있어요 · 지키기 ›')+'</div>'}
@@ -555,7 +559,7 @@ const safeRe=()=>{if(scr==='home'&&!paused)renderHome()};let safeB=0;addEventLis
 let hnI=0;function hnWrap(a){a=a.filter(Boolean);if(a.length<2)return a.join('');hnI%=a.length;return'<div class="hnw">'+a.map((h,i)=>'<div class="hnl" style="display:'+(i===hnI?'block':'none')+'">'+h+'</div>').join('')+'<button id="hnx">'+(hnI+1)+'/'+a.length+' ›</button></div>'}
 function hnShow(){const L=[...document.querySelectorAll('#hg .hnl')];if(!L.length)return;hnI%=L.length;L.forEach((d,i)=>d.style.display=i===hnI?'block':'none');const x=$('hnx');if(x)x.textContent=(hnI+1)+'/'+L.length+' ›';setTimeout(hmLay,0)}
 /* 🏘️ 동네 메뉴: 붕어빵 동네 · 가게 순위 · 내 가게 자랑 · 방명록 (원래 버튼은 숨겨 두고 그대로 눌러요) */
-$('hgm').onclick=()=>{au();snd('tap');gmGo()};
+$('hgm').onclick=$('hgb').onclick=()=>{au();snd('tap');gmGo()};
 $('nhd').onclick=e=>{e.stopPropagation();au();snd('tap');$('nhm').classList.toggle('on')};
 $('nhm').querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{e.stopPropagation();$('nhm').classList.remove('on');const t=$(b.dataset.go);if(t)t.click()});
 document.addEventListener('click',e=>{const m=$('nhm');if(m&&m.classList.contains('on')&&!m.contains(e.target)&&!$('nhd').contains(e.target))m.classList.remove('on')},true);
@@ -1280,7 +1284,7 @@ const dNm=(n,nk,u)=>{n=String(n||'').trim()||'붕어빵';if(!nmPoor(n))return n;
 function cleanName(t){return String(t).replace(/[\u0000-\u001f\u007f<>&"\\]/g,'').replace(/\s+/g,' ').trim().slice(0,8)}
 /* 🎁 챌린지 따라 하기를 끝낸 사람: 가게 오픈 자금 한 번 */
 /* ⚡ 12/13 처음 온 사람이 가게 주소로 바로 왔으면(이번에 챌린지 화면을 안 거침): 단판 따라 하기부터 · 친구 가게 초대·구경 링크는 그대로 */
-function f1Bounce(){try{if(sessionStorage.getItem('bpCh')||localStorage.getItem('bpInv')||localStorage.getItem('bpQGift'))return false;const c=JSON.parse(localStorage.getItem('bungeoppang2Pub1')||'null');return !(c&&((c.runs|0)>0||(c.qruns|0)>0||c.tut))}catch(e){return false}}
+function f1Bounce(){try{if(gmF())return false;if(sessionStorage.getItem('bpCh')||localStorage.getItem('bpInv')||localStorage.getItem('bpQGift'))return false;const c=JSON.parse(localStorage.getItem('bungeoppang2Pub1')||'null');return !(c&&((c.runs|0)>0||(c.qruns|0)>0||c.tut))}catch(e){return false}}
 /* 🏔️ 12/13 50단계는 가게 3일째에 한 번만 소개 */
 const CHN=()=>B.maxSt({mode:'week',wid:B.weekId(Date.now())});
 function c50Card(){if((save.days|0)<3||save.c50||!save.name)return false;let c=null;try{c=JSON.parse(localStorage.getItem('bungeoppang2Pub1')||'null')}catch(e){}save.c50=1;store();if(c&&(c.runs|0)>0)return false;
@@ -1426,7 +1430,7 @@ var F1K=['f1_chair','f1_lamp','f1_flower'],f1Fx=null,f1Res=false,nmF1=false;
    그동안 이름은 '행복 붕어빵'(임시, save.f1nm=1). 퍼널: s2 = 첫 화면 통과(사장님 고름), s8 = 이름 지음 */
 /* ⚡ 12/13 단판 첫 판 선물(점수의 10%, 600~3,000): 가게를 열면 바로 넣어요 · 한 번만 (옛 따라 하기 선물 3,000과 겹치지 않게 g1도 표시) */
 function qGiftTake(){let g=0;try{g=parseInt(localStorage.getItem('bpQGift'),10)||0;localStorage.removeItem('bpQGift')}catch(e){}g=Math.max(0,Math.min(3000,g));if(!g||save.qg)return 0;save.qg=g;save.g1=1;save.coins+=g;return g}
-function f1Begin(){const qg=qGiftTake();if(qg)setTimeout(()=>toast('⚡ 무한 굽기 선물 🪙 '+fmt(qg)+'이 가게에 들어왔어요!'),900);save.name=save.name||nmGen();save.f1nm=1;save.biz=1;if(!save.d0&&!(save.days|0))save.d0=dayKey();invStart();save.f1n=1;save.tour=1;/* 🌱 12/22 방금 첫 장사를 마치고 온 사람: 가게에서 또 굽지 않고 사장님 → 첫 가구 → 이름 → 사진 */try{if(localStorage.getItem('bpQF')){save.f1k=1;save.f1s=1;localStorage.removeItem('bpQF')}}catch(e){}if((save.fur||[]).length<=4)save.fur=[];store();attShown=true;evShown=true;toHome()}
+function f1Begin(){const gm=gmF();if(gm){save.gf=1;save.f1k=1;save.f1s=1;if(!save.qg&&!save.g1){const c=Math.max(2000,Math.min(3000,gm.g|0));save.qg=c;save.g1=1;save.coins+=c;setTimeout(()=>toast('🛒 첫 장사 선물 🪙 '+fmt(c)+'이 가게에 들어왔어요!'),900)}fun('s9')}const qg=qGiftTake();if(qg)setTimeout(()=>toast('⚡ 무한 굽기 선물 🪙 '+fmt(qg)+'이 가게에 들어왔어요!'),900);save.name=save.name||nmGen();save.f1nm=1;save.biz=1;if(!save.d0&&!(save.days|0))save.d0=dayKey();invStart();save.f1n=1;save.tour=1;/* 🌱 12/22 방금 첫 장사를 마치고 온 사람: 가게에서 또 굽지 않고 사장님 → 첫 가구 → 이름 → 사진 */try{if(localStorage.getItem('bpQF')){save.f1k=1;save.f1s=1;localStorage.removeItem('bpQF')}}catch(e){}if((save.fur||[]).length<=4)save.fur=[];store();attShown=true;evShown=true;toHome()}
 function f1Name(){nmFirst=false;nmF1=true;$('nmh').textContent='🪧 우리 가게 이름을 지어요!';$('nm1').textContent='✅ 이 이름으로 정해요';$('nmx').style.display='none';$('nmi').value=nmPoor(save.name)?nmGen():save.name;$('nme').textContent='';show('nm')}
 /* 첫날(새로 연 가게의 첫 날짜)엔 달력·출석·사건·수습생 창을 쉬어요 → 첫날 끝 카드의 '내일 약속'이 묻히지 않게 */
 function f1Day(){return!!save.f1n&&!!save.d0&&dayKey()===save.d0}
@@ -1475,7 +1479,7 @@ function f1Next(){if(!save.n7){save.n7={g:1,last:dayKey(),t:Date.now(),o:2};stor
   (bx&&!vp?'<div class="f1tm">'+bx.map(k=>{const f=IS.CK(k);return f?'<span><img src="'+thumbOf(k)+'" data-tk="'+k+'" alt=""><small>'+esc(f.n)+'</small></span>':''}).join('')+'</div>':'')+'</div>'+
   (T.add>0?'<div class="f1tw">'+(vp?'💼 ':'💼 <b>영업 중</b>이라 자리를 비워도 돈이 쌓여요<br>')+'내일 이맘때면 <b style="color:#e8642a">🪙 약 '+fmt(T.tot)+'</b>'+(T.f&&!vp?'<div class="f1tf"><img src="'+thumbOf(T.f.k)+'" data-tk="'+T.f.k+'" alt=""><span>그 돈이면<br><b>'+esc(T.f.n)+'</b>도 살 수 있어요</span></div>':'')+'</div>':'')+
   (vp?'':'<p class="ht" style="margin:6px 0 0;text-align:center">🪑 가구를 더 놓을수록 손님이 많이 와요</p>'),
-  '🎨 더 꾸미러 가기',()=>{save.f1done=1;store();attShown=false;hnI=0;openDeco('home')},'좋아요! 다음에 올게요',()=>{save.f1done=1;store();attShown=false;hnI=0;renderHome();if(!backCard())attAuto(0)});
+  gfOn()?'🛒 손수레 장보러 가기':'🎨 더 꾸미러 가기',()=>{save.f1done=1;store();if(gfOn()){gmGo();return}attShown=false;hnI=0;openDeco('home')},gfOn()?'🏠 가게 둘러보기':'좋아요! 다음에 올게요',()=>{save.f1done=1;store();attShown=false;hnI=0;renderHome();if(!backCard())attAuto(0)});
  /* 가구 그림이 아직 안 받아졌으면 받아지는 대로 다시 */let n=0;const iv=setInterval(()=>{let left=0;document.querySelectorAll('#bz img[data-tk]').forEach(im=>{const k=im.dataset.tk;if(TI.imgReady(k)){im.src=thumbOf(k);im.removeAttribute('data-tk')}else left++});if(!left||++n>40)clearInterval(iv)},250)}
 /* 🐾 12/24 자리 비운 사이 다녀간 손님 (규칙·손님 표는 js/vg.js) — 다시 켜 볼 궁금함 만들기.
    첫 화면 줄(다음 손님 실루엣) → 4시간쯤 뒤 '똑똑' 창 → 우리 가게에서 찍은 사진 + 쪽지 + 작은 선물 → 손님 수첩(도감). 하루 2명까지 */

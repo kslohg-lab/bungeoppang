@@ -40,7 +40,7 @@ function create(o){const up=o.up||{},day=o.day,d=dayOf(day),ev=evOf(o.seed,day),
  G.coming=()=>G.L.slice(G.i).filter(c=>c.t-G.t<P.lead);
  const pay=(v,x)=>{G.coin+=v;E('pay',Object.assign({v},x))};
  G.step=dt=>{if(G.over)return;G.t+=dt;
-  while(G.i<G.L.length&&G.L[G.i].t<=G.t){const c=G.L[G.i++],p=TY[c.ty].p;G.q.push({id:G.id++,src:c,ty:c.ty,an:c.an,w:c.w.slice(),n:c.n,any:c.any||0,got:0,cg:0,p,p0:p,cm:0});E('come',{id:G.id-1})}
+  while(G.i<G.L.length&&G.L[G.i].t<=G.t){const c=G.L[G.i++],p=TY[c.ty].p*(o.nov?1.7:1);/* 12/27 처음 온 사람의 첫날(nov)만 1.7배 기다려 줘요 */G.q.push({id:G.id++,src:c,ty:c.ty,an:c.an,w:c.w.slice(),n:c.n,any:c.any||0,got:0,cg:0,p,p0:p,cm:0});E('come',{id:G.id-1})}
   G.molds.forEach((m,i)=>{if(!m)return;m.t+=dt;if(m.t>=P.bake){for(let k=0;k<P.n;k++)G.tray.push({f:m.f,a:0,id:G.id++});G.molds[i]=null;E('done',{i,f:m.f})}});
   helper(dt);
   for(const x of G.tray){const h=x.a<G.hotT;x.a+=dt;if(h&&x.a>=G.hotT)E('chill',{f:x.f})}

@@ -172,6 +172,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 #nnt .gbp b:after{content:'';position:absolute;left:50%;top:2px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#e04848}#nnt i{position:absolute;right:-10px;top:-12px;font-style:normal;background:#ff4a4a;color:#fff;border-radius:11px;min-width:22px;height:22px;line-height:22px;padding:0 5px;font-size:13px;pointer-events:none}
 .stg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}.stg button{height:64px;font-size:17px;display:flex;align-items:center;gap:6px;justify-content:flex-start;padding:0 10px;background:#fff6e6;box-shadow:0 3px 0 #e8cfa8}.stg button b{font-size:28px;font-weight:400}
 #gbl{height:590px;overflow-y:auto;touch-action:pan-y;text-align:left}.gb{display:flex;align-items:center;gap:10px;background:#fff6e6;border-radius:14px;padding:8px 10px;margin-bottom:6px;cursor:pointer}.gb.new{background:#ffe9c8;outline:2px solid #ffb060}.gb b{font-size:34px;font-weight:400}.gb div{flex:1;line-height:1.3;font-size:16px}.gb small{display:block;font-size:13px;opacity:.65}
+#hgb{display:none}#hm .pn.gf #hgb{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:78px!important;margin-top:4px;line-height:1.1}#hgb small{display:block;font-size:14px;opacity:.95;margin-top:3px}#hm .pn.gf .ghd,#hm .pn.gf .gl3{display:none}#hm .pn.gf.mini #hgb{display:none}#hm .pn.gf #hrow .big{height:54px!important}#hm .pn.gf #hrow .bl{font-size:17px!important}#hm .pn.gf #hrow small{display:none!important}
 #hdj,#hgm{position:absolute;left:8px;top:122px;height:42px;padding:0 13px 0 9px;font-size:16.5px;z-index:3;background:#ffe08a;box-shadow:0 3px 0 #d9a63c;white-space:nowrap}#hgm{top:122px;background:#ffc9a3;box-shadow:0 3px 0 #d98a55}#hdj img.ei,#hgm img.ei{height:1.4em!important;vertical-align:-.36em!important}
 #biz{position:absolute;left:8px;top:72px;height:40px;padding:0 12px;font-size:16px;z-index:2;background:#fff6d0;box-shadow:0 3px 0 #d9b860}#biz.debt{background:#ffd6d6;box-shadow:0 3px 0 #e09a9a;color:#b02020}
 .lg{display:flex;justify-content:space-between;font-size:16px;line-height:1.6}.lg.m{color:#a0502a}.lg.t{border-top:2px dashed #e8cfa8;margin-top:4px;padding-top:4px;font-size:18px}.lg.t b{color:#2a8a3a}.lg.t b.neg{color:#c03030}
@@ -190,7 +191,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
  <canvas id="cv" width="450" height="800"></canvas><button id="zf">🔍 전체 보기</button><button id="flb">⬆️ 2층</button>
  <button id="home2" aria-label="잠깐 멈추기"><i class="pzb"></i></button>
  <div id="hm" class="ov"><button id="biz"></button><button id="happ" style="position:absolute;left:8px;top:122px;height:40px;padding:0 12px;font-size:16px;z-index:2;background:#d6f2e4;box-shadow:0 3px 0 #8fc8a8;color:#1f5a4a">📲 앱 설치</button><button id="nb">🏘️ 가게 순위</button><button id="nbs">📤 내 가게 자랑</button><button id="nnt">📮 방명록</button><button id="hgm" style="display:none">🛒 골목 손수레</button><button id="nst">🏙️ 붕어빵 동네</button><button id="nmg">🐣 수습생</button><button id="nms">🏅 메달 상점</button><button id="nrc" style="display:none">🧪 레시피</button><button id="nhd">📮 이웃</button><div id="nhm"><button data-go="nb">🏆 가게 순위</button><button data-go="nbs">📤 내 가게 자랑</button><button data-go="nnt" id="nhn">📮 방명록</button></div><div class="pn"><button id="hpt" aria-label="창 접기">▼</button><div id="hg"></div>
-  <div id="hrow" style="display:flex;gap:8px;margin-top:6px"><button id="h1" class="big" style="margin-top:0;flex:1"></button><a id="hc" class="big" href="./"><span class="bl">🔥 챌린지</span><small id="hcs" style="display:none;font-size:11px;opacity:.9;margin-top:3px;white-space:nowrap">🏅 메달→특별 외관</small></a></div>
+  <button id="hgb" class="big"></button><div id="hrow" style="display:flex;gap:8px;margin-top:6px"><button id="h1" class="big" style="margin-top:0;flex:1"></button><a id="hc" class="big" href="./"><span class="bl">🔥 챌린지</span><small id="hcs" style="display:none;font-size:11px;opacity:.9;margin-top:3px;white-space:nowrap">🏅 메달→특별 외관</small></a></div>
   <div class="hmb"><button id="h2">🎨 꾸미기</button><button id="h3">💼 경영</button><button id="h6">🧪 레시피</button><button id="h4">📖 도감</button><button id="h7">🛍️ 상점</button><button id="h5" style="flex:0 0 52px">⚙️</button></div></div></div>
  <div id="dc" class="ov"><div style="position:absolute;left:10px;top:6px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span id="dcw" class="pill" style="min-width:0"></span><span id="dci" class="pill" style="background:#ffe9a0;color:#5a3a22;min-width:0"></span><button id="dx" style="height:42px;padding:0 14px;font-size:18px;white-space:nowrap;flex-shrink:0">✔ 완료</button></div>
   <div id="adw"><button id="adb" style="display:none">🪄 자동 추천</button><div id="adt" style="display:none"></div></div>
@@ -221,13 +222,13 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0c4a0}
 <script src="js/share.js?v=5"></script>
 <script src="js/biz.js?v=24"></script>
 <script src="js/cafe.js?v=9"></script>
-<script src="js/news.js?v=308"></script>
+<script src="js/news.js?v=309"></script>
 <script src="js/install.js?v=10"></script>
 <script src="js/ads.js?v=3"></script>
-<script src="js/ad.js?v=2"></script><script src="js/recipe.js?v=36"></script><script src="js/vg.js?v=3"></script><script src="js/shop.js?v=208"></script>
+<script src="js/ad.js?v=2"></script><script src="js/recipe.js?v=36"></script><script src="js/vg.js?v=3"></script><script src="js/shop.js?v=209"></script>
 <script src="js/hide.js?v=1"></script>
 <script type="module" src="js/net.js?v=35"></script>
 <script type="module" src="js/xfer.js?v=6"></script>
 <script type="module" src="js/cloud.js?v=14"></script>
-<script src="js/upd.js?v=33"></script>
+<script src="js/upd.js?v=34"></script>
 </body></html>
