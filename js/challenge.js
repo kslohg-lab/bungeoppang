@@ -1,6 +1,6 @@
 /* ===== 화면·저장·조작 (규칙은 위의 BP2에서만 계산) ===== */
 (()=>{
-const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.76.0';
+const B=BP2,R=B.R,W=450,H=800,$=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=B.fmt,KEY='bungeoppang2Pub1',VER='6.77.0';
 let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 save=Object.assign({nick:'',sub:{id:0,stage:0,net:0},snd:true,runs:0,clears:0,best:{stage:0,net:0},week:{id:0,stage:0,net:0},free:{stage:0,net:0},run:null},save);
 /* 규칙이 바뀌기 전에 하던 판은 이어서 할 수 없어요 (순위표 검증이 맞지 않아서) */
@@ -161,7 +161,7 @@ function record(){const st=run.stage,net=run.tot,m=run.mode,gt=(a,b)=>st>a.stage
  if(m==='week'){if(save.week.id!==run.wid)save.week={id:run.wid,stage:0,net:0};if(gt(save.week,0))save.week={id:run.wid,stage:st,net}}
  else if(gt(save.free,0))save.free={stage:st,net};
  if(run.clear)save.clears++;return submit(true,true)}
-function finishDay(){fun('c5');const res=B.dayResult(s,run),dd=run.day,kind=B.endDay(run,res);if((kind==='pass'||kind==='clear')&&run.mode==='week'&&run.wid===wid())medalGet(run.stage);ghostSet(dd,res.net);if(kind==='pass'&&save.pf&&save.pf.wid===run.wid&&dd>=save.pf.d){save.pf=null}
+function finishDay(){const res=B.dayResult(s,run),dd=run.day,kind=B.endDay(run,res);if((kind==='pass'||kind==='clear')&&run.mode==='week'&&run.wid===wid())medalGet(run.stage);ghostSet(dd,res.net);if(kind==='pass'&&save.pf&&save.pf.wid===run.wid&&dd>=save.pf.d){save.pf=null}
  if(kind==='pass'||kind==='revive'){
   if(kind==='pass'&&run.mode==='week'&&run.stage%10===0&&run.stage<B.maxSt(run)&&(!cpOK()||run.stage>=save.cp.stage))save.cp={wid:run.wid,stage:run.stage,run:clone(run)};
   save.run={run};store();let pr=null;if(kind==='pass')pr=submit(run.stage%5===0,false);goShop(res,kind);rankInto('srk',pr,'shop');if(kind==='pass'&&B.cardStage(run))setTimeout(()=>openCards(()=>{scr='shop';renderShop();$('s1').textContent='▶ '+run.day+'일차 시작 (컷트라인 '+fmt(B.cutRun(run,run.day))+')'}),350)}

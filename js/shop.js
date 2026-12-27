@@ -184,11 +184,12 @@ const dayEq=()=>{const v=dayV()||{};return{hd:Math.max(0,Math.min(9999999,save.d
 const gmV=()=>{try{const v=JSON.parse(localStorage.getItem('bpGolmok')||'null');return v&&v.up&&Number.isInteger(v.day)?v:null}catch(e){return null}},gmN=()=>{const v=gmV();return v?Math.max(0,Math.min(9999,v.day-1))+(v.up.move?10000:0):0};
 /* 🌱 손수레로 시작한 분: gmF = 첫 장사를 마침 · gfOn = 이사(up.move)할 때까지 첫 화면의 큰 버튼이 손수레 */
 function gmF(){const v=gmV();return!!v&&v.f===2?v:null}
+const gmDue=v=>!!(v&&v.pr&&dayKey()>v.pr.d&&(v.pi|0)<3),PALN=['판다','부엉이','여우'],PALG=['딸기잼','말차 가루','응원금'];/* 약속한 손님이 와 있는지 (golmok.js PAL과 같은 순서) */
 const gfOn=()=>{if(!save.gf)return false;const v=gmV();return!(v&&v.up.move)};
-function gfHome(){const p=document.querySelector('#hm .pn'),b=$('hgb'),on=gfOn();if(!p||!b)return;p.classList.toggle('gf',on);if(!on)return;const v=gmV()||{day:1,coin:0,up:{}},h='<span class="bl">🛒 손수레 장사하기</span><small>'+(v.buy?v.day+'일째에 번 돈으로 장보기':v.day+'일째 · 가게로 이사까지 '+fmt(Math.min(20000,v.coin|0))+' / '+fmt(20000))+'</small>';if(b._h!==h){b._h=h;b.innerHTML=h}}
+function gfHome(){const p=document.querySelector('#hm .pn'),b=$('hgb'),on=gfOn();if(!p||!b)return;p.classList.toggle('gf',on);if(!on)return;const v=gmV()||{day:1,coin:0,up:{}},h='<span class="bl">🛒 손수레 장사하기</span><small>'+(gmDue(v)?'🎁 '+PALN[v.pi|0]+'가 선물을 들고 왔어요!':v.buy?v.day+'일째에 번 돈으로 장보기':v.day+'일째 · 가게로 이사까지 '+fmt(Math.min(20000,v.coin|0))+' / '+fmt(20000))+'</small>';if(b._h!==h){b._h=h;b.innerHTML=h}}
 function gmGo(){bizTick(false);store();location.href='golmok.html'}
 /* 골목 손수레는 도와주기를 안 해 본 가게에도 보여요 (첫날만 빼고) */const gmOK=()=>!!save.name&&!f1Busy()&&!(save.d0>0&&dayKey()-save.d0<1);
-function dayBtn(){const g=$('hgm'),go=gmOK()&&!gfOn();if(g){g.style.display=go?'block':'none';if(go)g.classList.toggle('nw0',!gmV())}}
+function dayBtn(){const g=$('hgm'),go=gmOK()&&!gfOn();if(g){g.style.display=go?'block':'none';if(go){const v=gmV();g.classList.toggle('nw0',!v||gmDue(v))}}}
 /* 🔔 12/27 하루 장사 별 → 기념 가구 (장사 화면은 가게 기록을 못 건드려서, 가게로 돌아왔을 때 별 수를 보고 넣어요. 하나에 한 번만 — save.bzg)
    이미 별을 딴 분도 다음에 켤 때 받아요. save.bzn = 아직 안 보여 준 선물 */
 const BZK=[['bz_board','bz_fish','bz_bell'],['bz_bag','bz_chalk','bz_rocket']];
@@ -1476,6 +1477,7 @@ function f1Tmr(){let r=null;try{r=BIZ.rates(save,bctx())}catch(e){}const add=Mat
 function f1Next(){if(!save.n7){save.n7={g:1,last:dayKey(),t:Date.now(),o:2};store()}const N=save.n7,T=f1Tmr(),bx=n7O2(N)?N7B1:null;const vp=window.VG?(()=>{const v=VG.st(save);v.s=1;const p=v.p&&vgOn().has(v.p.f)?v.p:VG.pick(save,vgOn(),Date.now(),{f:save.f1&&save.f1.k});store();return p})():null,vf=vp&&IS.CK(vp.f);
  bzShow('🌙','우리 가게가 생겼어요!',(vp?'<div class="vgh">'+vgDuo(vp)+'<b>자리를 비우면 누가 다녀갈까요?</b><small>'+esc(vf.n)+jo(vf.n,'을','를')+' 좋아하는 손님이 <b>4시간쯤 뒤</b><br>사진과 선물을 두고 가요</small></div>':'')+'<div style="text-align:center;margin:0 0 6px"><b style="font-size:17px">🎁 7일 동안 매일 선물이 와요!</b>'+n7Board()+
   '<p style="margin:8px 0 2px;font-size:17px">내일: <b style="color:#e8642a">'+N7Tx(N)[1]+'</b></p>'+
+  (gfOn()&&gmV()&&gmV().pr?'<p style="margin:0 0 2px;font-size:16px">🐼 내일 <b style="color:#e8642a">판다가 딸기잼</b>을 들고 손수레로 와요</p>':'')+
   (bx&&!vp?'<div class="f1tm">'+bx.map(k=>{const f=IS.CK(k);return f?'<span><img src="'+thumbOf(k)+'" data-tk="'+k+'" alt=""><small>'+esc(f.n)+'</small></span>':''}).join('')+'</div>':'')+'</div>'+
   (T.add>0?'<div class="f1tw">'+(vp?'💼 ':'💼 <b>영업 중</b>이라 자리를 비워도 돈이 쌓여요<br>')+'내일 이맘때면 <b style="color:#e8642a">🪙 약 '+fmt(T.tot)+'</b>'+(T.f&&!vp?'<div class="f1tf"><img src="'+thumbOf(T.f.k)+'" data-tk="'+T.f.k+'" alt=""><span>그 돈이면<br><b>'+esc(T.f.n)+'</b>도 살 수 있어요</span></div>':'')+'</div>':'')+
   (vp?'':'<p class="ht" style="margin:6px 0 0;text-align:center">🪑 가구를 더 놓을수록 손님이 많이 와요</p>'),
