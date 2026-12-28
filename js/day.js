@@ -164,6 +164,9 @@ function close(S,D,c,M,R,st,x){const o={n:c.n,left:st,sold:0,rev:0,reg:{},up:0,d
  const more=x.opt&&x.opt.more||0,dc=DOUGH*(S.plan==='bulk'&&D.d>=7?.6:1);o.cost=Math.round(c.n*dc+more*dc*2);o.rev=Math.round(o.rev);o.net=o.rev-o.cost;o.more=more;o.sale=x.opt==='sale';
  o.gone=o.cnt.empty;o.out=st<=2;/* 도장: 2 금 · 1 은 · 0 없음 */o.stamp=o.out?(o.gone<=3&&!o.sale?2:1):0;
  const pop=Object.entries(o.byF).sort((a,b)=>b[1]-a[1])[0];o.pop=pop?+pop[0]:c.menu[0];return o}
+/* 🙋 12/28 도와주기 한 판으로 셀 때 받는 비율 (100% = 평소 붕어빵 한 판). 손이 덜 가서 붕어빵보다 낮게: 금 80 · 은 최대 55 · 완판 못 하면 최대 35
+   s = 온 손님 중 산 손님 비율(조금만 구워 일찍 닫는 꾀 막기), w = 남긴 비율(너무 많이 굽는 꾀 막기) */
+function score(o,c,R){const s=o.cnt.buy/Math.max(1,R.length),w=Math.max(0,o.left)/Math.max(1,c.n+(o.more||0)),k=Math.max(0,Math.min(1,(s-.15)/.5));return Math.round((o.stamp===2?.8:o.stamp===1?.55*k:.35*k*(1-Math.min(1,w)))*100)/100}
 /* 저장에 반영 */
 function apply(S,D,c,o){for(const g in o.reg)S.reg[g]=Math.max(0,S.reg[g]+o.reg[g]);S.coin=Math.max(0,S.coin+o.net);S.st.push(o.stamp);S.next=o.next||0;const W=WX[D.wx];o.learn=null;if(W.like&&!S.know['wx_'+D.wx]){S.know['wx_'+D.wx]=1;o.learn='wx_'+D.wx}else if(!S.know['wd_'+D.wd]&&D.d>=1){S.know['wd_'+D.wd]=1;o.learn='wd_'+D.wd}S.know['wd_'+D.wd]=1;
  S.last={menu:c.menu.slice(),n:c.n,fo:c.fo};S.hist.push({d:D.d,wx:D.wx,ev:D.ev,n:c.n,sold:o.sold,net:o.net,st:o.stamp,up:o.up,dn:o.down,pop:o.pop,g:Object.entries(o.byG).sort((a,b)=>b[1].n-a[1].n)[0]?.[0]||'off',reg:regN(S),gone:o.gone,left:o.left});
@@ -183,5 +186,5 @@ const NOTE={wx_rain:{i:'rain',t:'비 오는 날엔 <b>치즈</b>가 더 잘 나�
 NOTE.door={i:'people',t:'문 앞에 기다리는 손님이 많으면 <b>더</b>,<br>조용하면 <b>덜</b> 구우면 좋아요'};
 WDN.forEach((w,i)=>{const a=WDW[i];NOTE['wd_'+i]={i:'cal',t:w+'요일에는 <b>'+a+'</b>'+(jong(a)?'이':'가')+' 많이 와요'}});
 const NOTE1={};WDN.forEach((w,i)=>{const a=WDW1[i];NOTE1['wd_'+i]={i:'cal',t:w+'요일에는 <b>'+a+'</b>'+(jong(a)?'이':'가')+' 많이 와요'}});const note=(S,k)=>S.tw===1&&NOTE1[k]||NOTE[k];
-return{LU,TOWN,STARS,ITEM,INM,starsOf,starV,townS,daysOf,allDays,opened,goTown,bestOf,note,G,GN,AN,FACE,F,LIKE,BEST,WX,EV,WDN,SC,LAST,TOOL,PLAN,FOCUS,CARD,STAR,NOTE,DOUGH,DAYSH,newS,regN,stN,dayOf,crowd,face,lk,expect,range,lineRisk,door,swing,CAPN,bulkMin,morning,noon,evening,eveGuess,people,close,apply,why,regStep,mul,jong,sum,SP,FSP,RV}})();
+return{LU,TOWN,STARS,ITEM,INM,starsOf,starV,townS,daysOf,allDays,opened,goTown,bestOf,note,G,GN,AN,FACE,F,LIKE,BEST,WX,EV,WDN,SC,LAST,TOOL,PLAN,FOCUS,CARD,STAR,NOTE,DOUGH,DAYSH,newS,regN,stN,dayOf,crowd,face,lk,expect,range,lineRisk,door,swing,CAPN,bulkMin,morning,noon,evening,eveGuess,people,close,score,apply,why,regStep,mul,jong,sum,SP,FSP,RV}})();
 if(typeof module!=='undefined')module.exports=DAY;
