@@ -42,6 +42,7 @@ const FUR=[
  {k:'pm_star',n:'별똥별 조각상',e:'🌠',p:18000000,g:7,glow:1,f2:1,c:'prem'},{k:'pm_cake',n:'왕관 3단 케이크',e:'🎂',p:20000000,g:7,f2:1,c:'prem'},{k:'pm_mirror',n:'마법 거울',e:'🪞',p:22000000,g:8,glow:1,f2:1,c:'prem'},
  {k:'pm_fish',n:'금붕어 수족관',e:'🐠',p:25000000,g:8,f2:1,c:'prem'},{k:'pm_unicorn',n:'유니콘 인형',e:'🦄',p:28000000,g:8,f2:1,c:'prem'},{k:'pm_swan',n:'크리스탈 백조',e:'🦢',p:30000000,g:8,f2:1,c:'prem'},
  {k:'pm_tree',n:'나무 위 오두막',e:'🌳',p:35000000,g:9,f2:1,c:'prem'},{k:'pm_green',n:'유리 꽃 온실',e:'🌷',p:40000000,g:9,f2:1,c:'prem'},{k:'pm_music',n:'발레리나 오르골',e:'🩰',p:45000000,g:9,f2:1,c:'prem'},
+ {k:'rf_scope',n:'천체 망원경',e:'🔭',p:20000000,g:0,r4:1,c:'prem'},{k:'rf_bbq',n:'바비큐 그릴',e:'🍢',p:25000000,g:0,r4:1,c:'prem'},{k:'rf_fire',n:'마시멜로 모닥불',e:'🔥',p:30000000,g:0,r4:1,glow:1,c:'prem'},{k:'rf_hammock',n:'줄무늬 해먹',e:'🏖️',p:40000000,g:0,r4:1,c:'prem'},{k:'rf_tent',n:'전구 텐트',e:'⛺',p:50000000,g:0,r4:1,glow:1,c:'prem'},{k:'rf_spa',n:'유자 노천탕',e:'🍊',p:60000000,g:0,r4:1,c:'prem'},
  {k:'pm_aurora',n:'오로라 수정등',e:'💎',p:50000000,g:9,glow:1,f2:1,c:'prem'},{k:'pm_fountain',n:'3단 대리석 분수',e:'⛲',p:60000000,g:10,f2:1,c:'prem'},{k:'pm_sakura',n:'대형 벚나무',e:'🌸',p:70000000,g:10,f2:1,c:'prem'},
  {k:'pm_castle',n:'동화 성 모형',e:'🏰',p:80000000,g:10,f2:1,c:'prem'},{k:'pm_wheel',n:'미니 관람차',e:'🎡',p:100000000,g:11,f2:1,c:'prem'},{k:'pm_carousel',n:'황금 회전목마',e:'🎠',p:120000000,g:11,f2:1,c:'prem'},
  {k:'pm_piano',n:'크리스탈 피아노',e:'🎹',p:140000000,g:11,rot:1,f2:1,c:'prem'},{k:'pm_carriage',n:'황금 호박 마차',e:'🎃',p:170000000,g:12,rot:1,f2:1,c:'prem'},{k:'pm_gold',n:'붕어빵 황금상',e:'🐟',p:200000000,g:12,glow:1,f2:1,c:'prem'},
@@ -165,7 +166,7 @@ const wallItemAt=(items,s)=>(items||[]).find(it=>WK[it.k]&&it.x===s.x&&it.y===s.
 const ROOM=[{n:5,g:0,p:0},{n:6,g:1,p:8000},{n:7,g:2,p:30000},{n:8,g:4,p:120000},{n:9,g:5,p:400000},{n:10,g:6,p:1200000},{n:11,g:6,p:3000000}];
 let N=4,TW=96,TH=48,WH=120,OX=225,OY=320;
 /* 🏢 2층 (11/10): FL=1 이면 2층을 그리는 중(카운터·문 없음, 계단 = 입구 옆 (N-2,0) · 11/11부터), ST=1 이면 1층 그 칸에 올라가는 계단 */
-let FL=0,ST=0,FLN=2;/* 12/16 VOC '3층 손님도 2층 최고래요' → 지금 보는 층 번호(FLN) */
+let FL=0,ST=0,FLN=2,RF=0;/* 🌙 RF = 옥상 정원을 그리는 중 */const TOD=()=>{if(window.__tod!=null)return window.__tod;const h=((Date.now()/36e5+9)%24);return h>=17.8||h<6.6?2:h>=16.6||h<7.6?1:0};/* 12/16 VOC '3층 손님도 2층 최고래요' → 지금 보는 층 번호(FLN) */
 /* 칸 크기 고정(5×5 기준 84) + 끌어서 둘러보기. 화면에 다 들어가면(작은 가게) 예전처럼 한눈에.
    FIT=true(🔍 전체 보기)면 작게 줄여서 한눈에. PAN = 끈 만큼 옮긴 거리(화면 밖으로 너무 못 가게 막음) */
 const FIX=108,ZMAX=160;/* 12/4 사용자 '첫 화면 허접 → 확대된 게 기본' 66→108 (손가락으로 줄이면 동네가 보여요) */let PAN={x:0,y:0},FIT=false,CAN=false,ZM=FIX,LFT=84;
@@ -278,7 +279,7 @@ Object.assign(FIMG,{sk_chair:{w:.58,fr:1,b:1,bs:0.9},sk_table:{w:.74},sk_lamp:{w
  ty_chair:{w:.68,fr:1,b:1},ty_balloon:{w:.6},ty_bean:{w:.7,fr:1,b:1},ty_table:{w:.74},ty_lamp:{w:.6},ty_train:{w:1.05},ty_carousel:{w:.62},ty_big:{w:1.08,b:1},
  lg_chair:{w:.68,fr:1,b:1},lg_fir:{w:.6},lg_table:{w:.76},lg_bench:{w:.86,fr:1,b:1,bs:0.92},lg_wood:{w:.82},lg_lantern:{w:.42},lg_ski:{w:.7},lg_cocoa:{w:.78,b:1,bs:.9},
  pt_sakura:{w:.98,fy:1},pt_rose:{w:.98,fy:1},pt_berry:{w:.98,fy:1},pt_block:{w:.98,fy:1},pt_log:{w:.96,fy:1},pt_bamboo:{w:.98,fy:1},pt_hedge:{w:.98,fy:1},pt_glass:{w:.98,fy:1},pt_heart:{w:.94,fy:1},pt_star:{w:.94,fy:1},pt_stain:{w:.94,fy:1},pt_aqua:{w:.98,fy:1},
- pm_slide:{w:.92},pm_balloon:{w:.62},pm_doll:{w:.74},pm_star:{w:.78},pm_cake:{w:.7},pm_mirror:{w:.56},pm_fish:{w:.66},pm_unicorn:{w:1,b:1,bs:1.09},pm_swan:{w:.72},pm_tree:{w:.9},pm_green:{w:.92},pm_music:{w:.7},
+ rf_scope:{w:.62},rf_bbq:{w:.86},rf_fire:{w:.9},rf_hammock:{w:1.05},rf_tent:{w:1.06},rf_spa:{w:.94},pm_slide:{w:.92},pm_balloon:{w:.62},pm_doll:{w:.74},pm_star:{w:.78},pm_cake:{w:.7},pm_mirror:{w:.56},pm_fish:{w:.66},pm_unicorn:{w:1,b:1,bs:1.09},pm_swan:{w:.72},pm_tree:{w:.9},pm_green:{w:.92},pm_music:{w:.7},
  pm_aurora:{w:.6},pm_fountain:{w:.96},pm_sakura:{w:1.05},pm_castle:{w:.96},pm_wheel:{w:1},pm_carousel:{w:1},/* 12/22 VOC(최지우) 유니콘·기차도 네 방향: 뒷모습 11종 (기차·루돌프·눈사람은 소품이라 폭 = 예전에 그리던 크기 그대로) */train:{w:.818,b:1,bs:.94},x_rudolph:{w:.757,b:1},snowman:{w:.728,b:1},pm_piano:{w:.98,b:1,bs:.98},pm_carriage:{w:1.05},pm_gold:{w:.9}});
 FUR.forEach(f=>{if(!f.rot&&!f.noimg&&(f.emo||FIMG[f.k]))f.rot=2});
 /* 🪑 12/25 '의자가 탁자를 안 봐요': 그림마다 원래 보는 쪽이 달라서, 같은 d라도 화면에선 반대쪽을 보는 의자가 있어요 (58종을 눈으로 확인해서 적음).
@@ -513,7 +514,7 @@ function step2(dt,items){const seats=[];for(const it of items)if(FK[it.k]&&FK[it
   if(r)cust2.push({id:nid++,an:AN[Math.floor(Math.random()*AN.length)],x:N-1.5,y:.5,st:'go',seat:ch,route:r.slice(1).map(ctr),t:0,sh:['#7ec8ff','#ff9ab0','#9ad870','#ffd23a','#b48aff'][nid%5]})}}
  for(const c of cust2){c.t+=dt;if(c.bt>0)c.bt-=dt;
   if(c.seat&&!items.includes(c.seat.it)&&c.st!=='out'){c.st='out';const s=tileOf(c),r=bfs(s.gx,s.gy,N,blk,(x,y)=>x===S.gx&&y===S.gy);c.route=(r||[]).slice(1).map(ctr)}
-  if(c.st==='go'&&!c.route.length){c.st='sit';c.w=0;c.sd=14+Math.random()*12;c.tb=c.seat?tableFor(items,c.seat):null;say(c,['😍 '+FLN+'층 최고!','🌇 경치 좋다~','😋 여기서 먹을래요'][c.id%3]);actStart(c,cust2)}
+  if(c.st==='go'&&!c.route.length){c.st='sit';c.w=0;c.sd=14+Math.random()*12;c.tb=c.seat?tableFor(items,c.seat):null;say(c,[RF?'🌙 옥상 최고!':'😍 '+FLN+'층 최고!','🌇 경치 좋다~','😋 여기서 먹을래요'][c.id%3]);actStart(c,cust2)}
   else if(c.st==='sit'){c.w=(c.w||0)+dt;if(c.tb&&!tbOk(items,c.tb))c.tb=null;actStep(c,dt);if(c.w>(c.sd||14)){c.tb=null;c.st='out';const s=tileOf(c),r=bfs(s.gx,s.gy,N,blk,(x,y)=>x===S.gx&&y===S.gy);c.route=(r||[]).slice(1).map(ctr);say(c,'잘 먹었어요 👋')}}
   if(c.st!=='sit'&&c.route.length){const tg=c.route[0],dx=tg.x-c.x,dy=tg.y-c.y,L=Math.hypot(dx,dy),sp=1.6*dt;if(L<=sp){c.x=tg.x;c.y=tg.y;c.route.shift()}else{c.x+=dx/L*sp;c.y+=dy/L*sp;c.mv=1}}else c.mv=0}
  cust2=cust2.filter(c=>!(c.st==='out'&&!c.route.length));for(const f of fx)f.l-=dt;fx=fx.filter(f=>f.l>0)}
@@ -599,7 +600,7 @@ function skyline(look,t){const Lc=iso(0,N),hz=OY+(Lc.y-OY)*.2,nt=look.night||DUS
   if(nt){cx.fillStyle='rgba(255,220,120,.85)';for(let r=0;r<Math.floor(h/14);r++)for(let q=0;q<2;q++)if((i+r*3+q)%3)cx.fillRect(x+5+q*(w-14),y+6+r*14,4,5)}}}
 /* 🏮 겨울밤 테마: 낮 하늘이면 '해 질 녘'(남색 → 노을)로 · 해 대신 별 몇 개 (꾸미기 밤하늘·그림 배경은 그대로) */
 const DUSK=look=>!look.night&&!(look.bg&&look.bg.im)&&typeof THEME!=='undefined'&&THEME.get()==='night'&&look.sk0;
-function drawSky(look,t){const dk=DUSK(look),g=cx.createLinearGradient(0,0,0,OY);g.addColorStop(0,dk?'#232c55':look.sky[0]);if(dk)g.addColorStop(.6,'#6a5a8a');g.addColorStop(1,dk?'#f2b98c':look.sky[1]);cx.fillStyle=g;cx.fillRect(0,0,W,800);
+function drawSky(look,t){if(RF){roofSky(t);return}const dk=DUSK(look),g=cx.createLinearGradient(0,0,0,OY);g.addColorStop(0,dk?'#232c55':look.sky[0]);if(dk)g.addColorStop(.6,'#6a5a8a');g.addColorStop(1,dk?'#f2b98c':look.sky[1]);cx.fillStyle=g;cx.fillRect(0,0,W,800);
  /* 🏞️ 그림 배경: 그림 속 땅이 시작하는 줄(hf)을 가게 벽 윗부분 높이에 맞춰 풍경이 벽 위로 보이게, 그 아래는 땅 색 */
  const bg=look.bg;if(bg&&bg.im&&bg.im.complete&&bg.im.naturalWidth){const im=bg.im,L_=iso(0,N),R_=iso(N,0),hz=(L_.y+R_.y)/2-WH*1.02,ar=im.naturalWidth/im.naturalHeight;let ih=Math.max(W/ar,hz/bg.hf),iw=ih*ar,iy=hz-ih*bg.hf;cx.fillStyle=bg.gr;cx.fillRect(0,iy+ih-2,W,800);cx.drawImage(im,(W-iw)/2,iy,iw,ih)}
  const pic=bg&&bg.im&&bg.im.complete&&bg.im.naturalWidth;if(!pic){skyline(look,t);
@@ -608,7 +609,7 @@ function drawSky(look,t){const dk=DUSK(look),g=cx.createLinearGradient(0,0,0,OY)
  else{em('☀️',385,120,46);cx.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<4;i++){const x=m2(t*5+i*130,560)-60;cx.beginPath();cx.ellipse(x,100+i*16,30,9,0,0,7);cx.fill()}}}
  if(look.lit===5){for(let b=0;b<3;b++){const g2=cx.createLinearGradient(0,60,0,OY);const c=['120,255,200','180,120,255','120,200,255'][b];g2.addColorStop(0,'rgba('+c+',0)');g2.addColorStop(.5,'rgba('+c+','+(.18+.08*Math.sin(t+b))+')');g2.addColorStop(1,'rgba('+c+',0)');cx.fillStyle=g2;const x=60+b*130+Math.sin(t*.7+b)*30;cx.beginPath();cx.moveTo(x,60);cx.lineTo(x+70,60);cx.lineTo(x+120,OY);cx.lineTo(x+20,OY);cx.closePath();cx.fill()}}
  if(look.top===6){const cl=['255,90,120','255,200,60','120,220,255','160,255,140'];for(let b=0;b<4;b++){const ph=m2(t*.6+b*.27,1),bx=60+b*110,by=110+(b%2)*30,cc=cl[b];if(ph<.8){const u=ph/.8,rad=12+u*40;cx.fillStyle='rgba('+cc+','+(1-u)+')';for(let i=0;i<14;i++){const a=i/14*Math.PI*2;cx.beginPath();cx.arc(bx+Math.cos(a)*rad,by+Math.sin(a)*rad+u*u*12,2.4,0,7);cx.fill()}}}}}
-function drawGround(look,t){const ground=look.bg&&look.bg.gr?look.bg.gr:look.xmas?(look.night?'#c8d4e2':'#eef3f8'):look.night?'#6f9a62':'#a8d890',Rc=iso(N,0),Bc=iso(N,N),Lc=iso(0,N);
+function drawGround(look,t){if(RF)return;const ground=look.bg&&look.bg.gr?look.bg.gr:look.xmas?(look.night?'#c8d4e2':'#eef3f8'):look.night?'#6f9a62':'#a8d890',Rc=iso(N,0),Bc=iso(N,N),Lc=iso(0,N);
  cx.fillStyle=ground;cx.beginPath();cx.moveTo(0,OY+(Lc.y-OY)*.2);cx.lineTo(W,OY+(Rc.y-OY)*.2);cx.lineTo(W,VH());cx.lineTo(0,VH());cx.closePath();cx.fill();
 if(!FL){ /* 인도 (문 = 3시 쪽) */
  poly([iso(N,0),iso(N+3,0),iso(N+3,1),iso(N,1)],'#d8cbb6','#bba98e');for(let k=0;k<3;k++)poly([iso(N+k,0),iso(N+k+1,0),iso(N+k+1,1),iso(N+k,1)],null,'rgba(120,100,80,.25)',1)}
@@ -616,7 +617,7 @@ if(!FL){ /* 인도 (문 = 3시 쪽) */
 /* 마당 장식 (왼쪽·오른쪽): 가게 앞마당 양쪽, 바닥보다 앞에 그려서 잘리지 않게 (화면 밖으로도 덜 나가요) */
 const SIDE_L=()=>({gx:Math.min(2.2,N*.3),gy:N+1.05}),SIDE_R=()=>({gx:N+1.05,gy:Math.min(N-.6,3.3)});
 function drawSide(it,g){if(!it||!it.sz)return;const p=iso(g.gx,g.gy);shadow(p.x,p.y,it.sz*.3);const z=it.sz*TW/96*.8;em(it.e,p.x,p.y-z*.42,z)}
-function drawWalls(look,t,items){const T=iso(0,0),Rc=iso(N,0),Lc=iso(0,N),wc=look.wall.c,wp=WP[look.wall.id];
+function drawWalls(look,t,items){if(RF){roofBack(t);return}const T=iso(0,0),Rc=iso(N,0),Lc=iso(0,N),wc=look.wall.c,wp=WP[look.wall.id];
  poly([T,Rc,up(Rc,WH),up(T,WH)],dark(wc,.08),dark(wc,.35));poly([Lc,T,up(T,WH),up(Lc,WH)],lite(wc,.05),dark(wc,.35));
  const CW=look.wall.id===0&&cafeWall(T,Rc,.1)&&cafeWall(Lc,T,0);if(CW){cx.strokeStyle='rgba(70,40,20,.5)';cx.lineWidth=2;cx.beginPath();cx.moveTo(T.x,T.y);cx.lineTo(T.x,T.y-WH);cx.stroke()}
  const lines=(n,col,lw,vert)=>{cx.strokeStyle=col;cx.lineWidth=lw;for(let i=1;i<n;i++){const u=i/n;if(vert){for(const [a,b] of [[iso(u*N,0),0],[iso(0,u*N),0]]){cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(a.x,a.y-WH);cx.stroke()}}else{const h=WH*u;cx.beginPath();cx.moveTo(Lc.x,Lc.y-h);cx.lineTo(T.x,T.y-h);cx.lineTo(Rc.x,Rc.y-h);cx.stroke()}}};
@@ -661,6 +662,22 @@ function drawWalls(look,t,items){const T=iso(0,0),Rc=iso(N,0),Lc=iso(0,N),wc=loo
  if(lit===1){for(const [p0,p1] of [[Lc,T],[T,Rc]])for(let i=0;i<10;i++){const u=(i+.5)/10,x=p0.x+(p1.x-p0.x)*u,y=p0.y+(p1.y-p0.y)*u-WH+8+Math.sin(u*Math.PI)*6,c=['#ff6a5a','#ffd23a','#7ed88a','#7ec8ff'][(i+Math.floor(t*2))%4];cx.fillStyle=c;cx.shadowColor=c;cx.shadowBlur=8;cx.beginPath();cx.arc(x,y,3.4,0,7);cx.fill();cx.shadowBlur=0}}
  if(lit===2){for(let i=0;i<5;i++){const u=(i+.5)/5,p=i%2?iso(0,u*N):iso(u*N,0);em('⭐',p.x,p.y-WH*.88+Math.sin(t*2+i)*3,TW*.18)}}
  if(lit===3){cx.save();const c='hsl('+((t*60)%360)+',100%,65%)';cx.shadowColor=c;cx.shadowBlur=12;cx.strokeStyle=c;cx.lineWidth=3;cx.beginPath();cx.moveTo(Lc.x,Lc.y-WH+4);cx.lineTo(T.x,T.y-WH+4);cx.lineTo(Rc.x,Rc.y-WH+4);cx.stroke();cx.restore()}}
+/* 🌙 12/29 옥상 정원: 벽 대신 난간 + 마을 풍경(실제 시각: 낮·노을·밤) + 밤엔 전구 줄 */
+function roofSky(t){const k=TOD(),im=ld('img/roof_'+['d','s','n'][k]+'.webp'),H_=VH();const g=cx.createLinearGradient(0,0,0,H_);g.addColorStop(0,['#5aa0e8','#8a72c0','#0a1640'][k]);g.addColorStop(1,['#a8dc8a','#c88a5a','#223a4a'][k]);cx.fillStyle=g;cx.fillRect(0,0,W,H_);
+ if(im){/* 그림 속 수평선(위에서 43%)을 뒤 난간 바로 위에 맞춰 마을이 난간 너머로 보이게 */const h=H_*1.4,w=h*im.naturalWidth/im.naturalHeight,hz=Math.max(H_*.21,Math.min(H_*.43,iso(0,0).y-WH*.55));cx.drawImage(im,(W-w)*.62,hz-h*.43,w,h)}
+ if(k===2){cx.fillStyle='#fff';for(let i=0;i<16;i++){cx.globalAlpha=.15+.75*Math.abs(Math.sin(t*1.4+i*1.7));cx.beginPath();cx.arc((i*97+31)%W,(i*53)%Math.round(H_*.3)+20,1.3,0,7);cx.fill()}cx.globalAlpha=1}
+ /* 건물 몸통: 옥상 바닥 아래로 벽과 창문 */const L_=iso(0,N),B=iso(N,N),R=iso(N,0),D=H_+80,fl=WH*1.05,wl=['#f2dcc0','#dba98a','#4a4468'][k],wr=['#dcc09c','#bd8670','#383358'][k];
+ poly([L_,B,{x:B.x,y:D},{x:L_.x,y:D}],wl);poly([B,R,{x:R.x,y:D},{x:B.x,y:D}],wr);
+ for(const [a,b,dk] of [[L_,B,0],[B,R,1]])for(let r=0;r<7;r++){const y0=TW*.36+r*fl;if(Math.min(a.y,b.y)+y0>D)break;for(let i=0;i<N;i+=2){const P=u=>({x:a.x+(b.x-a.x)*(i+u)/N,y:a.y+(b.y-a.y)*(i+u)/N+y0});if(i+.8>N)continue;const p=P(.25),q=P(.8),on=k&&((i*3+r*5+dk)%4);poly([p,q,{x:q.x,y:q.y+fl*.52},{x:p.x,y:p.y+fl*.52}],on?'#ffd984':k===2?'#26284a':dk?'#a8cfe4':'#c4e6f6',k===2?'#2a2444':'#9a6a48',2)}}}
+const RH=()=>WH*.42;
+function roofRail(a,b,n,k,h,al){const P=(u,z)=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u-z}),c=['#fff8ec','#f6d8c0','#8e88b4'][k],ln=['#a87850','#8a5640','#332c54'][k],lw=Math.max(1.4,TW*.022);cx.save();cx.globalAlpha=al;
+ poly([P(0,0),P(1,0),P(1,h*.16),P(0,h*.16)],c,ln,lw);cx.lineCap='round';for(let i=0;i<=n*3;i++){const p=P(i/(n*3),h*.16),q=P(i/(n*3),h*.9);cx.strokeStyle=ln;cx.lineWidth=TW*.062;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y);cx.stroke();cx.strokeStyle=c;cx.lineWidth=TW*.034;cx.stroke()}cx.lineCap='butt';poly([P(0,h*.84),P(1,h*.84),P(1,h),P(0,h)],c,ln,lw);cx.restore()}
+function roofBack(t){const k=TOD(),T=iso(0,0),R=iso(N,0),L_=iso(0,N),h=RH();roofRail(L_,T,N,k,h,1);roofRail(T,R,N,k,h,1);
+ /* 기둥 + 늘어진 전구 줄 */const ph=WH*1.12,post=p=>{cx.lineCap='round';cx.strokeStyle=['#7a5034','#6a4030','#2a2444'][k];cx.lineWidth=TW*.1;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x,p.y-ph);cx.stroke();cx.strokeStyle=['#c08a5a','#a86a4a','#6a5a86'][k];cx.lineWidth=TW*.055;cx.stroke();cx.lineCap='butt'};[L_,T,R].forEach(post);
+ for(const [a,b,s] of [[L_,T,0],[T,R,3]]){const Q=u=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u-ph+Math.sin(u*Math.PI)*WH*.3});cx.strokeStyle=k===2?'#1c1838':'#6a4a34';cx.lineWidth=1.6;cx.beginPath();for(let i=0;i<=20;i++){const q=Q(i/20);i?cx.lineTo(q.x,q.y):cx.moveTo(q.x,q.y)}cx.stroke();
+  const m=Math.max(5,N);for(let i=1;i<m;i++){const q=Q(i/m),r=Math.max(2.6,TW*.05),y=q.y+r*1.3;if(k&&GLW){cx.globalAlpha=(k===2?.6:.35)*(.8+.2*Math.sin(t*2+i+s));cx.drawImage(GLW,q.x-r*4,y-r*4,r*8,r*8);cx.globalAlpha=1}cx.fillStyle=k?'#fff0b0':'#ffe9a8';cx.strokeStyle='#b8803a';cx.lineWidth=1;cx.beginPath();cx.arc(q.x,y,r,0,7);cx.fill();cx.stroke()}}}
+/* 앞쪽 난간은 낮고 옅게 (가구를 안 가리게) */
+function roofFront(){const k=TOD(),h=RH()*.42,L_=iso(0,N),B=iso(N,N),R=iso(N,0);roofRail(L_,B,N,k,h,.92);roofRail(B,R,N,k,h,.92)}
 /* 🪜 계단: 입구 옆 칸(N-2,0)에 오른쪽 벽 쪽으로 올라가는 나무 계단 / 2층 같은 칸에 내려가는 구멍 + 난간(입구 쪽은 열림) */
 function slab(x0,y0,x1,y1,z,h,col){const P=(x,y,zz)=>{const p=iso(x,y);return{x:p.x,y:p.y-zz}},lw=Math.max(1,TW*.014);
  poly([P(x0,y1,z),P(x1,y1,z),P(x1,y1,z+h),P(x0,y1,z+h)],dark(col,.22),OL,lw);poly([P(x1,y0,z),P(x1,y1,z),P(x1,y1,z+h),P(x1,y0,z+h)],dark(col,.1),OL,lw);poly([P(x0,y0,z+h),P(x1,y0,z+h),P(x1,y1,z+h),P(x0,y1,z+h)],col,OL,lw)}
@@ -764,12 +781,12 @@ function drawWallItem0(it,t,sel){const f=WK[it.k];if(!f)return;const hf=f.h||.56
  cx.shadowColor='rgba(60,30,10,.28)';cx.shadowBlur=3;cx.shadowOffsetX=2;cx.shadowOffsetY=3;
  if(im)cx.drawImage(im,-w/2,-h/2,w,h);else em(f.e,0,0,w*.95);cx.restore();
  if(sel){cx.save();cx.setLineDash([5,4]);poly(wSlotPoly(it,hf),null,'#ffcf3a',2.5);cx.restore()}}
-function drawWallItems(items,t,o){const ws=(items||[]).filter(it=>isWallAt(it));
+function drawWallItems(items,t,o){if(RF)return;const ws=(items||[]).filter(it=>isWallAt(it));
  if(o.wedit){const fr=wallSlots().filter(sl=>!wallItemAt(ws,sl));cx.save();cx.setLineDash([5,4]);cx.globalAlpha=.55+.25*Math.sin(t*5);for(const sl of fr)poly(wSlotPoly(sl,.56),'rgba(140,230,140,.28)','#3a9a4a',2);cx.restore()}
  if(o.nsel&&o.na>0)for(const it of ws)if(o.nsel.has(it)){cx.globalAlpha=o.na*(.6+.35*Math.sin(t*3.4));poly(wSlotPoly(it,WK[it.k].h||.56),'rgba(255,212,92,.45)','rgba(240,150,20,.95)',2);cx.globalAlpha=1}
  for(const it of ws)drawWallItem(it,t,(o.sel===it||!!(o.msel&&o.msel.has(it))))}
 /* 화면 좌표 → 벽 칸 (없으면 null) */
-function wallAt(px,py,n){for(const sl of wallSlots(n)){const {c,k}=wPos(sl,.56),dx=px-c.x,dy=py-(c.y+k*dx);if(Math.abs(dx)<TW*.25&&Math.abs(dy)<WH*.26)return sl}return null}
+function wallAt(px,py,n){if(RF)return null;for(const sl of wallSlots(n)){const {c,k}=wPos(sl,.56),dx=px-c.x,dy=py-(c.y+k*dx);if(Math.abs(dx)<TW*.25&&Math.abs(dy)<WH*.26)return sl}return null}
 function counterUp(t,look,wall){const g=(look&&look.g)|0,lw=Math.max(1.4,TW*.024);if(g<1)return;if(!wall){if(g>=5){const p=iso(3.25,.35);em('🧺',p.x,p.y-TW*.12,TW*.3);em('🥖',p.x+TW*.05,p.y-TW*.24,TW*.18)}return}
  if(g>=1){const a=up(iso(1.1,0),WH*.97),b=up(iso(2.9,0),WH*.97),c=up(iso(2.9,0),WH*.74),d=up(iso(1.1,0),WH*.74);poly([a,b,c,d],g>=5?'#2a3a2e':'#3e3228',g>=5?'#d4a020':OL,lw);
   const m={x:(a.x+c.x)/2,y:(a.y+c.y)/2},h=(d.y-a.y);cx.save();cx.translate(m.x,m.y);cx.transform(1,.5,0,1,0,0);tx('MENU',0,-h*.28,Math.max(7,TW*.1),'#fff6d0','center','#3e3228');
@@ -805,7 +822,7 @@ function drawCounter(t,look){const S=(look&&look.staff)||{},cafe=!!(look&&look.c
  {const a=P(.3,1-m,gT*.85),b=P(.45,1-m,gT*.2);cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=2;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}
  const st=P(.5,.5,gT);for(let i=0;i<2;i++){const ph=m2(t*.9+i*.5,1);cx.fillStyle='rgba(255,255,255,'+(.55*(1-ph))+')';cx.beginPath();cx.ellipse(st.x-TW*.14+i*TW*.28,st.y-TW*.08-ph*TW*.38,4+ph*5,3+ph*4,0,0,7);cx.fill()}
  plate(bR,'🐟 붕어빵','#8a3a1a','#fff3c0')}
-function drawChandelier(look,t){if((look.lit|0)!==4)return;const c=iso(N/2,N/2);const y=c.y-WH*.95;cx.strokeStyle='#c89010';cx.lineWidth=2;cx.beginPath();cx.moveTo(c.x,y-30);cx.lineTo(c.x,y);cx.stroke();const g=cx.createRadialGradient(c.x,y,4,c.x,y,TW*1.2);g.addColorStop(0,'rgba(255,240,170,.5)');g.addColorStop(1,'rgba(255,240,170,0)');cx.fillStyle=g;cx.beginPath();cx.arc(c.x,y,TW*1.2,0,7);cx.fill();em('🔮',c.x,y+8,TW*.36)}
+function drawChandelier(look,t){if(RF)return;if((look.lit|0)!==4)return;const c=iso(N/2,N/2);const y=c.y-WH*.95;cx.strokeStyle='#c89010';cx.lineWidth=2;cx.beginPath();cx.moveTo(c.x,y-30);cx.lineTo(c.x,y);cx.stroke();const g=cx.createRadialGradient(c.x,y,4,c.x,y,TW*1.2);g.addColorStop(0,'rgba(255,240,170,.5)');g.addColorStop(1,'rgba(255,240,170,0)');cx.fillStyle=g;cx.beginPath();cx.arc(c.x,y,TW*1.2,0,7);cx.fill();em('🔮',c.x,y+8,TW*.36)}
 /* ---------- ☕ 12/4 진짜 카페 느낌 (사용자 '퀄리티 · 진짜 카페 느낌'): 기본 벽지·바닥이면 빙 그림으로 ---------- */
 /* 벽 a→b 위에 평면 그림을 붙여요: 아래 h0 ~ 위 h1 (벽 높이 비율) */
 function onWall(im,a,b,h0,h1){const ux=b.x-a.x,uy=b.y-a.y,h=WH*(h1-h0),tp=up(a,WH*h1);cx.save();cx.transform(ux/im.naturalWidth,uy/im.naturalWidth,0,h/im.naturalHeight,tp.x,tp.y);cx.drawImage(im,0,0);cx.restore()}
@@ -832,7 +849,7 @@ function roomBox(){const a=iso(0,0),r=iso(N,0),l=iso(0,N),b=iso(N,N);return{x:(l
 function vilBack(look){for(const [k,x,y,w] of (VSCH?VBACK(N).filter(q=>q[0]!=='flower').concat([['@school',-1.9,-1.9,3.7]]):VBACK(N)).sort((a,b)=>(a[1]+a[2])-(b[1]+b[2])))vprop(k,x,y,w)}
 function vilFront(L){for(const [k,x,y,w] of VFRONT(N))L.push({z:x+y+.5,f:()=>vprop(k,x,y,w)})}
 /* ---------- 전체 ---------- */
-function draw(t,look,items,o={}){FL=look.f2v?1:0;FLN=look.fl>=2?look.fl:2;ST=look.st?1:0;JK=o.junk&&!FL?1:0;CAFE=look.cafe?1:0;MGI=look.mg&&window.ART_IMG&&window.ART_IMG[look.mg]&&window.ART_IMG[look.mg].naturalWidth?look.mg:null;const VL=!!o.vil&&!FL&&!(look.bg&&look.bg.im);VW=VL?310:420;layout(look.n,o.top||64,o.bottom||520,o.fit);
+function draw(t,look,items,o={}){FL=look.f2v?1:0;RF=FL&&look.rf?1:0;FLN=look.fl>=2?look.fl:2;ST=look.st?1:0;JK=o.junk&&!FL?1:0;CAFE=look.cafe?1:0;MGI=look.mg&&window.ART_IMG&&window.ART_IMG[look.mg]&&window.ART_IMG[look.mg].naturalWidth?look.mg:null;const VL=!!o.vil&&!FL&&!(look.bg&&look.bg.im);VW=VL?310:420;layout(look.n,o.top||64,o.bottom||520,o.fit);
  drawSky(look,t);drawGround(look,t);if(VL){VSCH=o.vil==='sch'?1:0;vilGround(look);vilBack(look)}/* ✨ 주변 효과: 가게 뒤쪽 */if(o.fxB)o.fxB(roomBox());drawWalls(look,t,items);drawWallItems(items,t,o);drawFloor(look,t,o.edit,items);
  DECK=new Set();const DK=[];for(const it of items)if(isDeck(it)&&inRoom(it.x,it.y)){DECK.add(it.x+','+it.y);DK.push(it)}/* 🏠 마루 단은 바닥처럼 먼저 (뒤에서 앞으로) */DK.sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(it=>drawB(it,t,(o.sel===it||!!(o.msel&&o.msel.has(it)))));
  /* 🪄 12/25 추천 꾸미기: 새로 놓일 자리를 금빛 칸으로 (na = 진하기, 놓은 뒤엔 서서히 사라져요) */
@@ -845,7 +862,7 @@ function draw(t,look,items,o={}){FL=look.f2v?1:0;FLN=look.fl>=2?look.fl:2;ST=loo
  if(!o.noCust)for(const c of FL?cust2:cust)L.push({z:c.x+c.y+(c.st==='sit'?(seatBack(c)&&sitImg(c.an,1)?-.02:.05):0),f:()=>drawCust(c,t)});
  if(!o.noCust){for(const c of FL?cust2:cust)if(c.st==='sit'&&c.tb&&items.includes(c.tb.it)){const C=cells(c.tb.it),z=C.reduce((a,q)=>a+q.x+q.y,0)/C.length+1.02;L.push({z,f:()=>drawFood(c,t)})}
   if(JK)for(const j of junk){const C=cells(j.it),z=j.on?C.reduce((a,q)=>a+q.x+q.y,0)/C.length+1.02:j.x+j.y+.02;L.push({z,f:()=>drawJunk(j,t)})}}
- L.sort((a,b)=>a.z-b.z).forEach(q=>q.f());drawChandelier(look,t);
+ L.sort((a,b)=>a.z-b.z).forEach(q=>q.f());if(RF)roofFront();drawChandelier(look,t);
  if(look.wall.id===0&&!FL&&!(look.lit|0)){const pd=vim('pendant'),iv=vim('ivy');
   if(iv){const T=iso(0,0),w=Math.min(TW,64)*.6;cx.drawImage(iv,T.x-w*.5,T.y-WH-2,w,w*iv.naturalHeight/iv.naturalWidth)}
   if(pd)for(const [gx,gy] of [[N*.55,.5],[.5,N*.62]]){const p=iso(gx,gy),w=Math.min(TW,64)*.42,h=w*pd.naturalHeight/pd.naturalWidth,y=p.y-WH*.98;
@@ -860,4 +877,4 @@ function draw(t,look,items,o={}){FL=look.f2v?1:0;FLN=look.fl>=2?look.fl:2;ST=loo
 function tick(dt,items,rate){regStep(dt,items);if(FL){step2(dt,items);return}step(dt,items,rate);petStep(dt,items)}
 return{setRegs,regAt,get regs(){return regs},canPlace,/* 🪄 뒤로 돌려도 되는(뒷모습이 있는) 가구인지 */back:k=>FIMG[k]?!!FIMG[k].b:!!(FK[k]&&!FK[k].emo),seeD,faceD,isDeck,deckH:()=>DH(),itemAtPx:(L,x,y,sk)=>itemAtPx(L,x,y,sk),isStair:(x,y,n)=>isSt(x,y,n),STT,wallMotif,isWide,cells,occAt,fitAt,nextRot,fixWide,fixDoor,seatCount,imgReady:k=>FK[k]&&FK[k].deck?!!cim('plank'):WK[k]?(!WIMG.has(k)||!!wImg(k)):!FK[k]||FK[k].noimg||!(FK[k].emo||FIMG[k])||!!fuImg(k),WFUR,WK,CK,wallSlots,wallAt:(x,y,n)=>wallAt(x,y,n),wallItemAt,isWallAt,bounce,get cust(){return cust},qLine:it=>qLine(it),FUR,FK,SETS,SET_BONUS,thumb,ROOM,draw,pan(dx,dy){PAN.x+=dx;PAN.y+=dy},resetPan(){PAN={x:0,y:0}},canPan:()=>CAN,get fit(){return FIT},set fit(v){FIT=!!v;if(!FIT&&ZM<=LFT+.5)ZM=Math.max(FIX,LFT*1.3)},
  /* 핀치 확대·축소: f배. atMin = 더 줄일 수 없음(한눈에 보기) */
- zoom(f){const cur=CAN?TW:LFT;let z=Math.max(30,Math.min(ZMAX,cur*f));FIT=false;const k=Math.max(z,LFT)/cur;PAN.x*=k;PAN.y*=k;ZM=z;return{atMin:z<=LFT+.5}},stairHit,junkHit(x,y){for(const j of junk){const p=iso(j.x,j.y),yy=p.y-(j.on?TW*.3:0);if(Math.hypot(x-p.x,y-yy)<Math.max(26,TW*.3)){junk=junk.filter(q=>q!==j);fx.push({e:'✨',x:p.x,y:yy-10,l:1});return true}}return false},get junk(){return junk},get cl(){return cl},tick,setPop(p){POP=Math.max(.6,Math.min(2.6,+p||1))},reset,setFloor(f,st,up){FL=f?1:0;ST=st?1:0;UP2=up||0},toTile,inRoom,isPath,isCounter,canPlace,okPlace,blockedSeats,mainRoute,iso:(a,b)=>iso(a,b),get N(){return N},get box(){return roomBox()}}};
+ zoom(f){const cur=CAN?TW:LFT;let z=Math.max(30,Math.min(ZMAX,cur*f));FIT=false;const k=Math.max(z,LFT)/cur;PAN.x*=k;PAN.y*=k;ZM=z;return{atMin:z<=LFT+.5}},TOD,stairHit,junkHit(x,y){for(const j of junk){const p=iso(j.x,j.y),yy=p.y-(j.on?TW*.3:0);if(Math.hypot(x-p.x,y-yy)<Math.max(26,TW*.3)){junk=junk.filter(q=>q!==j);fx.push({e:'✨',x:p.x,y:yy-10,l:1});return true}}return false},get junk(){return junk},get cl(){return cl},tick,setPop(p){POP=Math.max(.6,Math.min(2.6,+p||1))},reset,setFloor(f,st,up){FL=f?1:0;ST=st?1:0;UP2=up||0},toTile,inRoom,isPath,isCounter,canPlace,okPlace,blockedSeats,mainRoute,iso:(a,b)=>iso(a,b),get N(){return N},get box(){return roomBox()}}};

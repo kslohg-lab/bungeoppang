@@ -17,7 +17,7 @@ const coinsOf=k=>{const s=J(k.bpShopPubV1);return s?Math.max(0,Math.floor(Number
 const medalsOf=k=>{const m=J(k.bpMedal);return m?Math.max(0,m.n|0):0};
 const sum=k=>{const s=J(k.bpShopPubV1)||{},c=J(k.bungeoppang2Pub1)||{},m=J(k.bpMedal)||{};return{name:s.name||'(가게 없음)',coins:coinsOf(k),days:s.days|0,served:s.served|0,room:s.room|0,medal:medalsOf(k),mt:m.t|0,runs:c.runs|0,lv:lvSum(s)}};
 /* 12/26 알바·2호점·굽기 강화 레벨 합 (줄지 않는 값): 두 기기 중 어느 쪽이 더 한 기록인지 볼 때 같이 봐요 — 예전엔 안 봐서 알바만 올린 쪽이 말없이 덮일 수 있었어요 */
-const add=o=>Object.values(o&&typeof o==='object'?o:{}).reduce((a,x)=>a+(typeof x==='number'&&x>0?x|0:0),0);function lvSum(s){return add(s.st)+add(s.up)+add(s.fu)+add(s.b2&&s.b2.iv)+(s.nf|0)+(s.f2|0)+(s.f3|0)+add(s.cafe&&s.cafe.ing)}
+const add=o=>Object.values(o&&typeof o==='object'?o:{}).reduce((a,x)=>a+(typeof x==='number'&&x>0?x|0:0),0);function lvSum(s){return add(s.st)+add(s.up)+add(s.fu)+add(s.b2&&s.b2.iv)+(s.nf|0)+(s.f2|0)+(s.f3|0)+(s.f4|0)+add(s.cafe&&s.cafe.ing)}
 const st=()=>J(ls('bpCloud'))||{};
 const setSt=o=>ls('bpCloud',JSON.stringify(Object.assign(st(),o)));
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
@@ -105,7 +105,7 @@ cbox(WAIT);
  const FILL={sIT4juL2byeenF9RpjH69PKs8kx2:{m:987,c:330000000,st:{bake:100,serve:100,promo:80,barista:100,bake2:100,serve2:100},up:{mold:6,speed:5,pat:3,loc:3,rack:2},fu:5,nf:6,ing:3,bean:5,pr:{b:3,d:0},rt:4.7,iv:10,ex:{sk:25,aw:8,sg:7},th:8,qlv:16},
   /* 맷돌붕어: 서버 저장은 12/22 밤 것 → 가게 모습은 12/25 것으로, 그 사이 벌었을 코인은 1.5배(shop.js giftBk)로 */
   x78pjQDpoxeW3L9gRHpgPu1nL322:{min:5e6,look:{room:9,gp:4521,fur:'w_cert,3,-1,0;w_scroll,4,-1,0;w_hplant,-1,4,0;w_mirror,-1,3,0;x_giftmt,4,2,0;cake,3,0,0;coffee,0,0,0;c_tea,1,8,0;c_tea,3,8,0;c_table,8,3,0;c_table,8,5,0;c_tea,5,8,3;cld_p,7,5,0;cld_p,7,3,0;c_white,5,7,1;c_white,1,7,1;c_white,3,7,1;x_cookie,2,6,1;d_sofa,7,7,1;d_cake,8,7,0;v_snowsofa,2,5,0;v_cocoa,4,6,0;v_cane,1,5,0;v_knit,4,5,1;csack,0,1,0;x_giftmt,5,2,0;x_giftmt,6,2,0;x_giftmt,8,2,0;x_giftmt,7,2,0;x_rudolph,5,3,0;xtree,4,3,0',eq:{sL:7,lit:1,sky:13,fx:0,awn:6,skin:5,sign:6,top:6,sR:8,mas:6,shape:6,floor:19,wall:28}},gift:{a:1797948660000,b:1798168560000,x:1.5,m:90}}};
- function fillLook(s,L){s.fur=L.fur.split(';').map(t=>{const a=t.split(',');return{k:a[0],x:+a[1],y:+a[2],d:a[3]|0}});const nd={};for(const o of s.fur.concat(s.fur2||[],s.fur3||[]))nd[o.k]=(nd[o.k]|0)+1;s.inv=s.inv||{};for(const n in nd)s.inv[n]=Math.max(s.inv[n]|0,nd[n]);
+ function fillLook(s,L){s.fur=L.fur.split(';').map(t=>{const a=t.split(',');return{k:a[0],x:+a[1],y:+a[2],d:a[3]|0}});const nd={};for(const o of s.fur.concat(s.fur2||[],s.fur3||[],s.fur4||[]))nd[o.k]=(nd[o.k]|0)+1;s.inv=s.inv||{};for(const n in nd)s.inv[n]=Math.max(s.inv[n]|0,nd[n]);
   s.room=Math.max(s.room|0,L.room);s.eq=s.eq||{};s.own=s.own||{};for(const q in L.eq){s.eq[q]=L.eq[q];const o=s.own[q]=s.own[q]||[0];if(!o.includes(L.eq[q]))o.push(L.eq[q])}
   const gp=(s.served|0)+Math.floor((s.bizCust|0)/4);if(L.gp>gp)s.bizCust=(s.bizCust|0)+(L.gp-gp)*4;delete s.upH}
  function fill(){const u=B.user(),F=u&&u.g&&FILL[u.uid];if(!F||!window.RCP)return false;/* 가게 화면에서만 */const s=J(ls('bpShopPubV1'));if(!s||!s.name||s.fix26)return false;const mx=(o,q)=>{for(const k in q)o[k]=Math.max(o[k]|0,q[k]);return o};
