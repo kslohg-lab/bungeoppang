@@ -8,7 +8,7 @@ try{ls=window.localStorage}catch(e){}
 function enc(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function dec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
 var SAVE=['bpShopPubV1','bungeoppang2Pub1'];
-function prog(o){var p=0;try{var sh=o.bpShopPubV1&&JSON.parse(o.bpShopPubV1);if(sh)p+=(sh.served|0)+(sh.days|0)*20+Math.min(2000,(sh.coins|0)/1000)}catch(e){}try{var c=o.bungeoppang2Pub1&&JSON.parse(o.bungeoppang2Pub1);if(c)p+=(c.runs|0)*10}catch(e){}return p}
+function prog(o){var p=0;try{var sh=o.bpShopPubV1&&JSON.parse(o.bpShopPubV1);if(sh)p+=(sh.served|0)+(sh.days|0)*20+Math.min(2000,(+sh.coins||0)/1000)}catch(e){}try{var c=o.bungeoppang2Pub1&&JSON.parse(o.bungeoppang2Pub1);if(c)p+=(c.runs|0)*10}catch(e){}return p}
 function hasSave(){if(!ls)return false;for(var i=0;i<SAVE.length;i++){try{if(ls.getItem(SAVE[i]))return true}catch(e){}}return false}
 
 if(h===NEW){ /* 받는 쪽 */

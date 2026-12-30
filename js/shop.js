@@ -63,7 +63,7 @@ const charmOf=it=>{const v=it.p>0?it.p:(it.st?it.st*1500:0);return v>0?Math.floo
 const DEF=()=>({v:1,name:'',seed:(Math.random()*4294967296)>>>0,coins:0,day:1,up:{mold:0,speed:0,auto:1,pat:0,deco:0,loc:0},autoG:1,nf:1,nfUse:1,fu:[0,0,0,0,0,0],served:0,days:0,stars:0,dex:{},dexS:{},dexAll:0,own:{skin:[0],shape:[0],top:[0],sign:[0],awn:[0],wall:[0],floor:[0],sL:[0],sR:[0],mas:[0],lit:[0],sky:[0],fx:[0]},eq:{skin:0,shape:0,top:0,sign:0,awn:0,wall:0,floor:0,sL:0,sR:0,mas:0,lit:0,sky:0,fx:0},avg:0,bestNet:0,bestCombo:0,snd:true,fur:null,inv:{},room:5,r5:1,st:{bake:1,serve:1,promo:0},bought:[]});
 let save=DEF();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object'){if(Array.isArray(o.fur))o.fur=o.fur.filter(f=>!f.pend);save=Object.assign(DEF(),o);save.up=Object.assign(DEF().up,o.up);save.own=Object.assign(DEF().own,o.own);if(!save.st||typeof save.st!=='object')save.st=DEF().st;if(!Array.isArray(save.bought))save.bought=[];save.eq=Object.assign(DEF().eq,o.eq);if(!save.dex)save.dex={};if(!Array.isArray(save.fu))save.fu=[0,0,0,0,0,0];if(!save.inv||typeof save.inv!=='object')save.inv={};if(!(save.room>=4))save.room=4;if(!o.r5){/* 📐 11/8 모든 가게 +1칸 */save.room=Math.min(11,save.room+1);save.bought=save.bought.map(x=>(x|0)+1);save.r5=1}if(!save.dexS)save.dexS={}
  /* 🤖 12/2 사용자: 자동 반죽기는 처음부터. 이미 산 가게는 5,000코인을 한 번 돌려줘요 (autoG 표시로 두 번 안 받아요) */
- if(!o.autoG){const paid=((o.up&&o.up.auto)|0)>0;save.up.auto=1;save.autoG=1;if(paid)save.coins=(save.coins|0)+5000;setTimeout(()=>{try{store();if(paid)toast('🤖 자동 반죽기가 이제 기본이에요! 산 값 🪙5,000을 돌려드렸어요')}catch(e){}},1800)}
+ if(!o.autoG){const paid=((o.up&&o.up.auto)|0)>0;save.up.auto=1;save.autoG=1;if(paid)save.coins=(+save.coins||0)+5000;setTimeout(()=>{try{store();if(paid)toast('🤖 자동 반죽기가 이제 기본이에요! 산 값 🪙5,000을 돌려드렸어요')}catch(e){}},1800)}
  /* 🧪 12/3 레시피: 옛 가게는 '우리 가게 붕어빵 ⭐3'이 대표 메뉴로 (수입 그대로) + 시식권 3장 */
  if(window.RCP&&!o.rcp&&save.name){RCP.ensure(save);setTimeout(()=>{try{store()}catch(e){}},1900)}}}catch(e){}
 /* 🎁 11/22 친구 초대: 처음 온 사람이 초대 링크(?visit= 가게 자랑 · ?i= 챌린지 자랑)로 오면 초대한 사람을 기억 */
@@ -101,7 +101,7 @@ function grabS(k){const L=save.stS&&save.stS[k];if(!L||!L.length)return 0;L.sort
 function keepS(it){if(it&&it.s&&!it.pend){save.stS=save.stS||{};(save.stS[it.k]=save.stS[it.k]||[]).push(it.s|0)}}
 const fmtS=n=>n>=1e4?(Math.round(n/1e3)/10).toLocaleString('ko-KR')+'만':fmt(n);
 const KIND_PT=150,kindsN=()=>{const k=new Set();allFur().forEach(it=>{if(IS.CK(it.k))k.add(it.k)});return k.size};
-/* 🌙 네 번째 공간 가구는 매력(수입)에 안 넣어요 */const charm=()=>SLOTS.reduce((a,s)=>a+charmOf(eqIt(s.k)),0)+inFur().reduce((a,it)=>{const f=IS.CK(it.k);return a+(f?charmOf(f):0)},0)+new Set(inFur().filter(it=>IS.CK(it.k)).map(it=>it.k)).size;
+/* 🌙 네 번째 공간 가구는 매력(수입)에 안 넣어요 */const charm=()=>SLOTS.reduce((a,s)=>a+charmOf(s.L[save.eq[s.k]]||s.L[0]),0)+inFur().reduce((a,it)=>{const f=IS.CK(it.k);return a+(f?charmOf(f):0)},0)+new Set(inFur().filter(it=>IS.CK(it.k)).map(it=>it.k)).size;
 const charmBonus=()=>Math.min(BIZ.charmCap(save),charm()*.0023); /* 11/10 매력 상한은 가게 크기에 따라 15%~40% */
 /* 11/10 알바 값 내림 → 예전 값으로 산 차액 계산(한 번만) */try{BIZ.ec2(save)}catch(e){}
 if(!Array.isArray(save.fur2))save.fur2=[];else save.fur2=save.fur2.filter(f=>f&&!f.pend);save.f2=BIZ.f2Of(save);if(!Array.isArray(save.fur3))save.fur3=[];else save.fur3=save.fur3.filter(f=>f&&!f.pend);save.f3=BIZ.f3Of(save);save.fur4=Array.isArray(save.fur4)?save.fur4.filter(f=>f&&!f.pend):[];save.f4=BIZ.f4Of(save);
@@ -521,7 +521,7 @@ function n7Picked(){const N=save.n7;if(!stPk7&&!(N&&n7PkOpen(N)))return;stPk7=fa
    save.coach = {off, no:{k:1}, lt:{k:날}, d:오늘, n:오늘 띄운 수} */
 const CO=()=>{let c=save.coach;if(!c||typeof c!=='object')c=save.coach={};if(!c.no)c.no={};if(!c.lt)c.lt={};return c};
 function coGain(mut){try{const ctx=bctx(),r0=BIZ.rates(save,ctx).net,c=JSON.parse(JSON.stringify(Object.assign({},save,{fur:[],fur2:[],fur3:[],fur4:[]})));mut(c);return Math.round(BIZ.rates(c,ctx).net-r0)}catch(e){return 0}}
-function coachTips(){if(!save.name)return[];const T=[],co=save.coins|0,r=BIZ.rates(save,bctx()),mold=2+((save.up&&save.up.mold)|0);
+function coachTips(){if(!save.name)return[];const T=[],co=+save.coins||0,r=BIZ.rates(save,bctx()),mold=2+((save.up&&save.up.mold)|0);
  const stTip=(k,why)=>{const S=BIZ.STAFF.find(x=>x.k===k),c=BIZ.hireCost(save,k),lv=BIZ.lvOf(save,k);if(c==null||!BIZ.canHire(save,k)||lv>=BIZ.capOf(save,k))return;
   const g=coGain(x=>{BIZ.st(x)[k]=lv+1;if(x.su)delete x.su[k]});if(g<=0)return;
   T.push({k:'st_'+k,pri:1,can:co>=c,c,e:S.e,t:S.n+' 레벨을 올릴 때예요',b:why+'<br>'+S.e+' <b>'+S.n+' Lv '+lv+' → '+(lv+1)+'</b> (🪙 '+fmt(c)+')<br>가게 시간 수입 <b style="color:#2f9a3a">+'+fmt(g)+'원/시간</b>',w:'💼 경영 › 👥 직원',go:f=>{openUp(f||'home',0);toast('👉 '+S.e+' '+S.n+' 카드를 눌러 올려요')}})};
@@ -541,7 +541,7 @@ function coachCard(){const C=CO();if(C.off||!save.name||!(save.f1done||!save.d0)
  const b=$('cono');if(b)b.onclick=e=>{e.stopPropagation();CO().no[x.k]=1;store();bzHide();toast('💡 이 안내는 다시 안 띄울게요 · 장부(📒)에서는 계속 볼 수 있어요');popNext()};return true}
 /* 📒 장부: 지금 할 일 TOP 3 (끄거나 '필요 없어요' 한 것도 여기선 보여요) */
 function coachLed(){const T=coachTips().slice(0,3);if(!T.length)return'<div class="tip" style="margin-top:4px">💡 지금은 막힌 곳이 없어요 · 잘하고 있어요!</div>';
- return'<div class="sum" style="text-align:left;margin-top:6px"><b>💡 지금 할 일</b>'+T.map((x,i)=>'<div class="coL" data-co="'+i+'" style="display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer"><span style="font-size:22px">'+x.e+'</span><span style="flex:1;font-size:15px">'+x.t+'<br><small style="opacity:.75">'+(x.can?'🪙 '+fmt(x.c)+' · 지금 살 수 있어요':'🪙 '+fmt(x.c)+' 모으면 돼요 (지금 '+fmt(save.coins|0)+')')+'</small></span><b style="color:#e8642a">›</b></div>').join('')+'</div>'}
+ return'<div class="sum" style="text-align:left;margin-top:6px"><b>💡 지금 할 일</b>'+T.map((x,i)=>'<div class="coL" data-co="'+i+'" style="display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer"><span style="font-size:22px">'+x.e+'</span><span style="flex:1;font-size:15px">'+x.t+'<br><small style="opacity:.75">'+(x.can?'🪙 '+fmt(x.c)+' · 지금 살 수 있어요':'🪙 '+fmt(x.c)+' 모으면 돼요 (지금 '+fmt(+save.coins||0)+')')+'</small></span><b style="color:#e8642a">›</b></div>').join('')+'</div>'}
 /* 12/6 새 가게는 7일 선물을 맨 먼저 (가장 중요한 '다시 올 이유') · 💡 코치는 맨 마지막 */
 /* 12/24 처음 온 사람으로 4일을 해 보니 4일째에 창이 7번 연달아 떴어요 (7일 선물 '4일째' 바로 뒤에 출석 '1일째'까지) → 7일 선물을 받는 첫 주에는
    출석은 창 없이 같이 받고(금액·연속 규칙은 그대로, 3일·7일 보너스 날만 창), 오늘의 사건은 알림 줄에만 보여요 */
@@ -689,7 +689,7 @@ let prmC=null;function prmBest(){const lv=BIZ.lvOf(save,'promo'),cap=Math.max(lv
  const cx_=bctx(),z=BIZ.zoneOf(save),H=z.pk&&z.k!=='mall'&&z.k!=='prime'?[1,5,9,13,17,21].map(h=>(dayKey()*24+h-9)*3600e3):[Date.now()];
  /* ⭐ 12/24 고침: 값이 비싸거나 손님이 밀리면 평점이 며칠에 걸쳐 내려가요 → 내려간 평점으로도 계산해서 더 적은 쪽(n)만 약속하고, 평점 변화(T)도 같이 알려 줘요 */
  const at=(b,p)=>{const t=Object.assign({},save,{st:Object.assign({},save.st,{promo:Math.max(lv,p)}),su:Object.assign({},save.su,{promo:p}),pr:Object.assign({},pr,{b})});let n=0,m=0,T=0;for(const ms of H){const c=Object.assign({},cx_,{noEv:1,ms}),r=BIZ.rates(t,c),g=BIZ.rtGoal(t,dayKey()+1,r,cx_).T;n+=r.net/H.length;T+=g/H.length;m+=(g<R0?BIZ.rates(Object.assign({},t,{rt:{v:g}}),c).net:r.net)/H.length}return{n:Math.min(n,m),T}};
- const q0=at(pr.b,BIZ.useOf(save,'promo')),n0=Math.max(q0.n,BIZ.rates(save,Object.assign({},cx_,{noEv:1,ms:Date.now()})).net*(H.length>1?0:1)),co=save.coins|0;let c=0;const cost=[];for(let p=lv;p<cap;p++){c+=BIZ.costAt(p);cost[p+1]=c}
+ const q0=at(pr.b,BIZ.useOf(save,'promo')),n0=Math.max(q0.n,BIZ.rates(save,Object.assign({},cx_,{noEv:1,ms:Date.now()})).net*(H.length>1?0:1)),co=+save.coins||0;let c=0;const cost=[];for(let p=lv;p<cap;p++){c+=BIZ.costAt(p);cost[p+1]=c}
  /* [평점 그대로, 평점이 내려감] 두 묶음에서 가장 버는 것 → 평점이 안 내려가는 쪽을 먼저 권해요 */
  const F=[null,null],P=[null,null],W=[null,null];for(let b=0;b<4;b++)for(let p=0;p<=cap;p++){const q=at(b,p),g=q.n-n0,dn=Math.max(0,q0.T-q.T),k=dn>=.1?1:0,o={b,p,g,dn};if(p<=lv){if(!F[k]||g>F[k].g)F[k]=o}else{o.c=cost[p];o.h=g>0?o.c/g:1e9;if(o.h<=72){if(!P[k]||g>P[k].g)P[k]=o;if(o.c<=co&&(!W[k]||g>W[k].g))W[k]=o}}}
  const big=Math.max(1000,Math.abs(n0)*.03),ok=x=>x&&x.g>=big,free=ok(F[0])?F[0]:ok(F[1])?F[1]:null,ov=x=>ok(x)&&(!free||x.g>free.g+big),paid=[W[0],P[0],W[1],P[1]].find(ov)||null,v={n0,free,paid};prmC={key,t:Date.now(),v};return v}
@@ -830,10 +830,10 @@ const FX=new Set(['shelf','books','cake','coffee','bcart','bbag','cboard','piano
 const FSUB={fur:[{k:'seat',n:'의자·소파',f:f=>!!f.seat},{k:'tbl',n:'탁자',f:f=>f.c==='sit'&&!f.seat},{k:'disp',n:'수납·진열',f:f=>FX.has(f.k)},{k:'pt',n:'칸막이',f:f=>!!f.pt}],
  prop:[{k:'plant',n:'🪴 식물',f:f=>f.c==='plant'&&!f.pt},{k:'star',n:'⭐ 별',f:f=>f.c==='star'},{k:'lit',n:'💡 조명',f:f=>f.c==='lit'},{k:'deco',n:'🧸 장식',f:f=>f.c==='deco'&&!FX.has(f.k)&&!f.pt},{k:'sp',n:'✨ 특별',f:f=>f.c==='sp'&&!FX.has(f.k)},{k:'prem',n:'💎 프리미엄',f:f=>f.c==='prem'&&!f.seat}]};
 let fsub={fur:0,prop:0};
-const FCAT=[{k:'own',n:'📦 내 가구'},{k:'new',n:'🆕 새로 나온'},{k:'fur',n:'🪑 가구'},{k:'prop',n:'🎀 소품'},{k:'set',n:'🎁 세트'},{k:'wall',n:'🖼️ 벽 장식'}];
+const FCAT=[{k:'own',n:'📦 내 가구'},{k:'new',n:'🆕 새로 나온'},{k:'fur',n:'🪑 가구'},{k:'prop',n:'🎀 소품'},{k:'set',n:'🎁 세트'},{k:'wall',n:'🖼️ 벽 장식'},{k:'roof',n:'🌙 옥상 가구'}];/* 옥상 가구 칸은 3층 위를 지은 사람에게만 보여요 */
 if(IS.FUR.some(f=>isNewF(f.k)))fcat=1;
 /* 12/22 점검: 새 가게가 꾸미기를 열면 '새로 나온'이 전부 🔒이었어요 → 놓은 게 적고 보관함에 가구가 있으면 📦 내 가구, 새 가구를 거의 못 사면 🪑 가구(싼 것부터)로 열어요 (이번에 켠 뒤 처음 한 번만) */
-let fcSet=false;function fcStart(){if(fcSet)return;fcSet=true;const all=IS.FUR.concat(IS.WFUR);if(allFur().length<6&&all.some(f=>spare(f.k)>0)){fcat=0;return}if(fcat===1&&all.filter(f=>isNewF(f.k)&&!lockOf(f)&&f.p<=(save.coins|0)*2).length<3)fcat=2}
+let fcSet=false;function fcStart(){if(fcSet)return;fcSet=true;const all=IS.FUR.concat(IS.WFUR);if(allFur().length<6&&all.some(f=>spare(f.k)>0)){fcat=0;return}if(fcat===1&&all.filter(f=>isNewF(f.k)&&!lockOf(f)&&f.p<=(+save.coins||0)*2).length<3)fcat=2}
 /* 가구 카드 그림: 작은 캔버스에 실제 가구를 그려서 */
 const TCV=document.createElement('canvas');TCV.width=TCV.height=240;const TCX=TCV.getContext('2d'),TI=ISO(TCX,ART(TCX,{shape:()=>save.eq.shape|0})),THC={};
 const thumbOf=k=>{if(THC[k])return THC[k];const v=TI.thumb(k);if(TI.imgReady(k))THC[k]=v;return v};
@@ -874,7 +874,7 @@ function buildF2(){const first=!BIZ.f2Of(save),nx=BIZ.f2Next(save);if(!nx)return
  else toast('🏢 2층이 '+save.f2+'×'+save.f2+'로 넓어졌어요! ✨ 매력 상한 +'+Math.round(BIZ.F2CH[save.f2]*100)+'%p'+(mv?' · 계단 자리 가구는 📦 보관함에':''));
  if(scr==='deco')renderDeco();else if(scr==='up')renderUp(true);bizBtn()}
 function setF2V(v){setFL(v?(v>=3?v:2):1)}
-function setFL(k){const up=k>=2&&BIZ.f2Of(save)>0,f3=up&&k>=3&&FSZ(k)>0?k:0;if(F2V===up&&F3===f3)return;F2V=up;F3=f3;IS.resetPan();dsel=null;dghost=null;IS.reset();hPre=0;hPre2=0;if(scr==='deco'){prev=prev&&prev.k==='my'&&dtabK()==='my'?myPv(prev.id,prev.src):null;if(rec)rcFloor();renderDeco()}snd('tap')}
+function setFL(k){const up=k>=2&&BIZ.f2Of(save)>0,f3=up&&k>=3&&FSZ(k)>0?k:0;if(F2V===up&&F3===f3)return;F2V=up;F3=f3;if(f3===4)fcat=FCAT.length-1;IS.resetPan();dsel=null;dghost=null;IS.reset();hPre=0;hPre2=0;if(scr==='deco'){prev=prev&&prev.k==='my'&&dtabK()==='my'?myPv(prev.id,prev.src):null;if(rec)rcFloor();renderDeco()}snd('tap')}
 const FLNOW=()=>F2V?F3||2:1,FLNEXT=()=>{const top=BIZ.f4Of(save)?4:BIZ.f3Of(save)?3:BIZ.f2Of(save)?2:1,c=FLNOW();return c>=top?1:c+1};
 function buildF3(){const first=!BIZ.f3Of(save),nx=BIZ.f3Next(save);if(!nx)return;if(save.coins<nx.p){toast('코인이 부족해요! 🪙'+fmtS(nx.p-save.coins)+' 모자라요');snd('no');return}
  if(!BIZ.buyF3(save))return;const mv=stClr();store();snd('fanfare');if(window.JUICE)JUICE.confetti(160);prev=null;
@@ -888,7 +888,7 @@ function openF4(){const q=BIZ.f4Next(save);if(!q||BIZ.f4Of(save))return;const no
  $('bzb').querySelectorAll('[data-r4]').forEach(b=>b.onclick=()=>{if(Date.now()-(bzShow.t||0)<400)return;const p=BIZ.f4Next(save);if(p&&save.coins<p.p){toast('코인이 부족해요! 🪙'+fmtS(p.p-save.coins)+' 모자라요');snd('no');return}bzHide();buildF4(+b.dataset.r4)})}
 function buildF4(rf){const first=!BIZ.f4Of(save),nx=BIZ.f4Next(save);if(!nx)return;if(first&&rf==null){openF4();return}if(save.coins<nx.p){toast('코인이 부족해요! 🪙'+fmtS(nx.p-save.coins)+' 모자라요');snd('no');return}
  if(!BIZ.buyF4(save,rf))return;const mv=stClr(),nm4=FNM(4),mt=mv?' · 계단 자리 가구는 📦 보관함에':'';store();snd('fanfare');if(window.JUICE)JUICE.confetti(180);prev=null;
- if(first){F2V=true;F3=4;IS.resetPan();IS.reset();hPre2=0;dsel=null;toast((rf?'🌙 옥상 정원이':'🏢 4층이')+' 생겼어요! 왼쪽 버튼으로 오가요'+mt);if(scr==='up'){openDeco('home',true);bizBtn();return}}
+ if(first){F2V=true;F3=4;fcat=FCAT.length-1;IS.resetPan();IS.reset();hPre2=0;dsel=null;toast((rf?'🌙 옥상 정원이':'🏢 4층이')+' 생겼어요! 왼쪽 버튼으로 오가요'+mt);if(scr==='up'){openDeco('home',true);bizBtn();return}}
  else toast((save.r4?'🌙 ':'🏢 ')+nm4+'이 '+save.f4+'×'+save.f4+'로 넓어졌어요! 🎉'+mt);
  if(scr==='deco')renderDeco();else if(scr==='up')renderUp(true);bizBtn()}
 /* 층 ↔ 옥상 바꾸기: 가구는 그대로, 옥상엔 벽이 없으니 벽 장식만 보관함으로 */
@@ -902,9 +902,9 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
  {const pd=pendList();/* 12/25 담아 둔 게 있으면 글이 두 줄로 꺾였어요 → 글씨를 조금 줄이고 큰 수는 만 단위로 */['dcw','dci'].forEach(q=>$(q).style.fontSize=pd.n?'15px':'');$('dcw').textContent='🪙 '+(pd.n&&save.coins>=1e6?fmtS(save.coins):fmt(save.coins))+(pd.n?' · 🛒'+pd.n+' −'+(pd.sum>=1e5?fmtS(pd.sum):fmt(pd.sum)):'')+(window.MEDAL&&!pd.n&&MEDAL.get().n?' · 🏅'+MEDAL.get().n:'')}$('dci').textContent=dMed?'🔥 챌린지에서 모아요':'✨ 매력 +'+Math.round(charmBonus()*100)+'%';if(dMed&&window.MEDAL)$('dcw').textContent='🏅 메달 '+MEDAL.get().n+'개';
  const T=$('dtabs');T.innerHTML='';const tight=!dMed&&tk==='fur'&&canGrow()&&freeN()<=4;tabs.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.n+(tight&&x.k==='room'?' ❗':'');if(i===dtab)b.className='on';b.onclick=()=>{dtab=i;dsub=0;prev=null;dsel=null;dpick=null;dghost=null;dmul=null;rec=null;$('dl').scrollLeft=0;renderDeco()};T.appendChild(b)});
  if(rec&&(tk!=='fur'||dMed||dsel||dpick||dmul))rec=null;adShow();if(rec){rcRender();return}
- {const S=$('dsub'),g=DT()[dtab];S.innerHTML='';S.style.display=!dMed&&(g.sl||g.k==='fur')?'flex':'none';if(g.k==='fur')FCAT.forEach((c,j)=>{const b=document.createElement('button');b.textContent=c.n;if(j===fcat)b.className='on';b.onclick=()=>{fcat=j;dpick=null;$('dl').scrollLeft=0;renderDeco()};S.appendChild(b);
+ {const S=$('dsub'),g=DT()[dtab];S.innerHTML='';S.style.display=!dMed&&(g.sl||g.k==='fur')?'flex':'none';if(g.k==='fur')FCAT.forEach((c,j)=>{if(c.k==='roof'&&!BIZ.f4Of(save))return;const b=document.createElement('button');b.textContent=c.n;if(j===fcat)b.className='on';b.onclick=()=>{fcat=j;dpick=null;$('dl').scrollLeft=0;renderDeco()};S.appendChild(b);
    /* 고른 묶음 바로 뒤에 작은 칸 */if(j===fcat&&FSUB[c.k])FSUB[c.k].forEach((q,m)=>{const e=document.createElement('button');e.textContent=q.n;e.className='sub'+(m===fsub[c.k]?' on':'');e.onclick=()=>{fsub[c.k]=m;dpick=null;$('dl').scrollLeft=0;renderDeco()};S.appendChild(e)})});
-   /* 고른 묶음과 작은 칸이 보이게 줄을 밀어 둬요 */if(g.k==='fur'&&FSUB[FCAT[fcat].k]){const on=S.children[fcat];if(on)S.scrollLeft=Math.max(0,on.offsetLeft-8)}if(g.sl)g.sl.forEach((k,j)=>{const sl=SLOTS.find(x=>x.k===k),b=document.createElement('button');b.textContent=sl.n;if(j===dsub)b.className='on';b.onclick=()=>{dsub=j;prev=null;$('dl').scrollLeft=0;renderDeco()};S.appendChild(b)})}
+   /* 고른 묶음과 작은 칸이 보이게 줄을 밀어 둬요 */if(g.k==='fur'&&(FSUB[FCAT[fcat].k]||FCAT[fcat].k==='roof')){const on=S.children[fcat];if(on)S.scrollLeft=Math.max(0,on.offsetLeft-8)}if(g.sl)g.sl.forEach((k,j)=>{const sl=SLOTS.find(x=>x.k===k),b=document.createElement('button');b.textContent=sl.n;if(j===dsub)b.className='on';b.onclick=()=>{dsub=j;prev=null;$('dl').scrollLeft=0;renderDeco()};S.appendChild(b)})}
  const L=$('dl'),sl0=L.scrollLeft;L.innerHTML='';
  const card=(e,n,sub,cls,fn)=>{const b=document.createElement('button');b.className='cd '+(cls||'');b.innerHTML='<b>'+e+'</b>'+n+'<small>'+sub+'</small>';b.onclick=fn;L.appendChild(b)};
  let msg='';
@@ -916,6 +916,7 @@ function renderDeco(){$('da3').style.display='none';thFix();const tabs=DT(),tk=d
   else if(fc==='own'){/* 11/19 VOC: 보관함에 남은 게 없는(다 놓았거나 팔아서 0개) 가구는 안 보여요 — 놓은 가구는 가게에서 눌러 골라요 */const my=IS.FUR.concat(IS.WFUR).filter(f=>spare(f.k)>0).sort((a,b)=>b.p-a.p);if(my.length)my.forEach(fcard);else{const h=document.createElement('div');h.className='cdh';h.innerHTML='<b>보관함이 비었어요</b><small>산 가구를 📦 보관하면 여기 모여요 · 놓은 가구는 가게에서 눌러 골라요</small>';L.appendChild(h)}}
   else if(fc==='new'){/* 12/18 가장 최근에 나온 가구부터 (같은 날이면 싼 것부터) */const nD=k=>{const p=NEWP.find(([q])=>k.indexOf(q)===0);return p?p[1]:XMN},nl=IS.FUR.concat(IS.WFUR).filter(f=>isNewF(f.k)).sort((a,b)=>(lockOf(a)?1:0)-(lockOf(b)?1:0)||nD(b.k)-nD(a.k)||a.p-b.p);if(nl.length)nl.forEach(fcard);else{const h=document.createElement('div');h.className='cdh';h.innerHTML='<b>지금은 새 가구가 없어요</b><small>새 가구가 나오면 2주 동안 여기 모여요</small>';L.appendChild(h)}}
   else if(fc==='wall')IS.WFUR.forEach(fcard);
+  else if(fc==='roof')IS.FUR.filter(f=>f.r4).sort((a,b)=>a.p-b.p).forEach(fcard);
   else if(FSUB[fc]){const q=FSUB[fc][fsub[fc]]||FSUB[fc][0];IS.FUR.filter(f=>f.c!=='stair'&&q.f(f)).sort((a,b)=>a.p-b.p).forEach(fcard)}
   else IS.FUR.filter(f=>f.c===fc).sort((a,b)=>a.p-b.p).forEach(fcard);
   const f=dsel&&IS.CK(dsel.k),wsel=dsel&&IS.WK[dsel.k],wpk=dpick&&IS.WK[dpick];
@@ -1538,7 +1539,7 @@ function f1Photo(){save.f1ph=1;store();let url='';try{url=f1Snap().toDataURL('im
  $('f1k').onclick=()=>{e.style.display='none';f1Next()};
  $('f1s').onclick=()=>{try{const pv=f1Snap();whenNet(N=>go(N.uid),()=>go(null));function go(uid){const u2=location.origin+'/shop.html'+(uid?'?visit='+uid:'');SHARE.send(SHARE.shop({name:nm(),lv:shopLv(),sc:decoScore(),lk:0,snap:pv,url:u2}),'🏪 내 붕어빵 가게 「'+nm()+'」에 첫 가구를 놓았어요! 💛 구경 와 🐟',u2,'붕어빵 가게')}}catch(er){}}}
 /* 🌙 첫날 끝 카드 (12/8 점검: '내일 올 이유'가 한 줄뿐이었음) → 내일 선물을 그림으로 + 자리 비운 동안 쌓일 코인 + 그 돈으로 살 수 있는 가구 그림 */
-function f1Tmr(){let r=null;try{r=BIZ.rates(save,bctx())}catch(e){}const add=Math.max(0,Math.round(((r&&r.net)||0)*8/100)*100),tot=(save.coins|0)+add;
+function f1Tmr(){let r=null;try{r=BIZ.rates(save,bctx())}catch(e){}const add=Math.max(0,Math.round(((r&&r.net)||0)*8/100)*100),tot=(+save.coins||0)+add;
  const L=IS.FUR.filter(f=>!f.gift&&!f.set&&f.p>=1000&&f.p<=tot&&!lockOf(f)&&!(save.inv[f.k]|0)&&!placed(f.k)).sort((a,b)=>b.p-a.p);return{add,tot,f:L[0]||null}}
 function f1Next(){if(!save.n7){save.n7={g:1,last:dayKey(),t:Date.now(),o:2};store()}const N=save.n7,T=f1Tmr(),bx=n7O2(N)?N7B1:null;const vp=window.VG?(()=>{const v=VG.st(save);v.s=1;const p=v.p&&vgOn().has(v.p.f)?v.p:VG.pick(save,vgOn(),Date.now(),{f:save.f1&&save.f1.k});store();return p})():null,vf=vp&&IS.CK(vp.f);
  bzShow('🌙','우리 가게가 생겼어요!',(vp?'<div class="vgh">'+vgDuo(vp)+'<b>자리를 비우면 누가 다녀갈까요?</b><small>'+esc(vf.n)+jo(vf.n,'을','를')+' 좋아하는 손님이 <b>4시간쯤 뒤</b><br>사진과 선물을 두고 가요</small></div>':'')+'<div style="text-align:center;margin:0 0 6px"><b style="font-size:17px">🎁 7일 동안 매일 선물이 와요!</b>'+n7Board()+

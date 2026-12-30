@@ -90,7 +90,7 @@ cbox(WAIT);
   catch(e){setSt({err:Date.now()});noti();if(force)toast('☁️ 서버에 저장하지 못했어요. 잠시 뒤 다시 해 볼게요');return false}finally{busy=false}}
  function apply(doc){window.__noStore=true;/* 게임이 닫히면서 옛 기록으로 덮어쓰지 않게 */const k=J(doc.d)||{};for(const n in k)ls(n,k[n]);
   /* 규칙을 통과한 코인·메달보다 많이는 못 가져와요 */
-  const s=J(ls('bpShopPubV1'));if(s&&(Number(s.coins)||0)>doc.c){s.coins=doc.c|0;ls('bpShopPubV1',JSON.stringify(s))}
+  const s=J(ls('bpShopPubV1'));if(s&&(Number(s.coins)||0)>doc.c){s.coins=Math.max(0,Math.floor(+doc.c||0));ls('bpShopPubV1',JSON.stringify(s))}
   const m=J(ls('bpMedal'));if(m&&(m.n|0)>doc.m){m.n=doc.m|0;ls('bpMedal',JSON.stringify(m))}
   setSt({r:doc.r,h:payload().h,g:doc.g?1:0,at:Date.now()});location.reload()}
  /* 이 기기 기록 vs 서버 기록 고르기 */
