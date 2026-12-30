@@ -4,6 +4,15 @@ window.ART_IMG=window.ART_IMG||{};
 /* 🎄 크리스마스 시즌 (12/1~12/31, 한국 시간). ?xmas=1 로 열면 미리 보기(이 탭에서만) */
 window.XMAS=(()=>{try{if(/[?&]xmas=1/.test(location.search))sessionStorage.setItem('bpXmas','1')}catch(e){}let f=false;try{f=sessionStorage.getItem('bpXmas')==='1'}catch(e){}
  return()=>{if(f)return true;const d=new Date(Date.now()+9*3600e3);return d.getUTCMonth()===11}})();
+/* 🎆 새해 (2026-12-31 18시 ~ 2027-01-03 밤, 한국 시간): 밤하늘 불꽃놀이 · 손님 새해 인사. ?ny=1 로 열면 미리 보기 */
+window.NY=(()=>{let f=false;try{f=/[?&]ny=1/.test(location.search)}catch(e){}const Z=Date.UTC(2026,11,31,15),fn=()=>{const n=Date.now();return f||n>=Z-6*36e5&&n<Z+72*36e5};fn.Z=Z;/* 떡국 상 선물은 1/1 0시 ~ 1/10 */fn.gift=()=>{const n=Date.now();return n>=Z&&n<Z+240*36e5};fn.msg=()=>f||Date.now()>=Z?'새해 복 많이 받으세요!':'올 한 해 고마웠어요!';fn.big=()=>{const d=Date.now()-Z;return d>=0&&d<6e5};return fn})();
+/* 불꽃: y0~y1 사이에서 번갈아 터져요. 시간 하나로만 계산해서 가볍고, 기억하는 것이 없어요 */
+window.FIREWORK=(cx,t,y0,y1,low)=>{const C=[[255,120,140],[255,214,90],[130,220,255],[170,255,150],[220,160,255],[255,170,90]],n=(NY.big()?8:5)-(low?2:0),h=a=>{const v=Math.sin(a*127.1)*43758.5453;return v-Math.floor(v)};cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';
+ for(let b=0;b<n;b++){const P=2.2+b*.31,q=t/P+b*.31,k=Math.floor(q),u=q-k,s=k*7+b*31,x=40+h(s)*370,y=y0+h(s+1)*(y1-y0),c=C[Math.floor(h(s+2)*6)],rg='rgba('+c+',';
+  if(u<.25){const v=u/.25,yy=y+(1-v)*(1-v)*190;cx.strokeStyle=rg+(.75*v)+')';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,yy+16*(1-v)+3);cx.lineTo(x,yy);cx.stroke();continue}
+  const v=(u-.25)/.75,R=(44+h(s+3)*40)*(1-Math.pow(1-v,3)),al=Math.min(1,1.5*Math.pow(1-v,1.1)),m=low?14:24,g=v*v*24;if(v<.12){const r=26*(1-v/.12)+4,gr=cx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,240,.9)');gr.addColorStop(1,rg+'0)');cx.fillStyle=gr;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
+  for(let j=0;j<2;j++){const rr=R*(j?.55:1),mm=j?Math.round(m*.6):m;cx.strokeStyle=j?'rgba(255,250,220,'+al*.8+')':rg+al+')';cx.lineWidth=j?2.4:3.4;cx.beginPath();for(let i=0;i<mm;i++){const a=i/mm*Math.PI*2+h(s+4)*3,ca=Math.cos(a),sa=Math.sin(a),r0=rr*(.5+.38*v);cx.moveTo(x+ca*r0,y+sa*r0+g*.85);cx.lineTo(x+ca*rr,y+sa*rr+g)}cx.stroke()}}
+ cx.restore()};
 /* ❄️ 눈 내리기 (화면 전체, 위쪽 y0~아래 y1) */
 window.SNOW=(cx,t,y0,y1,n)=>{cx.save();cx.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<(n||46);i++){const sp=18+(i*37)%23,x=((i*97.3+Math.sin(t*.8+i)*14+t*6)%470+470)%470-10,y=y0+(((t*sp+i*53.7)%(y1-y0))+(y1-y0))%(y1-y0),r=1.2+(i%4)*.55;cx.globalAlpha=.55+.4*((i*13)%7)/7;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}cx.restore()};
 const ART_LOAD=(map)=>{for(const k in map){const im=new Image();im.decoding='async';im.src=map[k];window.ART_IMG[k]=im}};

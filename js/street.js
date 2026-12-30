@@ -243,7 +243,7 @@ function scene(t,list,o={}){NT=TOD();o=Object.assign({},o,{night:NT===2});cam();
   const gx=wk.hz?wk.p:wk.line,gy=wk.hz?wk.line:wk.p;D.push({z:gx+gy+.3,f:()=>{const q=P(gx,gy),sz=T*.6;if(q.x<-40||q.x>W+40||q.y<-40||q.y>860)return;cx.fillStyle='rgba(0,0,0,.14)';cx.beginPath();cx.ellipse(q.x,q.y,sz*.3,sz*.12,0,0,7);cx.fill();
    const left=wk.hz?wk.v<0:wk.v>0;cx.save();if(left){cx.translate(q.x*2,0);cx.scale(-1,1)}animal(wk.an,q.x,q.y-sz*.9,sz,{walk:t*10+wk.ph,t,ph:wk.ph});cx.restore()}})}
  D.sort((a,b)=>a.z-b.z).forEach(q=>q.f());if(NT===1){cx.fillStyle='rgba(255,140,80,.12)';cx.fillRect(0,0,W,VH())}lab.forEach(f=>f());
- if(xm2&&window.SNOW)SNOW(cx,t,0,VH(),70);
+ if(xm2&&window.SNOW)SNOW(cx,t,0,VH(),70);if(NT===2&&window.NY&&NY())FIREWORK(cx,t,130,340);
  return{hits}}
 /* 꾸미기 미리보기: 내 건물 하나를 크게 */
 function preview(t,d,top,bottom){NT=0;/* 크기는 외관이 정해요 */if(SR(d)>4)d=Object.assign({},d,{room:11,r5:1});NOSNOW=1;try{preview0(t,d,top,bottom)}finally{NOSNOW=0}}
