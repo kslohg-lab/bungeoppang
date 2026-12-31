@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- 🐟 붕어빵 뒤집기 (12/31 사용자 '그래 해봐'): 1분짜리 따로 노는 게임. 기록은 폰에만(bpFlip), 가게 저장은 안 건드려요. 코드 js/flip.js -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>붕어빵 뒤집기 - 1분 동안 몇 마리 구울 수 있어?</title>
+<meta name="description" content="초록 불이 켜질 때 톡! 1분 동안 붕어빵을 몇 마리나 뒤집을 수 있을까요? 설치 없이 바로 하는 무료 미니 게임이에요.">
+<link rel="canonical" href="https://bungeoppang-shop.pages.dev/flip">
+<meta property="og:type" content="website"><meta property="og:site_name" content="붕어빵 뒤집기">
+<meta property="og:title" content="🐟 붕어빵 뒤집기 - 1분 동안 몇 마리?">
+<meta property="og:description" content="초록 불이 켜질 때 톡! 설치 없이 바로 해요.">
+<meta property="og:image" content="https://bungeoppang-shop.pages.dev/img/flip/og.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://bungeoppang-shop.pages.dev/flip"><meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#26335f"><link rel="icon" href="img/icon-192.png">
+<link rel="preload" as="image" href="img/flip/bg.webp?v=1">
+<style>@font-face{font-family:"Jua";font-weight:100 900;font-display:swap;src:url(font/jua-a.woff2?v=2) format("woff2")}</style>
+<link rel="stylesheet" href="font/jua.css?v=2" media="print" onload="this.media='all'">
+<style>
+*{box-sizing:border-box}html{height:100%;background:#1d2747}
+body{margin:0;height:100%;overflow:hidden;background:#1d2747;font-family:"Jua","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#4a3010;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:none;position:relative}
+#box{position:absolute;left:0;top:0;width:450px;height:800px;transform-origin:0 0;overflow:hidden;background:#26335f}
+#c{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+img{pointer-events:none;-webkit-user-drag:none}
+.ly{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(24,22,48,.55)}.ly.on{display:flex}
+.pop{animation:pp .38s cubic-bezier(.2,1.4,.4,1)}@keyframes pp{from{transform:scale(.8);opacity:0}}
+h1{margin:0;font-weight:400;font-size:62px;line-height:1.05;color:#ffd24a;-webkit-text-stroke:11px #5a2f12;paint-order:stroke fill;text-align:center}
+.sub{margin:10px 0 0;font-size:23px;color:#fff6e2;-webkit-text-stroke:6px #3a2410;paint-order:stroke fill;text-align:center;line-height:1.35}
+.sub b{font-weight:400;color:#8df08a}
+.btn{display:block;width:310px;height:78px;margin-top:16px;border-radius:26px;background:linear-gradient(#ffb340,#f07a1e);border:4px solid #7a3a10;box-shadow:0 7px 0 #7a3a10,inset 0 4px 0 rgba(255,255,255,.45);color:#fff;font-size:32px;text-shadow:0 2px 0 #a8441a}
+.btn:active{transform:translateY(5px);box-shadow:0 2px 0 #7a3a10,inset 0 4px 0 rgba(255,255,255,.45)}
+.btn.y{background:linear-gradient(#ffe36a,#ffc21e);color:#5a2f12;text-shadow:none}.btn.w{background:linear-gradient(#fffaf0,#f1dfbd);color:#5a3418;text-shadow:none}
+.btn.s{height:60px;font-size:24px;border-radius:21px}
+.row{display:flex;gap:12px;width:350px}.row .btn{flex:1;width:auto}
+.pan{width:400px;background:#fff6e2;border:5px solid #7a4a22;border-radius:30px;box-shadow:0 10px 0 rgba(0,0,0,.28);padding:0 20px 20px;display:flex;flex-direction:column;align-items:center;position:relative;margin-top:120px}
+#rc{height:176px;margin-top:-132px}
+#rn{font-size:84px;line-height:1;color:#e8642a;-webkit-text-stroke:9px #fff;paint-order:stroke fill;margin-top:-4px}#rn small{font-size:40px;margin-left:4px}
+#rt{font-size:27px;margin-top:6px;color:#5a2f12}#rb{font-size:19px;margin-top:6px;color:#8a6a44;text-align:center;line-height:1.35}
+#mu{position:absolute;right:12px;top:12px;width:46px;height:46px;border-radius:50%;background:rgba(40,26,14,.55);display:none;align-items:center;justify-content:center;z-index:3}#mu.on{display:flex}#mu svg{width:26px;height:26px}
+#ch{background:#fff6e2;border:4px solid #7a4a22;border-radius:20px;font-size:22px;padding:9px 20px;margin:0 0 18px;display:none}#ch b{font-weight:400;color:#e8642a}
+#toast{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);background:rgba(40,26,14,.92);color:#fff6e2;font-size:20px;border-radius:18px;padding:11px 20px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;z-index:9}
+</style></head><body>
+<div id="box"><canvas id="c"></canvas>
+<div class="ly on" id="st"><div id="ch"></div><h1 class="pop">붕어빵<br>뒤집기</h1><p class="sub">1분 동안 몇 마리?<br><b>초록 불</b>이 켜질 때 톡!</p><img src="img/flip/cat.webp?v=1" alt="" style="height:250px;margin:8px 0 -8px"><button class="btn" id="go">시작!</button><p class="sub" id="bs" style="font-size:19px"></p></div>
+<div class="ly" id="en"><div class="pan pop"><img id="rc" src="img/flip/cat_yay.webp?v=1" alt=""><div id="rn"></div><div id="rt"></div><div id="rb"></div>
+<button class="btn" id="sh">친구에게 자랑하기</button><div class="row"><button class="btn y s" id="ag">한 번 더</button></div><button class="btn w s" id="sp" style="width:350px;font-size:22px">내 붕어빵 가게 차리기</button></div></div>
+<button id="mu" aria-label="소리"></button><div id="toast"></div></div>
+<script src="js/audio.js?v=10"></script><script src="js/flip.js?v=1"></script></body></html>
