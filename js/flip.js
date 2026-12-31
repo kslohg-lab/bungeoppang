@@ -1,7 +1,7 @@
-/* 🐟 붕어빵 뒤집기 (12/31): 60초, 틀 9개. 고리가 초록일 때 톡 = 1마리. 10번 잇달아 성공하면 4초 동안 황금 타임(다 익어 있음) */
+/* 🐟 붕어빵 뒤집기 (12/31): 60초, 틀 9개. 고리가 초록일 때 톡 = 1마리. 10번(그다음 20·30·40번) 잇달아 성공하면 4초 동안 황금 타임(다 익어 있음) */
 (()=>{
 const $=k=>document.getElementById(k),cv=$('c'),cx=cv.getContext('2d'),W=450;let H=800;
-const TIME=60,FEV=10,FEVT=4;
+const TIME=60,FEVT=4;/* 12/31 사용자 '나중에 빨라지니까 10마리를 너무 금방 채워' → 황금 타임까지 10 · 20 · 30 · 40콤보로 점점 늘어요 */const need=()=>Math.min(40,10+fvN*10);
 const KEY='bpFlip';let sv={b:0,n:0};try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object')sv={b:v.b|0,n:v.n|0}}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};
 /* 친구가 보낸 점수 (숫자만) */
@@ -34,8 +34,8 @@ const say=(x,y,t,c,s)=>fx.push({k:'t',x,y,t,c,s:s||26,l:0,d:.75});
 function spark(x,y,m,cols,v){for(let i=0;i<m;i++){const a=Math.random()*6.28,q=(v||150)*(.4+Math.random()*.8);fx.push({k:'p',x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q-60,c:cols[i%cols.length],r:2.5+Math.random()*3.5,l:0,d:.45+Math.random()*.3})}}
 function good(c){const p=cell(c.i),f=fv>0;n++;fly.push({x:p.x,y:p.y,t:0,g:f});if(f)put(c,.1);else{c.st='off';lv=Math.min(9,lv+CK[2]);sp=Math.max(sp,.12)}
  if(f){AUDIO.sfx('coin',{combo:n%14});spark(p.x,p.y,7,['#ffe36a','#fff','#ffb340'],170)}
- else{cb++;mx=Math.max(mx,cb);AUDIO.sfx('flip');AUDIO.sfx('cnote',{n:cb});spark(p.x,p.y,8,['#8df08a','#fff','#ffe36a']);say(p.x,p.y-46,cb>1?cb+'콤보!':'좋아!',cb>=7?'#ffd24a':'#fff');
-  if(cb>=FEV){cb=0;fv=FEVT;fvN++;AUDIO.sfx('fanfare');AUDIO.vib(60);sk=.35;cat='cat_yay';catT=FEVT;for(const q of C){q.st='cook';q.t=0;q.w=0}}}
+ else{cb++;mx=Math.max(mx,cb);AUDIO.sfx('flip');AUDIO.sfx('cnote',{n:cb});spark(p.x,p.y,8,['#8df08a','#fff','#ffe36a']);say(p.x,p.y-46,cb>1?cb+'콤보!':'좋아!',cb>=need()-3?'#ffd24a':'#fff');
+  if(cb>=need()){cb=0;fv=FEVT;fvN++;AUDIO.sfx('fanfare');AUDIO.vib(60);sk=.35;cat='cat_yay';catT=FEVT;for(const q of C){q.st='cook';q.t=0;q.w=0}}}
  AUDIO.vib(12);if(catT<=0){cat='cat_yay';catT=.45}}
 function bad(c,early){const p=cell(c.i);miss++;cb=early?0:Math.max(0,cb-3);/* 태우면 콤보 3만 깎여요 */AUDIO.sfx(early?'no':'burn');AUDIO.vib(35);sk=.22;cat='cat_cry';catT=.8;say(p.x,p.y-46,early?'아직!':'탔다!',early?'#ffe9b8':'#ff8a70');
  if(early){c.st='pale';c.w=.45}else{c.st='burn';c.w=.75;lv=Math.max(2,lv-CK[3])}}
@@ -69,8 +69,8 @@ function draw(){if(!base)base=mkBase();const d=cv._d;cx.setTransform(1,0,0,1,0,0
   else if(c.st==='burn'){pic('fish_burn',p.x,p.y,102,cl(c.w/.3,0,1));cx.fillStyle='#4a4450';for(let k=0;k<4;k++){const e=(1-c.w/.75+k*.18)%1;cx.globalAlpha=.5*(1-e);cx.beginPath();cx.arc(p.x-24+k*16,p.y-18-e*46,9+e*10,0,7);cx.fill()}cx.globalAlpha=1}}
  /* 봉투와 날아가는 붕어빵 */const B=BAG();if(mode!=='st'){const k=1+.1*bagP;if(n>0){pic('fish',B.x-14,B.y-50,58);if(n>1)pic('fish',B.x+16,B.y-46,54)}pic('bag',B.x,B.y+14,92*k)}
  for(const f of fly){const u=f.t,x=lerp(f.x,B.x,u*u),y=lerp(f.y,B.y-30,u*u)-Math.sin(Math.min(1,u*1.25)*Math.PI)*78,s=lerp(112,56,u*u),i=IM[f.g?'fish_gold':'fish'];if(!ok(i))continue;const h=s*i.naturalHeight/i.naturalWidth;cx.save();cx.translate(x,y);cx.rotate(u*u*1.2);cx.scale(1,Math.cos(Math.min(1,u*1.5)*Math.PI*2));cx.drawImage(i,-s/2,-h/2,s,h);cx.restore()}
- /* 콤보 게이지 */if(mode==='play'||mode==='cd'){const y=H-46,w=128;for(const [x,t] of [[14,'콤보'],[W-14-w,'']]){if(!t)continue;cx.fillStyle='rgba(40,26,14,.72)';cx.beginPath();cx.roundRect(x,y-26,w,52,18);cx.fill();for(let i=0;i<FEV;i++){const on=F?i<Math.ceil(fv/FEVT*FEV):i<cb;cx.fillStyle=on?(F?'#ffe36a':'#8df08a'):'rgba(255,255,255,.2)';cx.beginPath();cx.roundRect(x+11+(i%5)*22,y+(i<5?-16:2),18,13,5);cx.fill()}}
-  cx.fillStyle='rgba(40,26,14,.72)';cx.beginPath();cx.roundRect(W-14-w,y-26,w,52,18);cx.fill();tx(F?'황금 타임!':FEV-cb+'번 더 하면',W-14-w/2,y-9,17,F?'#ffe36a':'#fff6e2');tx(F?'막 눌러요!':'황금 타임',W-14-w/2,y+12,17,F?'#fff6e2':'#ffd24a')}
+ /* 콤보 게이지 */if(mode==='play'||mode==='cd'){const y=H-46,w=128;for(const [x,t] of [[14,'콤보'],[W-14-w,'']]){if(!t)continue;cx.fillStyle='rgba(40,26,14,.72)';cx.beginPath();cx.roundRect(x,y-26,w,52,18);cx.fill();const q=F?fv/FEVT:cb/need();tx(F?'황금 타임':'콤보 '+cb+' / '+need(),x+w/2,y-10,17,F?'#ffe36a':'#fff6e2');cx.fillStyle='rgba(255,255,255,.2)';cx.beginPath();cx.roundRect(x+11,y+4,w-22,13,6.5);cx.fill();if(q>.02){cx.fillStyle=F?'#ffe36a':'#8df08a';cx.beginPath();cx.roundRect(x+11,y+4,Math.max(13,(w-22)*Math.min(1,q)),13,6.5);cx.fill()}}
+  cx.fillStyle='rgba(40,26,14,.72)';cx.beginPath();cx.roundRect(W-14-w,y-26,w,52,18);cx.fill();tx(F?'황금 타임!':need()-cb+'번 더 하면',W-14-w/2,y-9,17,F?'#ffe36a':'#fff6e2');tx(F?'막 눌러요!':'황금 타임',W-14-w/2,y+12,17,F?'#fff6e2':'#ffd24a')}
  for(const f of fx){const u=f.l/f.d;cx.globalAlpha=1-u*u;if(f.k==='p'){cx.fillStyle=f.c;cx.beginPath();cx.arc(f.x,f.y,f.r*(1-u*.6),0,7);cx.fill()}else tx(f.t,f.x,f.y-u*30,f.s*(u<.15?.7+u*2:1),f.c,'#4a2410')}cx.globalAlpha=1;
  /* 위쪽 점수·시간 */if(mode!=='st'){const L=Math.max(0,TIME-tm),lo=L<=10&&mode==='play';cx.fillStyle='rgba(40,26,14,.78)';cx.beginPath();cx.roundRect(12,12,122,60,20);cx.fill();tx(String(Math.ceil(L)),62,43,40,lo?(Math.sin(now*12)>0?'#ff7a5a':'#ffd24a'):'#fff6e2');tx('초',104,47,20,'#e8d2a8');
   tx(n+'마리',W/2+14,44,46+(bagP*8),F?'#ffe36a':'#fff','#5a2f12');
