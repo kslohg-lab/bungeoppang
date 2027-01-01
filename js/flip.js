@@ -85,7 +85,7 @@ function draw(){if(!base)base=mkBase();const d=cv._d;cx.setTransform(1,0,0,1,0,0
 }
 let last=0,ac=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!document.hidden){step(dt);draw()}requestAnimationFrame(loop)}
 /* ---------- 끝 ---------- */
-const NAME=[[280,'전설의 붕어손'],[200,'붕어빵 장인'],[130,'붕어빵 고수'],[80,'동네 맛집 사장님'],[40,'붕어빵 알바생'],[0,'붕어빵 새싹']],nameOf=v=>NAME.find(q=>v>=q[0])[1];
+const NAME=/* 1/1 실제 순위(362 · 498 · 864 · 973)에 맞춰 올림 */[[900,'전설의 붕어손'],[600,'붕어빵 장인'],[350,'붕어빵 고수'],[170,'동네 맛집 사장님'],[60,'붕어빵 알바생'],[0,'붕어빵 새싹']],nameOf=v=>NAME.find(q=>v>=q[0])[1];
 function over(){mode='en';fv=0;for(const c of C)c.st='off';const nb=n>sv.b2;sv.b2=Math.max(sv.b2,n);sv.n++;if(sv.w!==WK()){sv.w=WK();sv.ws=0;sv.sent=0}sv.ws=Math.max(sv.ws,n);keep();AUDIO.music('menu');AUDIO.sfx(n>=40?'fanfare':'win');cat=n>=40?'cat_yay':'cat';catT=0;stat(IN?'v1':'v0');
  setTimeout(()=>{$('rc').src='img/flip/'+(n<15?'cat_cry':n<40?'cat':'cat_yay')+'.webp?v=1';$('rt').textContent=nameOf(n);const R=[nb&&sv.n>1?'최고 기록이에요!':'내 최고 기록 '+sv.b2+'마리','안 틀리고 '+mx+'번 이어갔어요'];if(fr)R.unshift(n>fr?'친구(' +fr+'마리)를 이겼어요!':n===fr?'친구와 똑같아요!':'친구보다 '+(fr-n)+'마리 모자라요');const RK=document.createElement('div');RK.id='rk';$('rb').innerHTML='';$('rb').appendChild(RK);doRank();R.forEach(t=>{const e=document.createElement('div');e.textContent=t;$('rb').appendChild(e)});
   $('en').classList.add('on');if(IN)$('bk').classList.add('on');setTimeout(pre,900);let k=0;const N=n;(function up(){k=Math.min(N,k+Math.max(1,Math.ceil(N/28)));$('rn').innerHTML=k+'<small>마리</small>';if(k<N)setTimeout(up,28)})()},700)}
