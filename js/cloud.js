@@ -35,7 +35,7 @@ async function backend(){
  const V='10.8.0',base='https://www.gstatic.com/firebasejs/'+V+'/';
  const [{initializeApp,getApps,getApp},A,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(window.BPTEST?'./fs-test.js':base+'firebase-firestore.js')]);
  const {getAuth,onAuthStateChanged,GoogleAuthProvider,linkWithPopup,linkWithCredential,signInWithCredential,signInAnonymously,reauthenticateWithPopup,reauthenticateWithCredential,deleteUser}=A;
- const {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,serverTimestamp}=F;
+ const {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,query,where,serverTimestamp}=F;
  /* 🚨 12/26: 기록 옮기기(xfer)용 앱이 먼저 만들어지면 기본 앱이 없는데 getApp()을 불러 실패 → 그 판 내내 로그인·서버 저장이 꺼졌어요. 기본 앱이 있는지로 봐요 */const app=getApps().some(a=>a.name==='[DEFAULT]')?getApp():initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
  await new Promise(r=>{const u=onAuthStateChanged(auth,()=>{u();r()})});
  const prov=()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
@@ -55,6 +55,7 @@ async function backend(){
   async wipe(){const u=auth.currentUser,uid=u.uid;if(NFA())await reauthenticateWithCredential(u,await ncred());else await reauthenticateWithPopup(u,prov());
    const del=async p=>{try{await deleteDoc(p)}catch(e){}};
    for(const sub of ['notes','likes']){try{const q=await getDocs(collection(db,'shops',uid,sub));for(const d of q.docs)await del(d.ref)}catch(e){}}
+   /* 💌 붕어빵 편지함 (받은 편지까지) */try{const q=await getDocs(query(collection(db,'lbox'),where('o','==',uid)));for(const b of q.docs){const m=await getDocs(collection(db,'lbox',b.id,'m'));for(const d of m.docs){await del(doc(db,'lbox',b.id,'x',d.id));await del(d.ref)}await del(doc(db,'lbox',b.id,'key','k'));await del(b.ref)}}catch(e){}
    await del(doc(db,'shops',uid));await del(doc(db,'saves',uid));await del(doc(db,'invites',uid));
    for(const w of [wk(),wk()-1]){await del(doc(db,'weeks',String(w),'scores',uid));await del(doc(db,'weeks',String(w),'proofs',uid));await del(doc(db,'weeks',String(w),'quick',uid));await del(doc(db,'weeks',String(50000+w),'quick',uid));/* 1분 뒤집기 */await del(doc(db,'weeks',String(w),'qproofs',uid))}
    await deleteUser(u);try{await signInAnonymously(auth)}catch(e){}}

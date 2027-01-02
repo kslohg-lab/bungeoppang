@@ -1,0 +1,62 @@
+    // 💌 붕어빵 편지 (1/2): 편지 글(x)은 2027-02-07 07:00(한국)까지 주인도 못 읽어요
+    function ltOpen() { return request.time >= timestamp.date(2027, 2, 6) + duration.value(22, 'h'); }
+    function ltSend() { return request.time < timestamp.date(2027, 2, 14); }
+    function ltBox(b) { return /databases/$(database)/documents/lbox/$(b); }
+    function ltOwn(b) {
+      return request.auth != null && (get(ltBox(b)).data.o == request.auth.uid
+        || exists(/databases/$(database)/documents/lbox/$(b)/own/$(request.auth.uid)));
+    }
+    function ltName(s) { return s is string && s.size() >= 1 && s.size() <= 8 && clean(s); }
+    function ltInfo(d) {
+      return d.keys().hasOnly(['o', 'n', 'c', 'on', 't']) && d.keys().hasAll(['o', 'n', 'c', 'on', 't'])
+        && ltName(d.n) && d.c is int && d.c >= 0 && d.c <= 20 && d.on is bool;
+    }
+    function ltText(s) {
+      return s is string && s.size() >= 1 && s.size() <= 150
+        && !s.lower().matches('(?s).*(시발|씨발|씨빨|시빨|쌍년|ㅅㅂ|ㅆㅂ|ㅄ|병신|븅신|ㅂㅅ|좆|존나|개새|새끼|섹스|쎅스|니애미|느금|엠창|지랄|ㅈㄹ|미친놈|미친년|찐따|한남|김치녀|틀딱|뒈져|꺼져|죽어버려|나가죽|fuck|shit|bitch|porn|nigg|http|www[.]).*')
+        && !s.matches('(?s).*01[016789][^0-9가-힣]{0,3}[0-9]{3,4}[^0-9가-힣]{0,3}[0-9]{4}.*');
+    }
+    function ltMid(b, i) {
+      return i == hashing.sha256(request.auth.uid + b + '0').toHexString().lower()
+        || i == hashing.sha256(request.auth.uid + b + '1').toHexString().lower()
+        || i == hashing.sha256(request.auth.uid + b + '2').toHexString().lower();
+    }
+    match /lbox/{b} {
+      allow get: if true;
+      allow list: if request.auth != null && resource.data.o == request.auth.uid;
+      allow create: if request.auth != null && b.matches('[a-z0-9]{14}') && ltInfo(request.resource.data)
+        && request.resource.data.o == request.auth.uid && request.resource.data.on == true && request.resource.data.t == request.time;
+      allow update: if ltOwn(b) && ltInfo(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'c', 'on']);
+      allow delete: if ltOwn(b);
+      match /key/{k} {
+        allow create: if request.auth != null && k == 'k' && getAfter(ltBox(b)).data.o == request.auth.uid
+          && request.resource.data.keys().hasOnly(['k']) && request.resource.data.k.matches('[a-z0-9]{24}');
+        allow delete: if ltOwn(b);
+      }
+      match /own/{uid} {
+        allow create: if mine(uid) && request.resource.data.keys().hasOnly(['k'])
+          && request.resource.data.k == get(/databases/$(database)/documents/lbox/$(b)/key/k).data.k;
+        allow delete: if mine(uid) || ltOwn(b);
+      }
+      match /m/{i} {
+        allow read: if ltOwn(b);
+        allow create: if request.auth != null && ltSend() && ltMid(b, i) && get(ltBox(b)).data.on == true
+          && request.resource.data.keys().hasOnly(['n', 'f', 't']) && ltName(request.resource.data.n)
+          && request.resource.data.f is int && request.resource.data.f >= 0 && request.resource.data.f <= 5
+          && request.resource.data.t == request.time
+          && existsAfter(/databases/$(database)/documents/lbox/$(b)/x/$(i));
+        allow delete: if ltOwn(b);
+      }
+      match /x/{i} {
+        allow get: if ltOpen() && ltOwn(b);
+        allow create: if request.auth != null && ltSend() && ltMid(b, i)
+          && request.resource.data.keys().hasOnly(['x', 'r']) && ltText(request.resource.data.x)
+          && request.resource.data.get('r', 'aaaaaaaaaaaaaa').matches('[a-z0-9]{14}')
+          && existsAfter(/databases/$(database)/documents/lbox/$(b)/m/$(i));
+        allow update: if request.auth != null && ltMid(b, i)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r'])
+          && request.resource.data.r.matches('[a-z0-9]{14}');
+        allow delete: if ltOwn(b);
+      }
+    }
