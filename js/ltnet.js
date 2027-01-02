@@ -13,8 +13,10 @@ const hex=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new T
 export async function put(k){try{const {F,db}=await con(),uid=await who();await F.setDoc(F.doc(db,'stats_fun',String(Z+day()),k,uid),{t:F.serverTimestamp()})}catch(e){}}
 export async function box(b){const {F,db}=await con();await who();const s=await F.getDoc(F.doc(db,'lbox',b));return s.exists()?s.data():null}
 /* 이 계정으로 만든 편지함 찾기 (폰 기록이 지워졌을 때) */
-export async function mine(){const {F,db}=await con(),uid=await who();const s=await F.getDocs(F.query(F.collection(db,'lbox'),F.where('o','==',uid),F.limit(3)));return s.docs.length?s.docs[0].id:null}
-export async function make(n,c){const {F,db}=await con(),uid=await who(),b=rnd(14),k=rnd(24),w=F.writeBatch(db);w.set(F.doc(db,'lbox',b),{o:uid,n,c,on:true,t:F.serverTimestamp()});w.set(F.doc(db,'lbox',b,'key','k'),{k});await w.commit();return{b,k}}
+export async function mine(){const {F,db}=await con(),uid=await who();const g=await gid(uid),s=await F.getDocs(F.query(F.collection(db,'lbox'),F.where('o','==',uid),F.limit(5))),a=s.docs.map(d=>d.id);return a.length?{b:a.find(x=>x!==g)||g,g:a.includes(g)?g:null}:null}
+/* 🏘️ 게임 이웃용 편지함 번호: 가게 번호로 정해져 있어서, 구경 온 이웃이 링크 없이 찾을 수 있어요 (주인이 '이웃에게도 받기'를 눌러야 생김) */
+export const gid=async uid=>(await hex('lt'+uid)).slice(0,14);export const me=()=>who();
+export async function make(n,c,b,k){const {F,db}=await con(),uid=await who();b=b||rnd(14);k=k||rnd(24);const w=F.writeBatch(db);w.set(F.doc(db,'lbox',b),{o:uid,n,c,on:true,t:F.serverTimestamp()});w.set(F.doc(db,'lbox',b,'key','k'),{k});await w.commit();return{b,k}}
 /* 다른 폰에서: 열쇠를 알면 주인으로 */
 export async function claim(b,k){const {F,db}=await con(),uid=await who();const d=await box(b);if(!d)return null;if(d.o!==uid)await F.setDoc(F.doc(db,'lbox',b,'own',uid),{k});return d}
 export async function set(b,o){const {F,db}=await con();await who();await F.updateDoc(F.doc(db,'lbox',b),o)}

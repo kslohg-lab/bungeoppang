@@ -600,8 +600,8 @@ const safeRe=()=>{if(scr==='home'&&!paused)renderHome()};let safeB=0;addEventLis
 /* 💌 1/2 붕어빵 편지 (letter.html): 이웃 메뉴의 단추 + 알림 줄. 편지함이 없으면 한 번 들어가 볼 때까지만 알려 주고, 있으면 새 붕어빵이 왔을 때만 (10분에 한 번 세기). 2/14에 저절로 사라져요 */
 const ltV=()=>{try{const v=JSON.parse(localStorage.getItem('bpLetter')||'null');return v&&typeof v==='object'?v:null}catch(e){return null}};let ltN=0,ltT=0;
 const LTO=Date.UTC(2027,1,6,22),LTE=Date.UTC(2027,1,14),ltOK=()=>Date.now()<LTE||!!(ltV()||{}).b;
-function ltLine(){if(!save.name||!ltOK()||(save.days|0)<1)return'';const v=ltV();if(!v||!v.b){return save.ltS?'':'<div class="evl" id="ltl" style="background:#ffe3ea">💌 친구에게 <b>붕어빵 편지</b>를 받아 봐요 ›</div>'}
- if(Date.now()-ltT>6e5&&!window.BPTEST){ltT=Date.now();import('./ltnet.js?v=1').then(M=>M.count(v.b)).then(n=>{const a=Math.max(0,n-(v.ct|0));if(a!==ltN){ltN=a;if(scr==='home'&&!paused)renderHome()}}).catch(()=>{})}
+function ltLine(){if(!save.name||!ltOK()||(save.days|0)<1)return'';const v=ltV();if(!v||!v.b){return save.ltS?'':'<div class="evl" id="ltl" style="background:#ffe3ea">💌 친구가 쓴 <b>새해 편지</b>, 설날에 열어 봐요 ›</div>'}
+ if(Date.now()-ltT>6e5&&!window.BPTEST){ltT=Date.now();import('./ltnet.js?v=2').then(async M=>{let n=0;for(const b of [v.b,...(Array.isArray(v.gs)?v.gs:[])])n+=await M.count(b);return n}).then(n=>{const a=Math.max(0,n-(v.ct|0));if(a!==ltN){ltN=a;if(scr==='home'&&!paused)renderHome()}}).catch(()=>{})}
  if(Date.now()>=LTO&&!(v.op&&v.op.length)&&(ltN||v.ct))return'<div class="evl" id="ltl" style="background:#ffe3ea">💌 설날이에요! <b>붕어빵 편지</b>가 열렸어요 ›</div>';
  return ltN?'<div class="evl" id="ltl" style="background:#ffe3ea">💌 새 <b>붕어빵 편지 '+ltN+'통</b>이 왔어요 ›</div>':''}
 const ltGo=()=>{snd('tap');save.ltS=1;store();location.href='letter.html'};$('nhl').onclick=e=>{e.stopPropagation();$('nhm').classList.remove('on');ltGo()};$('nhl').style.display=ltOK()?'':'none';
@@ -1476,14 +1476,16 @@ $('vb2').onclick=()=>b2Deco();$('vlk').onclick=()=>{if(!vd||$('vlk').className==
  .catch(e=>{const code=(e&&e.code||'').replace('firestore/','');N.liked(uid).then(l=>{if(vuid!==uid)return;if(l){$('vlk').textContent='❤️ 오늘 눌렀어요';toast('❤️ 이 가게엔 오늘 이미 눌렀어요 · 내일 또 눌러요')}else{$('vlk').className='';$('vlk').textContent='❤️ 좋아요';toast((busyMsg()||'좋아요를 못 보냈어요 · 잠시 뒤에 다시 눌러 주세요')+(code?' ('+code+')':''))}}).catch(()=>{$('vlk').className='';$('vlk').textContent='❤️ 좋아요';toast('좋아요를 못 보냈어요'+(code?' ('+code+')':''))})})})};
 /* ---------- 💌 구경 반응: 스티커 방명록 (정해진 스티커만, 가게마다 하루 한 번) ---------- */
 const STK=[['😍','예뻐요'],['🐟','맛있어 보여요'],['🛋️','인테리어 최고'],['🎉','축하해요'],['👍','또 올게요'],['🌸','따뜻해요'],['🔥','대박'],['🙌','배워 갈게요']];
-$('vnt').onclick=()=>{if(!vd||$('vnt').className==='done'){if(vd&&vuid!==(window.NET&&NET.uid))toast('💌 이 가게엔 오늘 남겼어요 · 내일 또 남길 수 있어요');return}
+/* 💌 1/2 사용자 '게임 중인 사람에게 편지 보내려면?' → 구경 간 가게의 💌를 누르면 맨 위에 붕어빵 편지 쓰기 (주인이 이웃에게도 받기를 켠 가게만) */
+async function ltAsk(uid){const e=$('ltw');e.style.display=Date.now()<LTE?'':'none';e.className='no';e.textContent='편지함을 찾는 중…';e.onclick=null;try{const M=await(window.__ltFake||import('./ltnet.js?v=2')),g=await M.gid(uid),d=await M.box(g);if(vuid!==uid)return;if(d&&d.on&&d.o===uid){e.className='';e.innerHTML='🐟 붕어빵 편지 쓰기<small>설날 아침에 열려요</small>';e.onclick=()=>{snd('tap');location.href='letter.html?b='+g}}else e.textContent='아직 편지함을 안 만든 가게예요'}catch(x){e.textContent='지금은 편지를 쓸 수 없어요'}}
+$('vnt').onclick=()=>{if(!vd)return;if(vuid===(window.NET&&NET.uid))return;$('ltw').style.display='none';ltAsk(vuid);if($('vnt').className==='done'){$('stph').textContent='💌 편지 남기기';$('stps').textContent='스티커는 오늘 남겼어요 · 내일 또 남길 수 있어요';$('stg').innerHTML='';$('stp').style.display='block';snd('tap');return}
  if(!save.name){toast('🏪 내 가게를 만들면 스티커를 남길 수 있어요');snd('no');return}
  $('stph').textContent='💌 스티커 남기기';$('stps').textContent='하루 한 번 · 가게 주인 방명록에 내 가게 이름과 함께 남아요';
  const g=$('stg');g.innerHTML='';STK.forEach((x,i)=>{const b=document.createElement('button');b.innerHTML='<b>'+x[0]+'</b>';b.append(x[1]);b.onclick=()=>sendNote(i);g.appendChild(b)});$('stp').style.display='block';snd('tap')};
 /* 🚩 가게 신고: 이유 3가지 → 운영자가 확인하고 숨겨요 (자동으로 숨기지 않아요) */
 const RPR=[['🤬','이상한 이름'],['📈','이상한 점수'],['❓','다른 문제']];
 $('vrp').onclick=()=>{if(!vd)return;whenNet(N=>{if(vuid===N.uid){toast('내 가게예요');return}
- $('stph').textContent='🚩 신고하기';$('stps').textContent='운영자가 확인해서 문제가 있으면 숨겨요 · 장난 신고는 하지 말아 주세요';
+ $('ltw').style.display='none';$('stph').textContent='🚩 신고하기';$('stps').textContent='운영자가 확인해서 문제가 있으면 숨겨요 · 장난 신고는 하지 말아 주세요';
  const g=$('stg');g.innerHTML='';RPR.forEach((x,i)=>{const b=document.createElement('button');b.innerHTML='<b>'+x[0]+'</b>';b.append(x[1]);b.onclick=()=>{$('stp').style.display='none';const u=vuid;N.report&&N.report(u,i).then(()=>toast('🚩 신고했어요. 고마워요!')).catch(()=>toast('이미 신고했거나 잠시 뒤에 다시 해 주세요'))};g.appendChild(b)});$('stp').style.display='block';snd('tap')},()=>toast('지금은 연결할 수 없어요'))};
 $('stpx').onclick=()=>{$('stp').style.display='none'};
 function sendNote(i){$('stp').style.display='none';const uid=vuid;whenNet(N=>{if(!N.note||uid===N.uid)return;$('vnt').className='done';
